@@ -253,7 +253,7 @@ if st.session_state.pantalla == "inicio":
     with columna2:
 
         entrar = st.button(
-            "Entrar",
+            "Ir a calendario",
             use_container_width=True
         )
 
@@ -262,7 +262,7 @@ if st.session_state.pantalla == "inicio":
         if nombre.strip().lower() == "antonio":
 
             st.session_state.nombre = nombre.strip()
-            st.session_state.pantalla = "bienvenida"
+            st.session_state.pantalla = "calendario"
             st.rerun()
 
         else:
@@ -270,53 +270,6 @@ if st.session_state.pantalla == "inicio":
             st.warning(
                 "mmmmm o lo escribiste mal o no eres la persona correcta"
             )
-
-
-# ==================================================
-
-
-elif st.session_state.pantalla == "bienvenida":
-
-    st.html("""
-    <div class="welcome">
-
-        <p class="ornament">✦ ────────── ✦</p>
-
-        <h1 class="main-title">¡Ciaoo, Amor!</h1>
-
-        <p class="subtitle">
-            El calendario funciona así:
-        </p>
-
-        <br>
-
-        <p class="message">
-            Cada día se desbloqueará la sorpresa correspondiente<br>
-            al día, hasta llegar al día 24 (casi navidad).<br>
-            Es para que recibas un regalito cada día.
-        </p>
-
-        <p class="divider">✧ ────────── ✧</p>
-
-    </div>
-    """)
-
-    st.write("")
-
-    columna1, columna2, columna3 = st.columns([1.5, 1, 1.5])
-
-    with columna2:
-
-        continuar = st.button(
-            "Ir a calendario",
-            use_container_width=True
-        )
-
-    if continuar:
-
-        st.session_state.pantalla = "calendario"
-        st.rerun()
-
 
 # ==================================================
 
@@ -356,7 +309,7 @@ elif st.session_state.pantalla == "calendario":
 
             fecha_dia = date(2026, 12, dia)
 
-            disponible = fecha_actual >= fecha_dia
+            disponible = True
 
             with columnas[columna]:
 
@@ -851,7 +804,7 @@ elif st.session_state.pantalla == "dia":
         nombres_canciones = [
             "Si no te tengo a ti - Hombres G",
             "Te quiero - Hombres G",
-            "Every breath you take - The Police",
+            "Pideme la luna - Leo Dan",
             "Can't take my eyes off you - Frankie Valli",
             "Actus Tragicus - Johann Sebastian Bach"
         ]
@@ -902,7 +855,7 @@ elif st.session_state.pantalla == "dia":
                 text-align:center;
                 color:#c8b995;
             ">
-                Una pequeña playlist de canciones que me recuerdan a ti.
+                Una pequeña playlist con canciones que me recuerdan a ti.
             </p>
         """, unsafe_allow_html=True)
 
@@ -1186,10 +1139,6 @@ elif st.session_state.pantalla == "dia":
 
                     <div id="lista"></div>
 
-                </div>
-
-                <div class="frase">
-                    Cinco canciones. Un poquito de nosotros.
                 </div>
 
             </div>
@@ -1900,3 +1849,4 @@ elif st.session_state.pantalla == "dia":
 
         st.session_state.pantalla = "calendario"
         st.rerun()
+
