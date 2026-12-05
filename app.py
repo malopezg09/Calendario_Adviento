@@ -1343,6 +1343,7 @@ elif st.session_state.pantalla == "dia":
 
     
     
+    
     elif dia == 4:
 
             st.markdown("""
@@ -1350,8 +1351,7 @@ elif st.session_state.pantalla == "dia":
                 HEART CHASE
             </h2>
             <p style="text-align:center; color:#F1E8D5;">
-                Recoge todos los corazones y encuentra la salida.
-                ¡No dejes que te atrape!
+                Una vida. Dos perseguidoras. Tres oportunidades para escapar.
             </p>
             """, unsafe_allow_html=True)
 
@@ -1360,6 +1360,7 @@ elif st.session_state.pantalla == "dia":
             <html>
             <head>
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
             <style>
                 * { box-sizing: border-box; }
 
@@ -1374,17 +1375,16 @@ elif st.session_state.pantalla == "dia":
                 }
 
                 .game {
-                    max-width: 470px;
+                    max-width: 500px;
                     margin: auto;
-                    padding: 12px;
+                    padding: 9px;
                 }
 
                 .top {
                     display: flex;
-                    justify-content: space-around;
-                    gap: 8px;
-                    margin: 10px 0;
-                    font-size: 14px;
+                    gap: 7px;
+                    margin: 8px 0;
+                    font-size: 13px;
                     color: #E8D5AE;
                 }
 
@@ -1392,13 +1392,12 @@ elif st.session_state.pantalla == "dia":
                     background: #20352E;
                     border: 1px solid #C9A96A;
                     border-radius: 9px;
-                    padding: 9px;
+                    padding: 9px 4px;
                     flex: 1;
                 }
 
                 canvas {
                     width: 100%;
-                    max-width: 450px;
                     height: auto;
                     border: 3px solid #C9A96A;
                     border-radius: 9px;
@@ -1410,10 +1409,10 @@ elif st.session_state.pantalla == "dia":
                 .controls {
                     display: grid;
                     grid-template-columns: repeat(3, 65px);
-                    grid-template-rows: repeat(2, 55px);
+                    grid-template-rows: repeat(2, 53px);
                     justify-content: center;
                     gap: 7px;
-                    margin: 15px auto 8px;
+                    margin: 12px auto 8px;
                 }
 
                 .controls button {
@@ -1425,22 +1424,24 @@ elif st.session_state.pantalla == "dia":
                     touch-action: none;
                 }
 
-                .controls button:active {
-                    background: #C9A96A;
-                    color: #142A21;
-                }
-
                 .up { grid-column: 2; grid-row: 1; }
                 .left { grid-column: 1; grid-row: 2; }
                 .down { grid-column: 2; grid-row: 2; }
                 .right { grid-column: 3; grid-row: 2; }
 
-                #message {
-                    min-height: 42px;
-                    color: #E8D5AE;
+                #boost {
+                    background: #9D5266;
+                    color: white;
+                    border: 1px solid #E8B5C0;
+                    border-radius: 10px;
+                    padding: 12px 22px;
+                    font-weight: bold;
+                    margin: 5px;
                     font-size: 14px;
-                    margin: 8px;
-                    line-height: 1.5;
+                }
+
+                #boost:disabled {
+                    opacity: 0.45;
                 }
 
                 #restart {
@@ -1452,6 +1453,14 @@ elif st.session_state.pantalla == "dia":
                     font-weight: bold;
                     margin: 5px;
                 }
+
+                #message {
+                    min-height: 38px;
+                    color: #E8D5AE;
+                    font-size: 13px;
+                    margin: 7px;
+                    line-height: 1.5;
+                }
             </style>
             </head>
 
@@ -1460,13 +1469,14 @@ elif st.session_state.pantalla == "dia":
 
                 <div class="top">
                     <div class="stat">♥ <span id="count">0</span></div>
-                    <div class="stat">Vidas: <span id="lives">3</span></div>
+                    <div class="stat">VIDA: <span id="lives">1</span></div>
+                    <div class="stat">IMPULSOS: <span id="charges">3</span></div>
                 </div>
 
-                <canvas id="board" width="450" height="450"></canvas>
+                <canvas id="board" width="570" height="570"></canvas>
 
                 <div id="message">
-                    ¡Recoge todos los corazones!
+                    ¡Recoge los corazones y encuentra la salida!
                 </div>
 
                 <div class="controls">
@@ -1476,6 +1486,8 @@ elif st.session_state.pantalla == "dia":
                     <button class="right" data-dir="right">▶</button>
                 </div>
 
+                <button id="boost">⚡ USAR IMPULSO</button>
+                <br>
                 <button id="restart">VOLVER A JUGAR</button>
 
             </div>
@@ -1484,13 +1496,20 @@ elif st.session_state.pantalla == "dia":
             const canvas = document.getElementById("board");
             const ctx = canvas.getContext("2d");
 
-            const N = 15;
+            const N = 19;
             const TILE = 30;
 
-            let maze, player, girl, hearts;
+            let maze, player, girls, hearts;
             let total, lives, ticks;
-            let direction, running;
-            let timer;
+            let direction, running, timer;
+            let charges, boostUntil;
+
+            const startPlayer = {x:1, y:1};
+            const startGirls = [
+                {x:17, y:17},
+                {x:17, y:1}
+            ];
+            const exit = {x:1, y:17};
 
             function shuffle(array) {
                 for (let i = array.length - 1; i > 0; i--) {
@@ -1503,25 +1522,22 @@ elif st.session_state.pantalla == "dia":
             function newGame() {
                 clearInterval(timer);
 
-                // Crear laberinto
                 maze = Array.from(
                     {length:N},
                     () => Array(N).fill(1)
                 );
 
-                function carve(x, y) {
+                // Generar laberinto
+                function carve(x,y) {
                     maze[y][x] = 0;
 
-                    let dirs = shuffle([
-                        [0,-2],
-                        [0,2],
-                        [-2,0],
-                        [2,0]
+                    const dirs = shuffle([
+                        [0,-2], [0,2], [-2,0], [2,0]
                     ]);
 
                     for (const [dx,dy] of dirs) {
-                        let nx = x + dx;
-                        let ny = y + dy;
+                        const nx = x + dx;
+                        const ny = y + dy;
 
                         if (
                             nx > 0 && nx < N-1 &&
@@ -1536,13 +1552,12 @@ elif st.session_state.pantalla == "dia":
 
                 carve(1,1);
 
-                // Crear caminos alternativos y atajos
+                // Crear atajos para que existan rutas alternativas
                 for (let y = 1; y < N-1; y++) {
                     for (let x = 1; x < N-1; x++) {
-
                         if (
                             maze[y][x] === 1 &&
-                            Math.random() < 0.28
+                            Math.random() < 0.30
                         ) {
                             const horizontal =
                                 maze[y][x-1] === 0 &&
@@ -1559,20 +1574,18 @@ elif st.session_state.pantalla == "dia":
                     }
                 }
 
-                player = {x:1, y:1};
-                girl = {x:13, y:13};
+                player = {...startPlayer};
+                girls = startGirls.map(g => ({...g}));
 
                 hearts = new Set();
 
-                // Colocar corazones en los caminos
                 for (let y = 1; y < N-1; y++) {
                     for (let x = 1; x < N-1; x++) {
-
                         if (
                             maze[y][x] === 0 &&
-                            !(x === 1 && y === 1) &&
-                            !(x === 13 && y === 13) &&
-                            !(x === 13 && y === 1)
+                            !(x === startPlayer.x && y === startPlayer.y) &&
+                            !startGirls.some(g => g.x === x && g.y === y) &&
+                            !(x === exit.x && y === exit.y)
                         ) {
                             hearts.add(x + "," + y);
                         }
@@ -1580,18 +1593,20 @@ elif st.session_state.pantalla == "dia":
                 }
 
                 total = hearts.size;
-                lives = 3;
+                lives = 1;
+                charges = 3;
                 ticks = 0;
                 direction = null;
                 running = true;
+                boostUntil = 0;
 
                 document.getElementById("message").textContent =
-                    "¡Recoge todos los corazones y escapa!";
+                    "¡Cuidado! Las dos niñas ya te están buscando.";
 
                 updateStats();
                 draw();
 
-                timer = setInterval(gameTick, 125);
+                timer = setInterval(gameTick, 110);
             }
 
             function updateStats() {
@@ -1599,6 +1614,11 @@ elif st.session_state.pantalla == "dia":
                     (total - hearts.size) + "/" + total;
 
                 document.getElementById("lives").textContent = lives;
+                document.getElementById("charges").textContent = charges;
+
+                document.getElementById("boost").disabled =
+                    !running || charges <= 0 ||
+                    Date.now() < boostUntil;
             }
 
             function canMove(x,y) {
@@ -1620,7 +1640,6 @@ elif st.session_state.pantalla == "dia":
                 if (!running || !dir) return;
 
                 const [dx,dy] = moves[dir];
-
                 const nx = player.x + dx;
                 const ny = player.y + dy;
 
@@ -1635,12 +1654,13 @@ elif st.session_state.pantalla == "dia":
                         updateStats();
                     }
 
-                    // Salida
-                    if (player.x === 13 && player.y === 1) {
-                        if (hearts.size === 0) {
-                            victory();
-                            return;
-                        }
+                    if (
+                        player.x === exit.x &&
+                        player.y === exit.y &&
+                        hearts.size === 0
+                    ) {
+                        victory();
+                        return;
                     }
                 }
 
@@ -1648,42 +1668,28 @@ elif st.session_state.pantalla == "dia":
                 draw();
             }
 
-            // La niña busca el camino hacia el corazón
-            function shortestMove() {
+            // La perseguidora encuentra la ruta más corta
+            function shortestMove(girl) {
                 let queue = [[girl.x,girl.y,[]]];
-
-                let seen = new Set([
-                    girl.x + "," + girl.y
-                ]);
+                let seen = new Set([girl.x + "," + girl.y]);
 
                 while (queue.length) {
-                    let [x,y,path] = queue.shift();
+                    const [x,y,path] = queue.shift();
 
                     if (x === player.x && y === player.y) {
                         return path.length ? path[0] : null;
                     }
 
                     for (const [dx,dy] of [
-                        [0,-1],
-                        [0,1],
-                        [-1,0],
-                        [1,0]
+                        [0,-1], [0,1], [-1,0], [1,0]
                     ]) {
-                        let nx = x + dx;
-                        let ny = y + dy;
-                        let key = nx + "," + ny;
+                        const nx = x + dx;
+                        const ny = y + dy;
+                        const key = nx + "," + ny;
 
-                        if (
-                            canMove(nx,ny) &&
-                            !seen.has(key)
-                        ) {
+                        if (canMove(nx,ny) && !seen.has(key)) {
                             seen.add(key);
-
-                            queue.push([
-                                nx,
-                                ny,
-                                [...path,[nx,ny]]
-                            ]);
+                            queue.push([nx,ny,[...path,[nx,ny]]]);
                         }
                     }
                 }
@@ -1691,40 +1697,64 @@ elif st.session_state.pantalla == "dia":
                 return null;
             }
 
-            function moveGirl() {
-                let next = shortestMove();
+            function moveGirls() {
+                // Cada niña calcula su propio camino
+                girls.forEach(girl => {
+                    const next = shortestMove(girl);
 
-                if (next) {
-                    girl.x = next[0];
-                    girl.y = next[1];
-                }
+                    if (next) {
+                        girl.x = next[0];
+                        girl.y = next[1];
+                    }
+                });
 
                 checkCollision();
             }
 
-            function checkCollision() {
-                if (
-                    player.x === girl.x &&
-                    player.y === girl.y
-                ) {
-                    lives--;
+            function activateBoost() {
+                if (!running || charges <= 0 || Date.now() < boostUntil) {
+                    return;
+                }
 
-                    if (lives <= 0) {
+                charges--;
+                boostUntil = Date.now() + 3500;
+
+                document.getElementById("message").textContent =
+                    "¡IMPULSO ACTIVADO! ¡Aprovecha para escapar!";
+
+                updateStats();
+                draw();
+            }
+
+            function checkCollision() {
+                const protectedNow = Date.now() < boostUntil;
+
+                for (const girl of girls) {
+                    if (
+                        player.x === girl.x &&
+                        player.y === girl.y
+                    ) {
+                        if (protectedNow) {
+                            // El escudo devuelve a las niñas a sus posiciones iniciales
+                            girls = startGirls.map(g => ({...g}));
+
+                            document.getElementById("message").textContent =
+                                "¡El impulso te salvó! Sigue corriendo.";
+
+                            return;
+                        }
+
                         running = false;
+                        lives = 0;
+                        direction = null;
                         clearInterval(timer);
 
                         document.getElementById("message").textContent =
-                            "¡Te atrapó! Pulsa volver a jugar.";
+                            "¡Te atraparon! Se acabó la partida.";
 
-                    } else {
-                        player = {x:1,y:1};
-                        girl = {x:13,y:13};
-
-                        document.getElementById("message").textContent =
-                            "¡Cuidado! Te quedan " + lives + " vidas.";
+                        updateStats();
+                        return;
                     }
-
-                    updateStats();
                 }
             }
 
@@ -1733,14 +1763,25 @@ elif st.session_state.pantalla == "dia":
 
                 ticks++;
 
-                // El corazón se mueve más rápido
-                if (direction && ticks % 2 === 0) {
+                const boosted = Date.now() < boostUntil;
+
+                // El jugador avanza más rápido durante el impulso
+                if (direction && (boosted || ticks % 2 === 0)) {
                     movePlayer(direction);
                 }
 
-                // La niña se mueve más despacio
-                if (ticks % 8 === 0 && running) {
-                    moveGirl();
+                // Las niñas avanzan rápido
+                const enemyInterval = boosted ? 5 : 3;
+
+                if (ticks % enemyInterval === 0 && running) {
+                    moveGirls();
+                }
+
+                if (boostUntil > 0 && Date.now() >= boostUntil) {
+                    boostUntil = 0;
+                    document.getElementById("message").textContent =
+                        "Se acabó el impulso. ¡Sigue escapando!";
+                    updateStats();
                 }
 
                 draw();
@@ -1748,48 +1789,33 @@ elif st.session_state.pantalla == "dia":
 
             function victory() {
                 running = false;
+                direction = null;
                 clearInterval(timer);
 
                 document.getElementById("message").innerHTML =
                     "♥ ¡LO LOGRASTE! ♥<br>" +
                     "Al final, siempre encuentro el camino hacia ti.";
 
+                updateStats();
                 draw();
             }
 
             function draw() {
                 ctx.fillStyle = "#101B27";
-                ctx.fillRect(0,0,450,450);
+                ctx.fillRect(0,0,570,570);
 
-                // Dibujar paredes y caminos
+                // Laberinto
                 for (let y = 0; y < N; y++) {
                     for (let x = 0; x < N; x++) {
-
                         if (maze[y][x] === 1) {
                             ctx.fillStyle = "#294638";
-                            ctx.fillRect(
-                                x*TILE,
-                                y*TILE,
-                                TILE,
-                                TILE
-                            );
+                            ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
 
                             ctx.fillStyle = "#385D49";
-                            ctx.fillRect(
-                                x*TILE+3,
-                                y*TILE+3,
-                                24,
-                                24
-                            );
-
+                            ctx.fillRect(x*TILE+3,y*TILE+3,24,24);
                         } else {
                             ctx.fillStyle = "#172A24";
-                            ctx.fillRect(
-                                x*TILE,
-                                y*TILE,
-                                TILE,
-                                TILE
-                            );
+                            ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
                         }
                     }
                 }
@@ -1799,59 +1825,57 @@ elif st.session_state.pantalla == "dia":
                 ctx.textBaseline = "middle";
                 ctx.font = "22px Arial";
 
-                if (hearts.size === 0) {
-                    ctx.fillText(
-                        "🚪",
-                        13*TILE+15,
-                        1*TILE+15
-                    );
-                } else {
-                    ctx.fillStyle = "#C9A96A";
-                    ctx.fillText(
-                        "🔒",
-                        13*TILE+15,
-                        1*TILE+15
-                    );
-                }
+                ctx.fillText(
+                    hearts.size === 0 ? "🚪" : "🔒",
+                    exit.x*TILE+15,
+                    exit.y*TILE+15
+                );
 
-                // Corazones para recoger
-                ctx.font = "13px Arial";
+                // Corazones
+                ctx.font = "14px Arial";
+                ctx.fillStyle = "#E88B9B";
 
                 for (const item of hearts) {
                     const [x,y] = item.split(",").map(Number);
-
-                    ctx.fillStyle = "#E88B9B";
-                    ctx.fillText(
-                        "♥",
-                        x*TILE+15,
-                        y*TILE+15
-                    );
+                    ctx.fillText("♥",x*TILE+15,y*TILE+15);
                 }
 
-                // Personajes
+                // Jugador
                 ctx.font = "25px Arial";
-
                 ctx.fillText(
                     "❤️",
                     player.x*TILE+15,
                     player.y*TILE+15
                 );
 
-                ctx.fillText(
-                    "👧🏻",
-                    girl.x*TILE+15,
-                    girl.y*TILE+15
-                );
+                // Perseguidoras
+                ctx.font = "25px Arial";
+                girls.forEach((girl,index) => {
+                    ctx.fillText(
+                        index === 0 ? "👧🏻" : "👧🏼",
+                        girl.x*TILE+15,
+                        girl.y*TILE+15
+                    );
+                });
+
+                // Efecto visual del impulso
+                if (Date.now() < boostUntil) {
+                    ctx.strokeStyle = "#E8B5C0";
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(
+                        player.x*TILE+3,
+                        player.y*TILE+3,
+                        TILE-6,
+                        TILE-6
+                    );
+                }
             }
 
-            // Controles táctiles
+            // Controles para celular
             document.querySelectorAll("[data-dir]").forEach(button => {
-
                 button.addEventListener("pointerdown", e => {
                     e.preventDefault();
-
                     direction = button.dataset.dir;
-
                     button.setPointerCapture(e.pointerId);
                     movePlayer(direction);
                 });
@@ -1870,7 +1894,7 @@ elif st.session_state.pantalla == "dia":
                 });
             });
 
-            // Controles de teclado
+            // Controles para computadora
             document.addEventListener("keydown", e => {
                 const keys = {
                     ArrowUp:"up",
@@ -1891,6 +1915,11 @@ elif st.session_state.pantalla == "dia":
                 }
             });
 
+            document.getElementById("boost").addEventListener(
+                "click",
+                activateBoost
+            );
+
             document.getElementById("restart").addEventListener(
                 "click",
                 newGame
@@ -1904,7 +1933,7 @@ elif st.session_state.pantalla == "dia":
 
             st.components.v1.html(
                 juego,
-                height=720,
+                height=780,
                 scrolling=False
             )
 
