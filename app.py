@@ -1341,88 +1341,443 @@ elif st.session_state.pantalla == "dia":
     # DÍA 4 - MINI QUIZ
     # =========================
 
+    
     elif dia == 4:
 
-        st.markdown("### ¿Cuánto me conoces?")
+            st.markdown("""
+            <h2 style="text-align:center; color:#C9A96A; letter-spacing:4px;">
+                HEART CHASE
+            </h2>
+            <p style="text-align:center; color:#F1E8D5;">
+                Recoge todos los corazones y encuentra la salida.
+                ¡No dejes que te atrape!
+            </p>
+            """, unsafe_allow_html=True)
 
-        st.markdown(
-            "Responde estas cinco preguntas."
-        )
+            juego = r"""
+            <!DOCTYPE html>
+            <html>
+            <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+            <style>
+                * { box-sizing: border-box; }
+                body {
+                    margin: 0;
+                    background: #101B27;
+                    color: #F1E8D5;
+                    font-family: Arial, sans-serif;
+                    text-align: center;
+                    user-select: none;
+                    -webkit-user-select: none;
+                }
+                .game {
+                    max-width: 470px;
+                    margin: auto;
+                    padding: 12px;
+                }
+                .top {
+                    display: flex;
+                    justify-content: space-around;
+                    gap: 8px;
+                    margin: 10px 0;
+                    font-size: 14px;
+                    color: #E8D5AE;
+                }
+                .stat {
+                    background: #20352E;
+                    border: 1px solid #C9A96A;
+                    border-radius: 9px;
+                    padding: 9px;
+                    flex: 1;
+                }
+                canvas {
+                    width: 100%;
+                    max-width: 450px;
+                    height: auto;
+                    border: 3px solid #C9A96A;
+                    border-radius: 9px;
+                    background: #142A21;
+                    image-rendering: pixelated;
+                    touch-action: none;
+                }
+                .controls {
+                    display: grid;
+                    grid-template-columns: repeat(3, 65px);
+                    grid-template-rows: repeat(2, 55px);
+                    justify-content: center;
+                    gap: 7px;
+                    margin: 15px auto 8px;
+                }
+                .controls button {
+                    background: #294638;
+                    color: #F1E8D5;
+                    border: 1px solid #C9A96A;
+                    border-radius: 12px;
+                    font-size: 24px;
+                    touch-action: none;
+                }
+                .controls button:active {
+                    background: #C9A96A;
+                    color: #142A21;
+                }
+                .up { grid-column: 2; grid-row: 1; }
+                .left { grid-column: 1; grid-row: 2; }
+                .down { grid-column: 2; grid-row: 2; }
+                .right { grid-column: 3; grid-row: 2; }
+                #message {
+                    min-height: 42px;
+                    color: #E8D5AE;
+                    font-size: 14px;
+                    margin: 8px;
+                }
+                #restart {
+                    background: #C9A96A;
+                    color: #142A21;
+                    border: none;
+                    border-radius: 9px;
+                    padding: 11px 22px;
+                    font-weight: bold;
+                    margin: 5px;
+                }
+            </style>
+            </head>
+            <body>
+            <div class="game">
 
-        preguntas = [
-            {
-                "pregunta": "¿Cuál es mi color favorito?",
-                "opciones": ["Verde", "Negro", "Celeste"],
-                "correcta": "Verde"
-            },
-            {
-                "pregunta": "¿Con qué tengo una relación de amor-odio?",
-                "opciones": ["Con el violín", "Con los rompecabezas", "Con las clases"],
-                "correcta": "Con el violín"
-            },
-            {
-                "pregunta": "¿Cuándo es mi cumpleaños?",
-                "opciones": ["10/03", "11/03", "12/03"],
-                "correcta": "11/03"
-            },
-            {
-                "pregunta": "¿Qué lugar me gustaría visitar?",
-                "opciones": ["Japón", "Grecia", "Volver a Italia"],
-                "correcta": "Volver a Italia"
-            },
-            {
-                "pregunta": "¿Qué prefiero hacer en mi tiempo libre?",
-                "opciones": ["Dormir", "Estar contigo", "Ver tele"],
-                "correcta": "Estar contigo"
+                <div class="top">
+                    <div class="stat">♥ <span id="count">0</span></div>
+                    <div class="stat">Vidas: <span id="lives">3</span></div>
+                </div>
+
+                <canvas id="board" width="450" height="450"></canvas>
+
+                <div id="message">
+                    ¡Recoge todos los corazones!
+                </div>
+
+                <div class="controls">
+                    <button class="up" data-dir="up">▲</button>
+                    <button class="left" data-dir="left">◀</button>
+                    <button class="down" data-dir="down">▼</button>
+                    <button class="right" data-dir="right">▶</button>
+                </div>
+
+                <button id="restart">VOLVER A JUGAR</button>
+
+            </div>
+
+            <script>
+            const canvas = document.getElementById("board");
+            const ctx = canvas.getContext("2d");
+            const N = 15;
+            const TILE = 30;
+
+            let maze, player, girl, hearts, total;
+            let lives, ticks, direction, running, won;
+            let timer;
+
+            function shuffle(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
             }
-        ]
 
-        respuestas = []
+            function newGame() {
+                clearInterval(timer);
 
-        for i, pregunta in enumerate(preguntas):
+                maze = Array.from({length:N}, () => Array(N).fill(1));
 
-            respuesta = st.radio(
-                pregunta["pregunta"],
-                pregunta["opciones"],
-                key=f"quiz_{i}",
-                index=None
+                function carve(x, y) {
+                    maze[y][x] = 0;
+
+                    let dirs = shuffle([
+                        [0,-2], [0,2], [-2,0], [2,0]
+                    ]);
+
+                    for (const [dx,dy] of dirs) {
+                        let nx = x + dx;
+                        let ny = y + dy;
+
+                        if (nx > 0 && nx < N-1 &&
+                            ny > 0 && ny < N-1 &&
+                            maze[ny][nx] === 1) {
+
+                            maze[y + dy/2][x + dx/2] = 0;
+                            carve(nx,ny);
+                        }
+                    }
+                }
+
+                carve(1,1);
+
+                player = {x:1,y:1};
+                girl = {x:13,y:13};
+                maze[13][13] = 0;
+
+                hearts = new Set();
+
+                for (let y=1; y<N-1; y++) {
+                    for (let x=1; x<N-1; x++) {
+                        if (maze[y][x] === 0 &&
+                            !(x===1 && y===1) &&
+                            !(x===13 && y===13) &&
+                            !(x===13 && y===1)) {
+                            hearts.add(x + "," + y);
+                        }
+                    }
+                }
+
+                total = hearts.size;
+                lives = 3;
+                ticks = 0;
+                direction = null;
+                running = true;
+                won = false;
+
+                document.getElementById("message").textContent =
+                    "¡Recoge todos los corazones!";
+                updateStats();
+                draw();
+
+                timer = setInterval(gameTick, 125);
+            }
+
+            function updateStats() {
+                document.getElementById("count").textContent =
+                    total - hearts.size + "/" + total;
+
+                document.getElementById("lives").textContent = lives;
+            }
+
+            function canMove(x,y) {
+                return x >= 0 && x < N &&
+                       y >= 0 && y < N &&
+                       maze[y][x] === 0;
+            }
+
+            const moves = {
+                up: [0,-1],
+                down: [0,1],
+                left: [-1,0],
+                right: [1,0]
+            };
+
+            function movePlayer(dir) {
+                if (!running || !dir) return;
+
+                const [dx,dy] = moves[dir];
+                const nx = player.x + dx;
+                const ny = player.y + dy;
+
+                if (canMove(nx,ny)) {
+                    player.x = nx;
+                    player.y = ny;
+
+                    const key = nx + "," + ny;
+
+                    if (hearts.has(key)) {
+                        hearts.delete(key);
+                        updateStats();
+                    }
+
+                    if (player.x === 13 && player.y === 1) {
+                        if (hearts.size === 0) {
+                            victory();
+                        }
+                    }
+                }
+
+                checkCollision();
+                draw();
+            }
+
+            function shortestMove() {
+                let queue = [[girl.x,girl.y,[]]];
+                let seen = new Set([girl.x + "," + girl.y]);
+
+                while (queue.length) {
+                    let [x,y,path] = queue.shift();
+
+                    if (x === player.x && y === player.y) {
+                        return path.length ? path[0] : null;
+                    }
+
+                    for (const [dx,dy] of [
+                        [0,-1],[0,1],[-1,0],[1,0]
+                    ]) {
+                        let nx = x + dx;
+                        let ny = y + dy;
+                        let key = nx + "," + ny;
+
+                        if (canMove(nx,ny) && !seen.has(key)) {
+                            seen.add(key);
+                            queue.push([nx,ny,[...path,[nx,ny]]]);
+                        }
+                    }
+                }
+
+                return null;
+            }
+
+            function moveGirl() {
+                let next = shortestMove();
+
+                if (next) {
+                    girl.x = next[0];
+                    girl.y = next[1];
+                }
+
+                checkCollision();
+            }
+
+            function checkCollision() {
+                if (player.x === girl.x && player.y === girl.y) {
+                    lives--;
+
+                    if (lives <= 0) {
+                        running = false;
+                        clearInterval(timer);
+                        document.getElementById("message").textContent =
+                            "¡Te atrapó! Inténtalo de nuevo.";
+                    } else {
+                        player = {x:1,y:1};
+                        girl = {x:13,y:13};
+                        document.getElementById("message").textContent =
+                            "¡Cuidado! Te quedan " + lives + " vidas.";
+                    }
+
+                    updateStats();
+                }
+            }
+
+            function gameTick() {
+                if (!running) return;
+
+                ticks++;
+
+                if (direction && ticks % 2 === 0) {
+                    movePlayer(direction);
+                }
+
+                if (ticks % 7 === 0 && running) {
+                    moveGirl();
+                }
+
+                draw();
+            }
+
+            function victory() {
+                running = false;
+                won = true;
+                clearInterval(timer);
+
+                document.getElementById("message").innerHTML =
+                    "♥ ¡LO LOGRASTE! ♥<br>Al final, siempre encuentro el camino hacia ti.";
+
+                draw();
+            }
+
+            function draw() {
+                ctx.fillStyle = "#101B27";
+                ctx.fillRect(0,0,450,450);
+
+                for (let y=0; y<N; y++) {
+                    for (let x=0; x<N; x++) {
+                        if (maze[y][x] === 1) {
+                            ctx.fillStyle = "#294638";
+                            ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+
+                            ctx.fillStyle = "#385D49";
+                            ctx.fillRect(x*TILE+3,y*TILE+3,24,24);
+                        } else {
+                            ctx.fillStyle = "#172A24";
+                            ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+                        }
+                    }
+                }
+
+                // Salida
+                ctx.font = "22px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                if (hearts.size === 0) {
+                    ctx.fillText("🚪", 13*TILE+15, 1*TILE+15);
+                } else {
+                    ctx.fillStyle = "#C9A96A";
+                    ctx.fillText("🔒", 13*TILE+15, 1*TILE+15);
+                }
+
+                // Corazones para recoger
+                ctx.font = "13px Arial";
+                for (const item of hearts) {
+                    const [x,y] = item.split(",").map(Number);
+                    ctx.fillText("♥", x*TILE+15, y*TILE+15);
+                }
+
+                // Personajes
+                ctx.font = "25px Arial";
+                ctx.fillText("❤️", player.x*TILE+15, player.y*TILE+15);
+                ctx.fillText("👧🏻", girl.x*TILE+15, girl.y*TILE+15);
+            }
+
+            document.querySelectorAll("[data-dir]").forEach(button => {
+                button.addEventListener("pointerdown", e => {
+                    e.preventDefault();
+                    direction = button.dataset.dir;
+                    movePlayer(direction);
+                });
+
+                button.addEventListener("pointerup", () => {
+                    direction = null;
+                });
+
+                button.addEventListener("pointerleave", () => {
+                    direction = null;
+                });
+
+                button.addEventListener("pointercancel", () => {
+                    direction = null;
+                });
+            });
+
+            document.addEventListener("keydown", e => {
+                const keys = {
+                    ArrowUp:"up",
+                    ArrowDown:"down",
+                    ArrowLeft:"left",
+                    ArrowRight:"right"
+                };
+
+                if (keys[e.key]) {
+                    e.preventDefault();
+                    direction = keys[e.key];
+                    movePlayer(direction);
+                }
+            });
+
+            document.addEventListener("keyup", e => {
+                if (e.key.startsWith("Arrow")) {
+                    direction = null;
+                }
+            });
+
+            document.getElementById("restart").addEventListener("click", newGame);
+
+            newGame();
+            </script>
+            </body>
+            </html>
+            """
+
+            st.components.v1.html(
+                juego,
+                height=720,
+                scrolling=False
             )
 
-            respuestas.append(respuesta)
-
-        if st.button("Comprobar respuestas", key="comprobar_quiz"):
-
-            if None in respuestas:
-
-                st.warning(
-                    "Debes responder todas las preguntas."
-                )
-
-            else:
-
-                puntos = 0
-
-                for i, pregunta in enumerate(preguntas):
-
-                    if respuestas[i] == pregunta["correcta"]:
-                        puntos += 1
-
-                st.markdown("---")
-
-                st.markdown("### Resultado")
-
-                st.write(f"Obtuviste {puntos} de 5 puntos.")
-
-                if puntos == 5:
-                    st.success("WUWUWUWU TE AMOOOO")
-
-                elif puntos >= 3:
-                    st.success("MMMM QUE PASÓ AHÍ")
-
-                else:
-                    st.info(
-                        "CEROOO"
-                    )
 
 
     # =========================
