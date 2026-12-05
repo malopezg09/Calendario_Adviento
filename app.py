@@ -1351,7 +1351,7 @@ elif st.session_state.pantalla == "dia":
                 HEART CHASE
             </h2>
             <p style="text-align:center; color:#F1E8D5;">
-                Una vida. Dos perseguidoras. Tres oportunidades para escapar.
+                Cinco vidas. Dos alienígenas. ¡Encuentra la salida!
             </p>
             """, unsafe_allow_html=True)
 
@@ -1469,7 +1469,7 @@ elif st.session_state.pantalla == "dia":
 
                 <div class="top">
                     <div class="stat">♥ <span id="count">0</span></div>
-                    <div class="stat">VIDA: <span id="lives">3</span></div>
+                    <div class="stat">VIDAS: <span id="lives">5</span></div>
                     <div class="stat">IMPULSOS: <span id="charges">3</span></div>
                 </div>
 
@@ -1593,7 +1593,7 @@ elif st.session_state.pantalla == "dia":
                 }
 
                 total = hearts.size;
-                lives = 3;
+                lives = 5;
                 charges = 3;
                 ticks = 0;
                 direction = null;
@@ -1717,7 +1717,7 @@ elif st.session_state.pantalla == "dia":
                 }
 
                 charges--;
-                boostUntil = Date.now() + 5000;
+                boostUntil = Date.now() + 3500;
 
                 document.getElementById("message").textContent =
                     "¡IMPULSO ACTIVADO! ¡Aprovecha para escapar!";
@@ -1744,15 +1744,23 @@ elif st.session_state.pantalla == "dia":
                             return;
                         }
 
-                        running = false;
-                        lives = 0;
+                        lives--;
                         direction = null;
-                        clearInterval(timer);
 
-                        document.getElementById("message").textContent =
-                            "¡Te atraparon! Se acabó la partida.";
+                        if (lives <= 0) {
+                            running = false;
+                            clearInterval(timer);
+                            document.getElementById("message").textContent =
+                                "¡Te atraparon! Se acabaron tus 5 vidas. Inténtalo otra vez.";
+                        } else {
+                            player = {...startPlayer};
+                            girls = startGirls.map(g => ({...g}));
+                            document.getElementById("message").textContent =
+                                "¡Te atraparon! Te quedan " + lives + " vidas. ¡Sigue intentando!";
+                        }
 
                         updateStats();
+                        draw();
                         return;
                     }
                 }
@@ -1771,7 +1779,7 @@ elif st.session_state.pantalla == "dia":
                 }
 
                 // Las niñas avanzan rápido
-                const enemyInterval = boosted ? 5 : 3;
+                const enemyInterval = boosted ? 7 : 5;
 
                 if (ticks % enemyInterval === 0 && running) {
                     moveGirls();
@@ -1840,7 +1848,7 @@ elif st.session_state.pantalla == "dia":
                     ctx.fillText("♥",x*TILE+15,y*TILE+15);
                 }
 
-                // Jugador
+                // Jugador: zorrito
                 ctx.font = "25px Arial";
                 ctx.fillText(
                     "🦊",
@@ -1848,11 +1856,11 @@ elif st.session_state.pantalla == "dia":
                     player.y*TILE+15
                 );
 
-                // Perseguidoras
+                // Alienígenas perseguidores
                 ctx.font = "25px Arial";
                 girls.forEach((girl,index) => {
                     ctx.fillText(
-                        index === 0 ? "👽" : "👽",
+                        "👽",
                         girl.x*TILE+15,
                         girl.y*TILE+15
                     );
@@ -1936,7 +1944,6 @@ elif st.session_state.pantalla == "dia":
                 height=780,
                 scrolling=False
             )
-
 
 
     # =========================
