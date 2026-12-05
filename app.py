@@ -1469,7 +1469,7 @@ elif st.session_state.pantalla == "dia":
 
                 <div class="top">
                     <div class="stat">♥ <span id="count">0</span></div>
-                    <div class="stat">VIDA: <span id="lives">1</span></div>
+                    <div class="stat">VIDA: <span id="lives">3</span></div>
                     <div class="stat">IMPULSOS: <span id="charges">3</span></div>
                 </div>
 
@@ -1717,7 +1717,7 @@ elif st.session_state.pantalla == "dia":
                 }
 
                 charges--;
-                boostUntil = Date.now() + 3500;
+                boostUntil = Date.now() + 5000;
 
                 document.getElementById("message").textContent =
                     "¡IMPULSO ACTIVADO! ¡Aprovecha para escapar!";
@@ -1843,7 +1843,7 @@ elif st.session_state.pantalla == "dia":
                 // Jugador
                 ctx.font = "25px Arial";
                 ctx.fillText(
-                    "❤️",
+                    "🦊",
                     player.x*TILE+15,
                     player.y*TILE+15
                 );
@@ -1852,7 +1852,7 @@ elif st.session_state.pantalla == "dia":
                 ctx.font = "25px Arial";
                 girls.forEach((girl,index) => {
                     ctx.fillText(
-                        index === 0 ? "👧🏻" : "👧🏼",
+                        index === 0 ? "👽" : "👽",
                         girl.x*TILE+15,
                         girl.y*TILE+15
                     );
