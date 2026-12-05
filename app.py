@@ -1342,6 +1342,7 @@ elif st.session_state.pantalla == "dia":
     # =========================
 
     
+    
     elif dia == 4:
 
             st.markdown("""
@@ -1361,6 +1362,7 @@ elif st.session_state.pantalla == "dia":
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
             <style>
                 * { box-sizing: border-box; }
+
                 body {
                     margin: 0;
                     background: #101B27;
@@ -1370,11 +1372,13 @@ elif st.session_state.pantalla == "dia":
                     user-select: none;
                     -webkit-user-select: none;
                 }
+
                 .game {
                     max-width: 470px;
                     margin: auto;
                     padding: 12px;
                 }
+
                 .top {
                     display: flex;
                     justify-content: space-around;
@@ -1383,6 +1387,7 @@ elif st.session_state.pantalla == "dia":
                     font-size: 14px;
                     color: #E8D5AE;
                 }
+
                 .stat {
                     background: #20352E;
                     border: 1px solid #C9A96A;
@@ -1390,6 +1395,7 @@ elif st.session_state.pantalla == "dia":
                     padding: 9px;
                     flex: 1;
                 }
+
                 canvas {
                     width: 100%;
                     max-width: 450px;
@@ -1400,6 +1406,7 @@ elif st.session_state.pantalla == "dia":
                     image-rendering: pixelated;
                     touch-action: none;
                 }
+
                 .controls {
                     display: grid;
                     grid-template-columns: repeat(3, 65px);
@@ -1408,6 +1415,7 @@ elif st.session_state.pantalla == "dia":
                     gap: 7px;
                     margin: 15px auto 8px;
                 }
+
                 .controls button {
                     background: #294638;
                     color: #F1E8D5;
@@ -1416,20 +1424,25 @@ elif st.session_state.pantalla == "dia":
                     font-size: 24px;
                     touch-action: none;
                 }
+
                 .controls button:active {
                     background: #C9A96A;
                     color: #142A21;
                 }
+
                 .up { grid-column: 2; grid-row: 1; }
                 .left { grid-column: 1; grid-row: 2; }
                 .down { grid-column: 2; grid-row: 2; }
                 .right { grid-column: 3; grid-row: 2; }
+
                 #message {
                     min-height: 42px;
                     color: #E8D5AE;
                     font-size: 14px;
                     margin: 8px;
+                    line-height: 1.5;
                 }
+
                 #restart {
                     background: #C9A96A;
                     color: #142A21;
@@ -1441,6 +1454,7 @@ elif st.session_state.pantalla == "dia":
                 }
             </style>
             </head>
+
             <body>
             <div class="game">
 
@@ -1469,11 +1483,13 @@ elif st.session_state.pantalla == "dia":
             <script>
             const canvas = document.getElementById("board");
             const ctx = canvas.getContext("2d");
+
             const N = 15;
             const TILE = 30;
 
-            let maze, player, girl, hearts, total;
-            let lives, ticks, direction, running, won;
+            let maze, player, girl, hearts;
+            let total, lives, ticks;
+            let direction, running;
             let timer;
 
             function shuffle(array) {
@@ -1487,23 +1503,31 @@ elif st.session_state.pantalla == "dia":
             function newGame() {
                 clearInterval(timer);
 
-                maze = Array.from({length:N}, () => Array(N).fill(1));
+                // Crear laberinto
+                maze = Array.from(
+                    {length:N},
+                    () => Array(N).fill(1)
+                );
 
                 function carve(x, y) {
                     maze[y][x] = 0;
 
                     let dirs = shuffle([
-                        [0,-2], [0,2], [-2,0], [2,0]
+                        [0,-2],
+                        [0,2],
+                        [-2,0],
+                        [2,0]
                     ]);
 
                     for (const [dx,dy] of dirs) {
                         let nx = x + dx;
                         let ny = y + dy;
 
-                        if (nx > 0 && nx < N-1 &&
+                        if (
+                            nx > 0 && nx < N-1 &&
                             ny > 0 && ny < N-1 &&
-                            maze[ny][nx] === 1) {
-
+                            maze[ny][nx] === 1
+                        ) {
                             maze[y + dy/2][x + dx/2] = 0;
                             carve(nx,ny);
                         }
@@ -1512,18 +1536,44 @@ elif st.session_state.pantalla == "dia":
 
                 carve(1,1);
 
-                player = {x:1,y:1};
-                girl = {x:13,y:13};
-                maze[13][13] = 0;
+                // Crear caminos alternativos y atajos
+                for (let y = 1; y < N-1; y++) {
+                    for (let x = 1; x < N-1; x++) {
+
+                        if (
+                            maze[y][x] === 1 &&
+                            Math.random() < 0.28
+                        ) {
+                            const horizontal =
+                                maze[y][x-1] === 0 &&
+                                maze[y][x+1] === 0;
+
+                            const vertical =
+                                maze[y-1][x] === 0 &&
+                                maze[y+1][x] === 0;
+
+                            if (horizontal || vertical) {
+                                maze[y][x] = 0;
+                            }
+                        }
+                    }
+                }
+
+                player = {x:1, y:1};
+                girl = {x:13, y:13};
 
                 hearts = new Set();
 
-                for (let y=1; y<N-1; y++) {
-                    for (let x=1; x<N-1; x++) {
-                        if (maze[y][x] === 0 &&
-                            !(x===1 && y===1) &&
-                            !(x===13 && y===13) &&
-                            !(x===13 && y===1)) {
+                // Colocar corazones en los caminos
+                for (let y = 1; y < N-1; y++) {
+                    for (let x = 1; x < N-1; x++) {
+
+                        if (
+                            maze[y][x] === 0 &&
+                            !(x === 1 && y === 1) &&
+                            !(x === 13 && y === 13) &&
+                            !(x === 13 && y === 1)
+                        ) {
                             hearts.add(x + "," + y);
                         }
                     }
@@ -1534,10 +1584,10 @@ elif st.session_state.pantalla == "dia":
                 ticks = 0;
                 direction = null;
                 running = true;
-                won = false;
 
                 document.getElementById("message").textContent =
-                    "¡Recoge todos los corazones!";
+                    "¡Recoge todos los corazones y escapa!";
+
                 updateStats();
                 draw();
 
@@ -1546,15 +1596,17 @@ elif st.session_state.pantalla == "dia":
 
             function updateStats() {
                 document.getElementById("count").textContent =
-                    total - hearts.size + "/" + total;
+                    (total - hearts.size) + "/" + total;
 
                 document.getElementById("lives").textContent = lives;
             }
 
             function canMove(x,y) {
-                return x >= 0 && x < N &&
-                       y >= 0 && y < N &&
-                       maze[y][x] === 0;
+                return (
+                    x >= 0 && x < N &&
+                    y >= 0 && y < N &&
+                    maze[y][x] === 0
+                );
             }
 
             const moves = {
@@ -1568,6 +1620,7 @@ elif st.session_state.pantalla == "dia":
                 if (!running || !dir) return;
 
                 const [dx,dy] = moves[dir];
+
                 const nx = player.x + dx;
                 const ny = player.y + dy;
 
@@ -1582,9 +1635,11 @@ elif st.session_state.pantalla == "dia":
                         updateStats();
                     }
 
+                    // Salida
                     if (player.x === 13 && player.y === 1) {
                         if (hearts.size === 0) {
                             victory();
+                            return;
                         }
                     }
                 }
@@ -1593,9 +1648,13 @@ elif st.session_state.pantalla == "dia":
                 draw();
             }
 
+            // La niña busca el camino hacia el corazón
             function shortestMove() {
                 let queue = [[girl.x,girl.y,[]]];
-                let seen = new Set([girl.x + "," + girl.y]);
+
+                let seen = new Set([
+                    girl.x + "," + girl.y
+                ]);
 
                 while (queue.length) {
                     let [x,y,path] = queue.shift();
@@ -1605,15 +1664,26 @@ elif st.session_state.pantalla == "dia":
                     }
 
                     for (const [dx,dy] of [
-                        [0,-1],[0,1],[-1,0],[1,0]
+                        [0,-1],
+                        [0,1],
+                        [-1,0],
+                        [1,0]
                     ]) {
                         let nx = x + dx;
                         let ny = y + dy;
                         let key = nx + "," + ny;
 
-                        if (canMove(nx,ny) && !seen.has(key)) {
+                        if (
+                            canMove(nx,ny) &&
+                            !seen.has(key)
+                        ) {
                             seen.add(key);
-                            queue.push([nx,ny,[...path,[nx,ny]]]);
+
+                            queue.push([
+                                nx,
+                                ny,
+                                [...path,[nx,ny]]
+                            ]);
                         }
                     }
                 }
@@ -1633,17 +1703,23 @@ elif st.session_state.pantalla == "dia":
             }
 
             function checkCollision() {
-                if (player.x === girl.x && player.y === girl.y) {
+                if (
+                    player.x === girl.x &&
+                    player.y === girl.y
+                ) {
                     lives--;
 
                     if (lives <= 0) {
                         running = false;
                         clearInterval(timer);
+
                         document.getElementById("message").textContent =
-                            "¡Te atrapó! Inténtalo de nuevo.";
+                            "¡Te atrapó! Pulsa volver a jugar.";
+
                     } else {
                         player = {x:1,y:1};
                         girl = {x:13,y:13};
+
                         document.getElementById("message").textContent =
                             "¡Cuidado! Te quedan " + lives + " vidas.";
                     }
@@ -1657,11 +1733,13 @@ elif st.session_state.pantalla == "dia":
 
                 ticks++;
 
+                // El corazón se mueve más rápido
                 if (direction && ticks % 2 === 0) {
                     movePlayer(direction);
                 }
 
-                if (ticks % 7 === 0 && running) {
+                // La niña se mueve más despacio
+                if (ticks % 8 === 0 && running) {
                     moveGirl();
                 }
 
@@ -1670,11 +1748,11 @@ elif st.session_state.pantalla == "dia":
 
             function victory() {
                 running = false;
-                won = true;
                 clearInterval(timer);
 
                 document.getElementById("message").innerHTML =
-                    "♥ ¡LO LOGRASTE! ♥<br>Al final, siempre encuentro el camino hacia ti.";
+                    "♥ ¡LO LOGRASTE! ♥<br>" +
+                    "Al final, siempre encuentro el camino hacia ti.";
 
                 draw();
             }
@@ -1683,66 +1761,116 @@ elif st.session_state.pantalla == "dia":
                 ctx.fillStyle = "#101B27";
                 ctx.fillRect(0,0,450,450);
 
-                for (let y=0; y<N; y++) {
-                    for (let x=0; x<N; x++) {
+                // Dibujar paredes y caminos
+                for (let y = 0; y < N; y++) {
+                    for (let x = 0; x < N; x++) {
+
                         if (maze[y][x] === 1) {
                             ctx.fillStyle = "#294638";
-                            ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+                            ctx.fillRect(
+                                x*TILE,
+                                y*TILE,
+                                TILE,
+                                TILE
+                            );
 
                             ctx.fillStyle = "#385D49";
-                            ctx.fillRect(x*TILE+3,y*TILE+3,24,24);
+                            ctx.fillRect(
+                                x*TILE+3,
+                                y*TILE+3,
+                                24,
+                                24
+                            );
+
                         } else {
                             ctx.fillStyle = "#172A24";
-                            ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+                            ctx.fillRect(
+                                x*TILE,
+                                y*TILE,
+                                TILE,
+                                TILE
+                            );
                         }
                     }
                 }
 
                 // Salida
-                ctx.font = "22px Arial";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
+                ctx.font = "22px Arial";
 
                 if (hearts.size === 0) {
-                    ctx.fillText("🚪", 13*TILE+15, 1*TILE+15);
+                    ctx.fillText(
+                        "🚪",
+                        13*TILE+15,
+                        1*TILE+15
+                    );
                 } else {
                     ctx.fillStyle = "#C9A96A";
-                    ctx.fillText("🔒", 13*TILE+15, 1*TILE+15);
+                    ctx.fillText(
+                        "🔒",
+                        13*TILE+15,
+                        1*TILE+15
+                    );
                 }
 
                 // Corazones para recoger
                 ctx.font = "13px Arial";
+
                 for (const item of hearts) {
                     const [x,y] = item.split(",").map(Number);
-                    ctx.fillText("♥", x*TILE+15, y*TILE+15);
+
+                    ctx.fillStyle = "#E88B9B";
+                    ctx.fillText(
+                        "♥",
+                        x*TILE+15,
+                        y*TILE+15
+                    );
                 }
 
                 // Personajes
                 ctx.font = "25px Arial";
-                ctx.fillText("❤️", player.x*TILE+15, player.y*TILE+15);
-                ctx.fillText("👧🏻", girl.x*TILE+15, girl.y*TILE+15);
+
+                ctx.fillText(
+                    "❤️",
+                    player.x*TILE+15,
+                    player.y*TILE+15
+                );
+
+                ctx.fillText(
+                    "👧🏻",
+                    girl.x*TILE+15,
+                    girl.y*TILE+15
+                );
             }
 
+            // Controles táctiles
             document.querySelectorAll("[data-dir]").forEach(button => {
+
                 button.addEventListener("pointerdown", e => {
                     e.preventDefault();
+
                     direction = button.dataset.dir;
+
+                    button.setPointerCapture(e.pointerId);
                     movePlayer(direction);
                 });
 
-                button.addEventListener("pointerup", () => {
-                    direction = null;
-                });
-
-                button.addEventListener("pointerleave", () => {
+                button.addEventListener("pointerup", e => {
+                    e.preventDefault();
                     direction = null;
                 });
 
                 button.addEventListener("pointercancel", () => {
                     direction = null;
                 });
+
+                button.addEventListener("lostpointercapture", () => {
+                    direction = null;
+                });
             });
 
+            // Controles de teclado
             document.addEventListener("keydown", e => {
                 const keys = {
                     ArrowUp:"up",
@@ -1754,7 +1882,6 @@ elif st.session_state.pantalla == "dia":
                 if (keys[e.key]) {
                     e.preventDefault();
                     direction = keys[e.key];
-                    movePlayer(direction);
                 }
             });
 
@@ -1764,7 +1891,10 @@ elif st.session_state.pantalla == "dia":
                 }
             });
 
-            document.getElementById("restart").addEventListener("click", newGame);
+            document.getElementById("restart").addEventListener(
+                "click",
+                newGame
+            );
 
             newGame();
             </script>
