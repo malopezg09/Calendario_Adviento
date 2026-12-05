@@ -1593,7 +1593,7 @@ elif st.session_state.pantalla == "dia":
                 }
 
                 total = hearts.size;
-                lives = 1;
+                lives = 3;
                 charges = 3;
                 ticks = 0;
                 direction = null;
