@@ -1347,9 +1347,6 @@ elif st.session_state.pantalla == "dia":
     # DÍA 4 - MINI QUIZ
     # =========================
 
-    
-    
-    
     elif dia == 4:
 
             st.markdown("""
@@ -1909,7 +1906,6 @@ elif st.session_state.pantalla == "dia":
             });
 
             // Controles para computadora: haz clic en el tablero y usa las flechas
-            const canvas = document.getElementById("board");
             canvas.addEventListener("pointerdown", () => canvas.focus());
 
             window.addEventListener("keydown", e => {
@@ -1956,6 +1952,9 @@ elif st.session_state.pantalla == "dia":
                 scrolling=False
             )
 
+    
+    
+    
 
     # =========================
     # DÍA 5 - 
