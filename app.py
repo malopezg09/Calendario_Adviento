@@ -1949,256 +1949,373 @@ elif st.session_state.pantalla == "dia":
     # =========================
     # DÍA 5 - 
     # =========================
-    elif dia == 5:
+    
+elif dia == 5:
 
-            import random
+    # ESTILO DEL DIA 5
+    st.markdown("""
+    <style>
+    .habitacion-titulo {
+        text-align: center;
+        color: #E8D5AE;
+        font-family: Georgia, serif;
+        font-size: 30px;
+        letter-spacing: 3px;
+        margin-bottom: 5px;
+    }
+    .habitacion-subtitulo {
+        text-align: center;
+        color: #C9A96A;
+        font-size: 13px;
+        letter-spacing: 2px;
+        margin-bottom: 22px;
+    }
+    .habitacion-texto {
+        text-align: center;
+        color: #F1E8D5;
+        font-family: Georgia, serif;
+        font-size: 16px;
+        line-height: 1.6;
+    }
+    .objeto-titulo {
+        color: #E8D5AE;
+        font-family: Georgia, serif;
+        text-align: center;
+        font-size: 21px;
+    }
+    .codigo-letra {
+        text-align: center;
+        color: #C9A96A;
+        font-family: Georgia, serif;
+        font-size: 14px;
+        letter-spacing: 3px;
+    }
+    div.stButton > button {
+        width: 100%;
+        min-height: 58px;
+        border: 1px solid #A88B58;
+        border-radius: 12px;
+        background: #1D382D;
+        color: #F1E8D5;
+        font-size: 16px;
+        transition: 0.2s;
+    }
+    div.stButton > button:hover {
+        border-color: #E8D5AE;
+        color: #E8D5AE;
+        background: #294839;
+    }
+    div[data-testid="stForm"] {
+        border: 1px solid #806B49;
+        border-radius: 14px;
+        padding: 15px;
+        background: rgba(20, 42, 33, 0.65);
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
-            st.markdown("## Encuéntrame")
-            st.markdown(
-                "Hay muchos caminos, pero solo uno te llevará hasta mí."
+    # ESTADOS DEL JUEGO
+    estados_dia5 = {
+        "libro_resuelto": False,
+        "frasco_resuelto": False,
+        "reloj_resuelto": False,
+        "llave_resuelta": False,
+        "cajon_abierto": False,
+        "caja_abierta": False
+    }
+
+    for clave, valor in estados_dia5.items():
+        if clave not in st.session_state:
+            st.session_state[clave] = valor
+
+    if "objeto_dia5" not in st.session_state:
+        st.session_state.objeto_dia5 = None
+
+    st.markdown(
+        '<div class="habitacion-titulo">LA HABITACIÓN</div>',
+        unsafe_allow_html=True
+    )
+    st.markdown(
+        '<div class="habitacion-subtitulo">DE LOS RECUERDOS · DÍA 05</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown("""
+    <div class="habitacion-texto">
+    Has encontrado una habitación antigua.<br>
+    Cuatro objetos esconden los números que necesitas
+    para abrir la caja del centro.<br><br>
+    <i>Observa bien. No todo es lo que parece.</i>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+
+    # HABITACION CON OBJETOS INTERACTIVOS
+    st.markdown(
+        '<div class="codigo-letra">EXPLORA LA HABITACIÓN</div>',
+        unsafe_allow_html=True
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        if st.button("📖  LIBRO ANTIGUO", key="d5_libro", use_container_width=True):
+            st.session_state.objeto_dia5 = "libro"
+
+        if st.button("🫙  FRASCO DE RECUERDOS", key="d5_frasco", use_container_width=True):
+            st.session_state.objeto_dia5 = "frasco"
+
+    with col2:
+        if st.button("🕰️  RELOJ ANTIGUO", key="d5_reloj", use_container_width=True):
+            st.session_state.objeto_dia5 = "reloj"
+
+        if st.button("🗝️  LLAVE DORADA", key="d5_llave", use_container_width=True):
+            st.session_state.objeto_dia5 = "llave"
+
+    st.write("")
+
+    # PROGRESO
+    resueltos = sum([
+        st.session_state.libro_resuelto,
+        st.session_state.frasco_resuelto,
+        st.session_state.reloj_resuelto,
+        st.session_state.llave_resuelta
+    ])
+
+    st.progress(resueltos / 4)
+    st.caption(f"Acertijos resueltos: {resueltos}/4")
+
+    # LIBRO
+    if st.session_state.objeto_dia5 == "libro":
+
+        st.markdown("---")
+        st.markdown(
+            '<div class="objeto-titulo">📖 El libro antiguo</div>',
+            unsafe_allow_html=True
+        )
+
+        st.write("""
+        En sus páginas encuentras tres afirmaciones sobre
+        el lugar donde está escondida una llave:
+        
+        - El cofre ORO dice: «La llave está en PLATA».
+        - El cofre PLATA dice: «La llave no está aquí».
+        - El cofre BRONCE dice: «La llave no está en ORO».
+
+        **Solo una de las tres afirmaciones es verdadera.**
+
+        ¿En qué cofre está la llave?
+        """)
+
+        with st.form("form_libro"):
+            respuesta = st.selectbox(
+                "Selecciona tu respuesta:",
+                ["Elige una opción", "ORO", "PLATA", "BRONCE"]
             )
+            enviar = st.form_submit_button("Comprobar respuesta")
 
-            # CREAR LABERINTO
-            if "mapa_dia5" not in st.session_state:
+        if enviar:
+            if respuesta == "ORO":
+                st.session_state.libro_resuelto = True
+                st.success("¡Correcto! Has encontrado el primer dígito.")
+            else:
+                st.error("No es correcto. Vuelve a analizar las afirmaciones.")
 
-                tamaño = 15
+        if st.session_state.libro_resuelto:
+            st.success("Primer dígito conseguido: 1")
 
-                mapa = [
-                    ["⬛" for _ in range(tamaño)]
-                    for _ in range(tamaño)
-                ]
+    # FRASCO
+    elif st.session_state.objeto_dia5 == "frasco":
 
-                inicio = (1, 1)
-                meta = (13, 13)
+        st.markdown("---")
+        st.markdown(
+            '<div class="objeto-titulo">🫙 El frasco de recuerdos</div>',
+            unsafe_allow_html=True
+        )
 
-                mapa[1][1] = "⬜"
+        st.write("""
+        Dentro del frasco encuentras una secuencia escrita
+        en un pequeño papel:
 
-                caminos = [inicio]
-                visitados = {inicio}
+        ### 2 – 6 – 12 – 20 – 30 – ?
 
-                generador = random.Random(25)
+        Cada número sigue un patrón.
 
-                while caminos:
+        **¿Cuál es el siguiente número?**
+        """)
 
-                    x, y = caminos[-1]
-
-                    vecinos = []
-
-                    for dx, dy in [(0, 2), (0, -2), (2, 0), (-2, 0)]:
-
-                        nx = x + dx
-                        ny = y + dy
-
-                        if (
-                            1 <= nx < tamaño - 1
-                            and 1 <= ny < tamaño - 1
-                            and (nx, ny) not in visitados
-                        ):
-
-                            vecinos.append((nx, ny))
-
-                    if vecinos:
-
-                        nx, ny = generador.choice(vecinos)
-
-                        mapa[ny][nx] = "⬜"
-                        mapa[(y + ny) // 2][(x + nx) // 2] = "⬜"
-
-                        visitados.add((nx, ny))
-                        caminos.append((nx, ny))
-
-                    else:
-
-                        caminos.pop()
-
-                st.session_state.mapa_dia5 = mapa
-                st.session_state.pos_dia5 = inicio
-                st.session_state.meta_dia5 = meta
-                st.session_state.visitados_dia5 = {inicio}
-                st.session_state.movimientos_dia5 = 0
-                st.session_state.ganaste_dia5 = False
-
-            mapa = st.session_state.mapa_dia5
-            x, y = st.session_state.pos_dia5
-            meta = st.session_state.meta_dia5
-
-            # DISEÑO DEL LABERINTO
-            celdas = ""
-
-            for fila in range(15):
-
-                for columna in range(15):
-
-                    posicion = (columna, fila)
-
-                    if posicion == st.session_state.pos_dia5:
-
-                        color = "#C5A16C"
-                        contenido = "✦"
-
-                    elif posicion == meta:
-
-                        color = "#B78C91"
-                        contenido = "♥"
-
-                    elif mapa[fila][columna] == "⬛":
-
-                        color = "#18392F"
-                        contenido = ""
-
-                    elif posicion in st.session_state.visitados_dia5:
-
-                        color = "#D2C1A0"
-                        contenido = "·"
-
-                    else:
-
-                        color = "#E9DFC9"
-                        contenido = ""
-
-                    celdas += f"""
-                    <div style="
-                        width:20px;
-                        height:20px;
-                        background:{color};
-                        border-radius:3px;
-                        display:flex;
-                        align-items:center;
-                        justify-content:center;
-                        color:#435747;
-                        font-size:12px;
-                        border:1px solid rgba(90,70,50,0.12);
-                    ">
-                        {contenido}
-                    </div>
-                    """
-
-            st.html(f"""
-            <div style="
-                background:#263D32;
-                padding:12px;
-                border-radius:12px;
-                width:fit-content;
-                margin:auto;
-                border:2px solid #B69B75;
-            ">
-                <div style="
-                    display:grid;
-                    grid-template-columns:repeat(15,20px);
-                    gap:2px;
-                ">
-                    {celdas}
-                </div>
-            </div>
-            """)
-
-            st.markdown(
-                f"<p style='text-align:center;'>"
-                f"✦ Movimientos: {st.session_state.movimientos_dia5}"
-                f"</p>",
-                unsafe_allow_html=True
+        with st.form("form_frasco"):
+            respuesta = st.number_input(
+                "Escribe el número:",
+                min_value=0,
+                max_value=999,
+                value=0,
+                step=1
             )
+            enviar = st.form_submit_button("Comprobar respuesta")
 
-            # CONTROLES
-            st.markdown("### ")
+        if enviar:
+            if respuesta == 42:
+                st.session_state.frasco_resuelto = True
+                st.success("¡Correcto! Has descifrado la secuencia.")
+            else:
+                st.error("Ese no es el número. Busca el patrón.")
 
-            if not st.session_state.ganaste_dia5:
+        if st.session_state.frasco_resuelto:
+            st.success("Segundo dígito conseguido: 2")
 
-                arriba = st.columns([1, 1, 1])
+    # RELOJ
+    elif st.session_state.objeto_dia5 == "reloj":
 
-                with arriba[1]:
+        st.markdown("---")
+        st.markdown(
+            '<div class="objeto-titulo">🕰️ El reloj antiguo</div>',
+            unsafe_allow_html=True
+        )
 
-                    if st.button("⬆️", key="d5_arriba", use_container_width=True):
+        st.write("""
+        En la parte trasera del reloj hay una operación:
 
-                        nx, ny = x, y - 1
+        **Suma los números del 1 al 4 y divide el resultado entre 2.**
 
-                        if mapa[ny][nx] == "⬜":
+        ¿Cuál es el resultado?
+        """)
 
-                            st.session_state.pos_dia5 = (nx, ny)
-                            st.session_state.visitados_dia5.add((nx, ny))
-                            st.session_state.movimientos_dia5 += 1
+        with st.form("form_reloj"):
+            respuesta = st.number_input(
+                "Escribe el resultado:",
+                min_value=0,
+                max_value=100,
+                value=0,
+                step=1
+            )
+            enviar = st.form_submit_button("Comprobar respuesta")
 
-                            st.rerun()
+        if enviar:
+            if respuesta == 5:
+                st.session_state.reloj_resuelto = True
+                st.success("¡Correcto! El reloj vuelve a funcionar.")
+            else:
+                st.error("Inténtalo otra vez. Revisa la operación.")
 
-                abajo = st.columns([1, 1, 1])
+        if st.session_state.reloj_resuelto:
+            st.success("Tercer dígito conseguido: 5")
 
-                with abajo[0]:
+    # LLAVE
+    elif st.session_state.objeto_dia5 == "llave":
 
-                    if st.button("⬅️", key="d5_izquierda", use_container_width=True):
+        st.markdown("---")
+        st.markdown(
+            '<div class="objeto-titulo">🗝️ La llave dorada</div>',
+            unsafe_allow_html=True
+        )
 
-                        nx, ny = x - 1, y
+        st.write("""
+        Encuentras cuatro llaves numeradas: **2, 4, 6 y 8**.
 
-                        if mapa[ny][nx] == "⬜":
+        Solo una abre la caja.
 
-                            st.session_state.pos_dia5 = (nx, ny)
-                            st.session_state.visitados_dia5.add((nx, ny))
-                            st.session_state.movimientos_dia5 += 1
+        - Es un número par.
+        - Es menor que 5.
+        - No es el número más pequeño.
 
-                            st.rerun()
+        **¿Qué número tiene la llave correcta?**
+        """)
 
-                with abajo[1]:
+        with st.form("form_llave"):
+            respuesta = st.selectbox(
+                "Selecciona una llave:",
+                [0, 2, 4, 6, 8]
+            )
+            enviar = st.form_submit_button("Comprobar respuesta")
 
-                    if st.button("⬇️", key="d5_abajo", use_container_width=True):
+        if enviar:
+            if respuesta == 4:
+                st.session_state.llave_resuelta = True
+                st.success("¡Correcto! Has encontrado la última llave.")
+            else:
+                st.error("Esa llave no abre la caja.")
 
-                        nx, ny = x, y + 1
+        if st.session_state.llave_resuelta:
+            st.success("Cuarto dígito conseguido: 4")
 
-                        if mapa[ny][nx] == "⬜":
+    # CAJON SECRETO
+    st.markdown("---")
+    st.markdown(
+        '<div class="objeto-titulo">🗄️ Un pequeño cajón</div>',
+        unsafe_allow_html=True
+    )
 
-                            st.session_state.pos_dia5 = (nx, ny)
-                            st.session_state.visitados_dia5.add((nx, ny))
-                            st.session_state.movimientos_dia5 += 1
+    if st.button("Examinar el cajón", key="d5_cajon"):
+        st.session_state.cajon_abierto = True
 
-                            st.rerun()
+    if st.session_state.cajon_abierto:
+        st.info(
+            "Dentro encuentras una nota que dice: "
+            "«A veces, las cosas más importantes "
+            "están escondidas a plena vista»."
+        )
 
-                with abajo[2]:
+    # CAJA FINAL
+    st.markdown("---")
+    st.markdown(
+        '<div class="objeto-titulo">🎁 La caja misteriosa</div>',
+        unsafe_allow_html=True
+    )
 
-                    if st.button("➡️", key="d5_derecha", use_container_width=True):
+    if resueltos == 4:
 
-                        nx, ny = x + 1, y
+        st.markdown("""
+        <div class="habitacion-texto">
+        Has encontrado los cuatro números.<br>
+        Ahora puedes intentar abrir la caja.
+        </div>
+        """, unsafe_allow_html=True)
 
-                        if mapa[ny][nx] == "⬜":
+        with st.form("form_caja_final"):
+            codigo = st.text_input(
+                "Introduce la combinación de cuatro dígitos:",
+                max_chars=4,
+                placeholder="••••"
+            )
+            abrir = st.form_submit_button("🔐 Abrir la caja")
 
-                            st.session_state.pos_dia5 = (nx, ny)
-                            st.session_state.visitados_dia5.add((nx, ny))
-                            st.session_state.movimientos_dia5 += 1
+        if abrir:
+            if codigo == "1254":
+                st.session_state.caja_abierta = True
+            else:
+                st.error("La combinación no es correcta. Inténtalo de nuevo.")
 
-                            st.rerun()
+    else:
+        st.info(
+            f"La caja permanece cerrada. "
+            f"Te faltan {4 - resueltos} acertijo(s) por resolver."
+        )
 
-            # FINAL
-            if st.session_state.pos_dia5 == meta:
+    # SORPRESA FINAL
+    if st.session_state.caja_abierta:
 
-                st.session_state.ganaste_dia5 = True
+        st.balloons()
 
-            if st.session_state.ganaste_dia5:
+        st.markdown("---")
+        st.markdown(
+            '<div class="objeto-titulo">✨ ¡LO CONSEGUISTE! ✨</div>',
+            unsafe_allow_html=True
+        )
 
-                st.markdown("""
-                <div style="
-                    padding:22px;
-                    border-radius:15px;
-                    text-align:center;
-                    color:#263D32;
-                    border:2px solid #B69B75;
-                ">
-                    <h2>Encontraste el camino ♡</h2>
-                    <p>
-                        Después de tantos caminos,
-                        llegaste hasta mí.
-                    </p>
-                    <p>
-                        Y eso era lo único que importaba.
-                    </p>
-                </div>
-                """, unsafe_allow_html=True)
+        st.markdown("""
+        <div class="habitacion-texto">
+        Has encontrado la combinación y has abierto la caja.<br><br>
+        <span style="color:#C9A96A; font-size:22px;">
+        «WUWUWUWUWUUWWUWUWU».
+        </span><br><br>
+        Y como lograste llegar hasta aca tu regalo se encuentra en el día 6.
+        </div>
+        """, unsafe_allow_html=True)
 
-            # REINICIAR
-            if st.button("↻ Empezar de nuevo", key="d5_reiniciar"):
+        st.success("Has completado el Día 5.")
 
-                st.session_state.pos_dia5 = (1, 1)
-                st.session_state.visitados_dia5 = {(1, 1)}
-                st.session_state.movimientos_dia5 = 0
-                st.session_state.ganaste_dia5 = False
-
-                st.rerun()
 
     #==========================
     #DÍA NÚMERO 6
