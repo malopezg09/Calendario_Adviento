@@ -1950,374 +1950,560 @@ elif st.session_state.pantalla == "dia":
     # DÍA 5 - 
     # =========================
     
+    
 elif dia == 5:
 
-    # ESTILO DEL DIA 5
+    # ==========================================
+    # DIA 5 - LA HABITACION SECRETA
+    # ==========================================
+
+    import streamlit as st
+
+    # ESTILO
     st.markdown("""
     <style>
-    .habitacion-titulo {
+    .d5-titulo {
         text-align: center;
         color: #E8D5AE;
         font-family: Georgia, serif;
-        font-size: 30px;
+        font-size: 29px;
         letter-spacing: 3px;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
     }
-    .habitacion-subtitulo {
+
+    .d5-subtitulo {
         text-align: center;
         color: #C9A96A;
-        font-size: 13px;
-        letter-spacing: 2px;
+        font-size: 12px;
+        letter-spacing: 3px;
         margin-bottom: 22px;
     }
-    .habitacion-texto {
-        text-align: center;
+
+    .d5-texto {
         color: #F1E8D5;
+        text-align: center;
         font-family: Georgia, serif;
+        line-height: 1.7;
         font-size: 16px;
-        line-height: 1.6;
     }
-    .objeto-titulo {
+
+    .d5-objeto {
+        text-align: center;
         color: #E8D5AE;
         font-family: Georgia, serif;
-        text-align: center;
-        font-size: 21px;
+        font-size: 23px;
+        margin-bottom: 8px;
     }
-    .codigo-letra {
-        text-align: center;
-        color: #C9A96A;
+
+    .d5-nota {
+        background: rgba(201,169,106,0.10);
+        border: 1px solid #806B49;
+        border-radius: 13px;
+        padding: 17px;
+        color: #F1E8D5;
         font-family: Georgia, serif;
-        font-size: 14px;
-        letter-spacing: 3px;
+        line-height: 1.7;
+        text-align: center;
     }
+
+    .d5-resultado {
+        color: #C9A96A;
+        text-align: center;
+        font-family: Georgia, serif;
+        font-size: 19px;
+        padding: 12px;
+    }
+
     div.stButton > button {
         width: 100%;
-        min-height: 58px;
+        min-height: 54px;
         border: 1px solid #A88B58;
         border-radius: 12px;
         background: #1D382D;
         color: #F1E8D5;
-        font-size: 16px;
-        transition: 0.2s;
+        font-size: 15px;
     }
+
     div.stButton > button:hover {
         border-color: #E8D5AE;
-        color: #E8D5AE;
         background: #294839;
+        color: #E8D5AE;
     }
+
     div[data-testid="stForm"] {
         border: 1px solid #806B49;
-        border-radius: 14px;
-        padding: 15px;
-        background: rgba(20, 42, 33, 0.65);
+        border-radius: 13px;
+        padding: 14px;
+        background: rgba(20,42,33,0.45);
     }
     </style>
     """, unsafe_allow_html=True)
 
     # ESTADOS DEL JUEGO
-    estados_dia5 = {
-        "libro_resuelto": False,
-        "frasco_resuelto": False,
-        "reloj_resuelto": False,
-        "llave_resuelta": False,
-        "cajon_abierto": False,
-        "caja_abierta": False
+    estados = {
+        "d5_libro_ok": False,
+        "d5_frasco_ok": False,
+        "d5_reloj_ok": False,
+        "d5_llave_ok": False,
+        "d5_final": False
     }
 
-    for clave, valor in estados_dia5.items():
+    for clave, valor in estados.items():
         if clave not in st.session_state:
             st.session_state[clave] = valor
 
-    if "objeto_dia5" not in st.session_state:
-        st.session_state.objeto_dia5 = None
+    if "d5_objeto" not in st.session_state:
+        st.session_state.d5_objeto = None
 
+    # ENCABEZADO
     st.markdown(
-        '<div class="habitacion-titulo">LA HABITACIÓN</div>',
+        '<div class="d5-titulo">LA HABITACIÓN</div>',
         unsafe_allow_html=True
     )
+
     st.markdown(
-        '<div class="habitacion-subtitulo">DE LOS RECUERDOS · DÍA 05</div>',
+        '<div class="d5-subtitulo">SECRETA · DÍA 05</div>',
         unsafe_allow_html=True
     )
 
     st.markdown("""
-    <div class="habitacion-texto">
-    Has encontrado una habitación antigua.<br>
-    Cuatro objetos esconden los números que necesitas
-    para abrir la caja del centro.<br><br>
-    <i>Observa bien. No todo es lo que parece.</i>
+    <div class="d5-texto">
+    Una habitación antigua aparece frente a ti.<br>
+    Parece que alguien dejó algo escondido aquí.<br><br>
+    Hay cuatro objetos que llaman tu atención.<br>
+    <i>Quizás deberías examinarlos...</i>
     </div>
     """, unsafe_allow_html=True)
 
     st.write("")
 
-    # HABITACION CON OBJETOS INTERACTIVOS
-    st.markdown(
-        '<div class="codigo-letra">EXPLORA LA HABITACIÓN</div>',
-        unsafe_allow_html=True
-    )
+    # DECORACION DE LA HABITACION
+    st.markdown("""
+    <div style="
+        background:linear-gradient(145deg,#20382D,#142A21);
+        border:1px solid #806B49;
+        border-radius:16px;
+        padding:16px;
+        text-align:center;
+        color:#C9A96A;
+        font-family:Georgia,serif;
+        margin-bottom:12px;">
+        ✦ &nbsp; ESTUDIO ANTIGUO &nbsp; ✦
+        <div style="font-size:12px; margin-top:5px; color:#E8D5AE;">
+            Explora cada objeto para descubrir sus secretos
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
+    # OBJETOS
     col1, col2 = st.columns(2)
 
     with col1:
-        if st.button("📖  LIBRO ANTIGUO", key="d5_libro", use_container_width=True):
-            st.session_state.objeto_dia5 = "libro"
+        if st.button("📖\nLIBRO ANTIGUO", key="d5_obj_libro"):
+            st.session_state.d5_objeto = "libro"
 
-        if st.button("🫙  FRASCO DE RECUERDOS", key="d5_frasco", use_container_width=True):
-            st.session_state.objeto_dia5 = "frasco"
+        if st.button("🫙\nFRASCO", key="d5_obj_frasco"):
+            st.session_state.d5_objeto = "frasco"
 
     with col2:
-        if st.button("🕰️  RELOJ ANTIGUO", key="d5_reloj", use_container_width=True):
-            st.session_state.objeto_dia5 = "reloj"
+        if st.button("🕰️\nRELOJ ANTIGUO", key="d5_obj_reloj"):
+            st.session_state.d5_objeto = "reloj"
 
-        if st.button("🗝️  LLAVE DORADA", key="d5_llave", use_container_width=True):
-            st.session_state.objeto_dia5 = "llave"
-
-    st.write("")
+        if st.button("🗝️\nLLAVE DORADA", key="d5_obj_llave"):
+            st.session_state.d5_objeto = "llave"
 
     # PROGRESO
-    resueltos = sum([
-        st.session_state.libro_resuelto,
-        st.session_state.frasco_resuelto,
-        st.session_state.reloj_resuelto,
-        st.session_state.llave_resuelta
+    completados = sum([
+        st.session_state.d5_libro_ok,
+        st.session_state.d5_frasco_ok,
+        st.session_state.d5_reloj_ok,
+        st.session_state.d5_llave_ok
     ])
 
-    st.progress(resueltos / 4)
-    st.caption(f"Acertijos resueltos: {resueltos}/4")
+    st.write("")
+    st.progress(completados / 4)
+    st.caption(f"Secretos descubiertos: {completados} de 4")
 
-    # LIBRO
-    if st.session_state.objeto_dia5 == "libro":
+    # ==========================================
+    # LIBRO ANTIGUO
+    # ==========================================
 
-        st.markdown("---")
-        st.markdown(
-            '<div class="objeto-titulo">📖 El libro antiguo</div>',
-            unsafe_allow_html=True
-        )
-
-        st.write("""
-        En sus páginas encuentras tres afirmaciones sobre
-        el lugar donde está escondida una llave:
-        
-        - El cofre ORO dice: «La llave está en PLATA».
-        - El cofre PLATA dice: «La llave no está aquí».
-        - El cofre BRONCE dice: «La llave no está en ORO».
-
-        **Solo una de las tres afirmaciones es verdadera.**
-
-        ¿En qué cofre está la llave?
-        """)
-
-        with st.form("form_libro"):
-            respuesta = st.selectbox(
-                "Selecciona tu respuesta:",
-                ["Elige una opción", "ORO", "PLATA", "BRONCE"]
-            )
-            enviar = st.form_submit_button("Comprobar respuesta")
-
-        if enviar:
-            if respuesta == "ORO":
-                st.session_state.libro_resuelto = True
-                st.success("¡Correcto! Has encontrado el primer dígito.")
-            else:
-                st.error("No es correcto. Vuelve a analizar las afirmaciones.")
-
-        if st.session_state.libro_resuelto:
-            st.success("Primer dígito conseguido: 1")
-
-    # FRASCO
-    elif st.session_state.objeto_dia5 == "frasco":
+    if st.session_state.d5_objeto == "libro":
 
         st.markdown("---")
         st.markdown(
-            '<div class="objeto-titulo">🫙 El frasco de recuerdos</div>',
+            '<div class="d5-objeto">📖 El libro antiguo</div>',
             unsafe_allow_html=True
         )
-
-        st.write("""
-        Dentro del frasco encuentras una secuencia escrita
-        en un pequeño papel:
-
-        ### 2 – 6 – 12 – 20 – 30 – ?
-
-        Cada número sigue un patrón.
-
-        **¿Cuál es el siguiente número?**
-        """)
-
-        with st.form("form_frasco"):
-            respuesta = st.number_input(
-                "Escribe el número:",
-                min_value=0,
-                max_value=999,
-                value=0,
-                step=1
-            )
-            enviar = st.form_submit_button("Comprobar respuesta")
-
-        if enviar:
-            if respuesta == 42:
-                st.session_state.frasco_resuelto = True
-                st.success("¡Correcto! Has descifrado la secuencia.")
-            else:
-                st.error("Ese no es el número. Busca el patrón.")
-
-        if st.session_state.frasco_resuelto:
-            st.success("Segundo dígito conseguido: 2")
-
-    # RELOJ
-    elif st.session_state.objeto_dia5 == "reloj":
-
-        st.markdown("---")
-        st.markdown(
-            '<div class="objeto-titulo">🕰️ El reloj antiguo</div>',
-            unsafe_allow_html=True
-        )
-
-        st.write("""
-        En la parte trasera del reloj hay una operación:
-
-        **Suma los números del 1 al 4 y divide el resultado entre 2.**
-
-        ¿Cuál es el resultado?
-        """)
-
-        with st.form("form_reloj"):
-            respuesta = st.number_input(
-                "Escribe el resultado:",
-                min_value=0,
-                max_value=100,
-                value=0,
-                step=1
-            )
-            enviar = st.form_submit_button("Comprobar respuesta")
-
-        if enviar:
-            if respuesta == 5:
-                st.session_state.reloj_resuelto = True
-                st.success("¡Correcto! El reloj vuelve a funcionar.")
-            else:
-                st.error("Inténtalo otra vez. Revisa la operación.")
-
-        if st.session_state.reloj_resuelto:
-            st.success("Tercer dígito conseguido: 5")
-
-    # LLAVE
-    elif st.session_state.objeto_dia5 == "llave":
-
-        st.markdown("---")
-        st.markdown(
-            '<div class="objeto-titulo">🗝️ La llave dorada</div>',
-            unsafe_allow_html=True
-        )
-
-        st.write("""
-        Encuentras cuatro llaves numeradas: **2, 4, 6 y 8**.
-
-        Solo una abre la caja.
-
-        - Es un número par.
-        - Es menor que 5.
-        - No es el número más pequeño.
-
-        **¿Qué número tiene la llave correcta?**
-        """)
-
-        with st.form("form_llave"):
-            respuesta = st.selectbox(
-                "Selecciona una llave:",
-                [0, 2, 4, 6, 8]
-            )
-            enviar = st.form_submit_button("Comprobar respuesta")
-
-        if enviar:
-            if respuesta == 4:
-                st.session_state.llave_resuelta = True
-                st.success("¡Correcto! Has encontrado la última llave.")
-            else:
-                st.error("Esa llave no abre la caja.")
-
-        if st.session_state.llave_resuelta:
-            st.success("Cuarto dígito conseguido: 4")
-
-    # CAJON SECRETO
-    st.markdown("---")
-    st.markdown(
-        '<div class="objeto-titulo">🗄️ Un pequeño cajón</div>',
-        unsafe_allow_html=True
-    )
-
-    if st.button("Examinar el cajón", key="d5_cajon"):
-        st.session_state.cajon_abierto = True
-
-    if st.session_state.cajon_abierto:
-        st.info(
-            "Dentro encuentras una nota que dice: "
-            "«A veces, las cosas más importantes "
-            "están escondidas a plena vista»."
-        )
-
-    # CAJA FINAL
-    st.markdown("---")
-    st.markdown(
-        '<div class="objeto-titulo">🎁 La caja misteriosa</div>',
-        unsafe_allow_html=True
-    )
-
-    if resueltos == 4:
 
         st.markdown("""
-        <div class="habitacion-texto">
-        Has encontrado los cuatro números.<br>
-        Ahora puedes intentar abrir la caja.
+        <div class="d5-nota">
+        El libro está cubierto de polvo.<br>
+        Al abrirlo, encuentras tres páginas marcadas.<br><br>
+        Una de ellas tiene tinta dorada.
         </div>
         """, unsafe_allow_html=True)
 
-        with st.form("form_caja_final"):
-            codigo = st.text_input(
-                "Introduce la combinación de cuatro dígitos:",
-                max_chars=4,
-                placeholder="••••"
-            )
-            abrir = st.form_submit_button("🔐 Abrir la caja")
+        st.write("")
 
-        if abrir:
-            if codigo == "1254":
-                st.session_state.caja_abierta = True
-            else:
-                st.error("La combinación no es correcta. Inténtalo de nuevo.")
+        p1, p2, p3 = st.columns(3)
 
-    else:
-        st.info(
-            f"La caja permanece cerrada. "
-            f"Te faltan {4 - resueltos} acertijo(s) por resolver."
+        with p1:
+            if st.button("Página I", key="d5_p1"):
+                st.info("Solo encuentras dibujos antiguos de flores.")
+
+        with p2:
+            if st.button("Página II", key="d5_p2"):
+                st.session_state.d5_libro_ok = True
+
+        with p3:
+            if st.button("Página III", key="d5_p3"):
+                st.info("La página está completamente en blanco.")
+
+        if st.session_state.d5_libro_ok:
+            st.success("¡Encontraste la página escondida!")
+
+            st.markdown("""
+            <div class="d5-nota">
+            «Cuando cae la noche, la luna señala el camino.<br>
+            Busca su símbolo y descubrirás lo que sigue».
+            </div>
+            """, unsafe_allow_html=True)
+
+    # ==========================================
+    # FRASCO DE RECUERDOS
+    # ==========================================
+
+    elif st.session_state.d5_objeto == "frasco":
+
+        st.markdown("---")
+        st.markdown(
+            '<div class="d5-objeto">🫙 El frasco de recuerdos</div>',
+            unsafe_allow_html=True
         )
 
-    # SORPRESA FINAL
-    if st.session_state.caja_abierta:
+        st.markdown("""
+        <div class="d5-nota">
+        Dentro del frasco hay cuatro símbolos desordenados.<br><br>
+        Una nota dice:<br>
+        <i>«Primero llega la noche, después aparece su luz.
+        La llave abre el camino y el corazón guarda el final».</i>
+        <br><br>
+        Ordena los símbolos siguiendo las instrucciones.
+        </div>
+        """, unsafe_allow_html=True)
+
+        simbolos = ["🌙", "⭐", "🗝️", "❤️"]
+
+        with st.form("d5_form_frasco"):
+
+            st.write("**Ordena los cuatro símbolos:**")
+
+            s1 = st.selectbox(
+                "Primero",
+                simbolos,
+                key="d5_s1"
+            )
+
+            s2 = st.selectbox(
+                "Segundo",
+                simbolos,
+                index=1,
+                key="d5_s2"
+            )
+
+            s3 = st.selectbox(
+                "Tercero",
+                simbolos,
+                index=2,
+                key="d5_s3"
+            )
+
+            s4 = st.selectbox(
+                "Cuarto",
+                simbolos,
+                index=3,
+                key="d5_s4"
+            )
+
+            comprobar = st.form_submit_button(
+                "Ordenar símbolos"
+            )
+
+        if comprobar:
+
+            orden = [s1, s2, s3, s4]
+
+            if len(set(orden)) == 4 and orden == simbolos:
+                st.session_state.d5_frasco_ok = True
+                st.success("¡Los símbolos están en el orden correcto!")
+
+            else:
+                st.error("Ese no es el orden. Lee nuevamente la nota.")
+
+        if st.session_state.d5_frasco_ok:
+
+            st.markdown("""
+            <div class="d5-nota">
+            🌙 → ⭐ → 🗝️ → ❤️<br><br>
+            «El siguiente secreto está en el reloj.
+            Debe marcar las siete».
+            </div>
+            """, unsafe_allow_html=True)
+
+    # ==========================================
+    # RELOJ ANTIGUO
+    # ==========================================
+
+    elif st.session_state.d5_objeto == "reloj":
+
+        st.markdown("---")
+        st.markdown(
+            '<div class="d5-objeto">🕰️ El reloj antiguo</div>',
+            unsafe_allow_html=True
+        )
+
+        st.markdown("""
+        <div class="d5-nota">
+        El reloj está detenido.<br>
+        Encuentras una pequeña inscripción:<br><br>
+        <i>«Cuando la aguja corta señale el siete,
+        el tiempo volverá a avanzar».</i>
+        </div>
+        """, unsafe_allow_html=True)
+
+        hora = st.slider(
+            "Mueve la aguja corta:",
+            min_value=1,
+            max_value=12,
+            value=12,
+            key="d5_hora"
+        )
+
+        # RELOJ VISUAL
+        angulo = hora * 30
+
+        st.markdown(f"""
+        <div style="
+            display:flex;
+            justify-content:center;
+            padding:15px;">
+            <div style="
+                width:190px;
+                height:190px;
+                border-radius:50%;
+                border:5px solid #A88B58;
+                background:radial-gradient(circle,#294839,#142A21);
+                position:relative;
+                box-shadow:0 0 18px rgba(0,0,0,.3);">
+
+                <div style="
+                    position:absolute;
+                    inset:10px;
+                    border:1px solid #806B49;
+                    border-radius:50%;">
+                </div>
+
+                <div style="
+                    position:absolute;
+                    top:50%;
+                    left:50%;
+                    width:5px;
+                    height:65px;
+                    background:#E8D5AE;
+                    border-radius:5px;
+                    transform-origin:bottom center;
+                    transform:translate(-50%,-100%) rotate({angulo}deg);">
+                </div>
+
+                <div style="
+                    position:absolute;
+                    top:50%;
+                    left:50%;
+                    width:12px;
+                    height:12px;
+                    background:#C9A96A;
+                    border-radius:50%;
+                    transform:translate(-50%,-50%);">
+                </div>
+
+                <div style="
+                    position:absolute;
+                    top:10px;
+                    left:50%;
+                    transform:translateX(-50%);
+                    color:#E8D5AE;">12</div>
+
+                <div style="
+                    position:absolute;
+                    bottom:10px;
+                    left:50%;
+                    transform:translateX(-50%);
+                    color:#E8D5AE;">6</div>
+
+                <div style="
+                    position:absolute;
+                    right:12px;
+                    top:50%;
+                    transform:translateY(-50%);
+                    color:#E8D5AE;">3</div>
+
+                <div style="
+                    position:absolute;
+                    left:12px;
+                    top:50%;
+                    transform:translateY(-50%);
+                    color:#E8D5AE;">9</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button("Poner el reloj en marcha", key="d5_btn_reloj"):
+
+            if hora == 7:
+                st.session_state.d5_reloj_ok = True
+                st.success("¡El reloj vuelve a funcionar!")
+
+            else:
+                st.warning("Todavía no es la hora correcta.")
+
+        if st.session_state.d5_reloj_ok:
+
+            st.markdown("""
+            <div class="d5-nota">
+            El reloj comienza a funcionar.<br><br>
+            «La llave dorada abre la cerradura
+            que lleva una luna».
+            </div>
+            """, unsafe_allow_html=True)
+
+    # ==========================================
+    # LLAVE DORADA
+    # ==========================================
+
+    elif st.session_state.d5_objeto == "llave":
+
+        st.markdown("---")
+        st.markdown(
+            '<div class="d5-objeto">🗝️ La llave dorada</div>',
+            unsafe_allow_html=True
+        )
+
+        st.markdown("""
+        <div class="d5-nota">
+        Encuentras tres pequeñas cerraduras.<br>
+        Una tiene un sol, otra una estrella y otra una luna.<br><br>
+        Recuerda la pista del reloj.<br>
+        ¿Cuál debes abrir?
+        </div>
+        """, unsafe_allow_html=True)
+
+        c1, c2, c3 = st.columns(3)
+
+        with c1:
+            if st.button("☀️\nSol", key="d5_sol"):
+                st.warning("La llave no encaja.")
+
+        with c2:
+            if st.button("⭐\nEstrella", key="d5_estrella"):
+                st.warning("Esta cerradura no corresponde.")
+
+        with c3:
+            if st.button("🌙\nLuna", key="d5_luna"):
+                st.session_state.d5_llave_ok = True
+
+        if st.session_state.d5_llave_ok:
+
+            st.success("¡La llave encajó!")
+
+            st.markdown("""
+            <div class="d5-nota">
+            Escuchas un pequeño clic.<br>
+            Una parte de la pared se mueve lentamente.<br><br>
+            Has encontrado el último secreto.
+            </div>
+            """, unsafe_allow_html=True)
+
+    # ==========================================
+    # COMPARTIMENTO FINAL
+    # ==========================================
+
+    st.markdown("---")
+
+    st.markdown(
+        '<div class="d5-objeto">🗄️ El compartimento secreto</div>',
+        unsafe_allow_html=True
+    )
+
+    if completados == 4:
+
+        st.markdown("""
+        <div class="d5-nota">
+        Los cuatro secretos han sido descubiertos.<br>
+        Una pequeña puerta se abre detrás de la pared...
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button("✨ Abrir compartimento secreto", key="d5_abrir_final"):
+
+            st.session_state.d5_final = True
+
+    else:
+
+        st.info(
+            "El compartimento todavía está cerrado. "
+            "Primero debes descubrir los cuatro secretos."
+        )
+
+    # ==========================================
+    # MENSAJE FINAL
+    # ==========================================
+
+    if st.session_state.d5_final:
 
         st.balloons()
 
         st.markdown("---")
-        st.markdown(
-            '<div class="objeto-titulo">✨ ¡LO CONSEGUISTE! ✨</div>',
-            unsafe_allow_html=True
-        )
 
         st.markdown("""
-        <div class="habitacion-texto">
-        Has encontrado la combinación y has abierto la caja.<br><br>
-        <span style="color:#C9A96A; font-size:22px;">
-        «WUWUWUWUWUUWWUWUWU».
-        </span><br><br>
-        Y como lograste llegar hasta aca tu regalo se encuentra en el día 6.
+        <div style="
+            background:linear-gradient(145deg,#20382D,#142A21);
+            border:1px solid #C9A96A;
+            border-radius:18px;
+            padding:25px 15px;
+            text-align:center;">
+
+            <div style="font-size:35px;">🎁</div>
+
+            <div style="
+                color:#E8D5AE;
+                font-family:Georgia,serif;
+                font-size:25px;
+                margin:12px 0;">
+                ¡LO ENCONTRASTE!
+            </div>
+
+            <div style="
+                color:#C9A96A;
+                font-family:Georgia,serif;
+                font-size:19px;
+                margin:15px 0;">
+                WUWUWUWUWUUWWUWUWU
+            </div>
+
+            <div style="
+                color:#F1E8D5;
+                font-family:Georgia,serif;
+                line-height:1.7;">
+                Has conseguido descubrir todos
+                los secretos de la habitación.<br><br>
+                Tu regalo se encuentra en el Día 6. 🎁
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
         st.success("Has completado el Día 5.")
 
-
-    #==========================
     #DÍA NÚMERO 6
     #==========================
 
