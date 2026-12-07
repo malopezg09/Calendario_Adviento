@@ -2336,7 +2336,7 @@ elif st.session_state.pantalla == "dia":
             "Encuentra los seis recuerdos y descubre quién te espera al final."
         )
 
-        st.markdown("""
+        reloj_dia7 = """
         <div style="
             background:linear-gradient(135deg,#142A21,#263F32);
             padding:18px;
@@ -2383,7 +2383,9 @@ elif st.session_state.pantalla == "dia":
         actualizarContador7();
         setInterval(actualizarContador7,1000);
         </script>
-        """, unsafe_allow_html=True)
+        """
+
+        st.components.v1.html(reloj_dia7, height=120)
 
         juego_dia7 = r"""
         <!DOCTYPE html>
@@ -2514,11 +2516,8 @@ elif st.session_state.pantalla == "dia":
                 <h3 style="color:#E8D5AE">
                     🎁 Tu regalo especial
                 </h3>
-                <p style="font-size:20px">
-                    Vale por una cita especial juntos ☕
-                </p>
                 <p>
-                    Te quiero muchísimo. ❤️
+                    Te amoo muchísimo. ❤️
                 </p>
             </div>
 
@@ -2550,7 +2549,7 @@ elif st.session_state.pantalla == "dia":
             {x:15,y:4,texto:"Las primeras risas y esas conversaciones que hacían que el tiempo pasara volando.",emoji:"💌"},
             {x:22,y:9,texto:"Cada aventura juntos se convirtió en un recuerdo que guardo con muchísimo cariño.",emoji:"⭐"},
             {x:8,y:17,texto:"Los pequeños detalles también hacen grandes historias.",emoji:"🎀"},
-            {x:19,y:21,texto:"Gracias por acompañarme y hacer especiales tantos días normales.",emoji:"🧸"},
+            {x:19,y:21,texto:"Gracias por acompañarme y hacer especiales mis días.",emoji:"🧸"},
             {x:29,y:17,texto:"Y todavía nos quedan muchísimos caminos por recorrer juntos.",emoji:"❤️"}
         ];
 
