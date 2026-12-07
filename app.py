@@ -2513,9 +2513,10 @@ elif st.session_state.pantalla == "dia":
                     Gracias por cada momento, cada aventura
                     y cada recuerdo que todavía nos falta vivir.
                 </p>
-                <h3 style="color:#E8D5AE">
-                    🎁 Tu regalo especial
-                </h3>
+                <p>
+                    Feliz año y tres meses amor, el reloj de arriba cuenta los dias, 
+                    horas, minutos y segundos estando juntos. 
+                </p>
                 <p>
                     Te amoo muchísimo. ❤️
                 </p>
