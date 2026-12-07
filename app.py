@@ -2330,177 +2330,544 @@ elif st.session_state.pantalla == "dia":
 
     elif dia == 7:
 
-        st.markdown("## Nuestro tiempo")
-        st.markdown("Desde el 7 de septiembre de 2025...")
+        st.markdown("## 🌲 El bosque de nuestros recuerdos")
+        st.markdown(
+            "Un pequeño viaje por nuestro mundo. "
+            "Encuentra los seis recuerdos y descubre quién te espera al final."
+        )
 
-        st.components.v1.html("""
+        st.markdown("""
+        <div style="
+            background:linear-gradient(135deg,#142A21,#263F32);
+            padding:18px;
+            border-radius:15px;
+            text-align:center;
+            color:#F1E8D5;
+            border:1px solid #C9A96A;
+            margin-bottom:15px;">
+            <div style="font-size:13px;letter-spacing:2px;">
+                NUESTRO TIEMPO JUNTOS
+            </div>
+            <div id="contador7" style="
+                font-size:25px;
+                font-weight:bold;
+                color:#E8D5AE;
+                margin-top:8px;">
+                Cargando...
+            </div>
+            <div style="font-size:12px;margin-top:5px;">
+                Desde aquel 7 de septiembre de 2025
+            </div>
+        </div>
+
+        <script>
+        function actualizarContador7(){
+            const inicio = new Date("2025-09-07T00:00:00-06:00");
+            const ahora = new Date();
+            let diferencia = ahora - inicio;
+
+            const dias = Math.floor(diferencia / 86400000);
+            diferencia %= 86400000;
+
+            const horas = Math.floor(diferencia / 3600000);
+            diferencia %= 3600000;
+
+            const minutos = Math.floor(diferencia / 60000);
+            const segundos = Math.floor((diferencia % 60000) / 1000);
+
+            document.getElementById("contador7").innerHTML =
+                dias + " días · " + horas + " h · " +
+                minutos + " min · " + segundos + " s";
+        }
+
+        actualizarContador7();
+        setInterval(actualizarContador7,1000);
+        </script>
+        """, unsafe_allow_html=True)
+
+        juego_dia7 = r"""
         <!DOCTYPE html>
-        <html lang="es">
+        <html>
         <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
-            * { box-sizing:border-box; }
-            html,body { margin:0;padding:0;width:100%;background:transparent; }
-            body { font-family:Georgia,serif;color:#F1E8D5;text-align:center; }
-            .wrap { max-width:620px;margin:auto; }
-            .clock { background:linear-gradient(145deg,#203B30,#142A21);border:2px solid #B69B75;border-radius:18px;padding:20px 12px;margin-bottom:16px; }
-            .clock-title { color:#D7BD91;font-size:20px;margin-bottom:14px; }
-            .counter { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
-            .unit { min-width:0;background:#F1E8D5;color:#263D32;border-radius:10px;padding:11px 4px; }
-            .number { font-size:clamp(19px,5vw,27px);font-weight:bold;overflow-wrap:anywhere; }
-            .label { font-size:10px;margin-top:5px;text-transform:uppercase; }
-            .clock-note { color:#E8DCC5;font-style:italic;margin-top:15px;font-size:13px; }
-            .game { background:linear-gradient(160deg,#1C382C,#10251D);border:1px solid #C9A96A;border-radius:18px;padding:17px 13px;overflow:hidden; }
-            h2 { color:#E8D5AE;font-size:23px;margin:4px 0 8px; }
-            .intro { color:#E8E0D2;line-height:1.6;font-size:14px; }
-            .scene { min-height:245px;margin:14px 0;padding:15px 10px;border-radius:14px;background:radial-gradient(circle at 50% 20%,#345342,#172D24 72%);border:1px solid rgba(201,169,106,.45); }
-            .characters { display:flex;justify-content:center;align-items:center;gap:38px;margin:4px 0 14px; }
-            .character { display:inline-block;font-size:48px;filter:drop-shadow(0 0 12px rgba(232,213,174,.45));animation:floaty 2.2s ease-in-out infinite; }
-            .character.fox { animation:foxHop 1.25s ease-in-out infinite; }
-            .character.owl { animation:owlFloat 2.7s ease-in-out infinite; }
-            .cast { display:flex;justify-content:space-around;align-items:center;max-width:270px;margin:2px auto 12px; }
-            .cast .character { font-size:36px; }
-            .scene { position:relative;isolation:isolate; }
-            .scene:before,.scene:after { content:'✦';position:absolute;color:#E8D5AE;opacity:.65;z-index:-1;animation:twinkle 2.4s ease-in-out infinite; }
-            .scene:before { top:18px;left:12%;font-size:19px; }
-            .scene:after { top:48px;right:13%;font-size:14px;animation-delay:1s; }
-            .forest-glow { position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(201,169,106,.12);filter:blur(24px);top:18px;left:calc(50% - 60px);z-index:-1;animation:glow 4s ease-in-out infinite; }
-            .spark { display:inline-block;animation:twinkle 1.6s ease-in-out infinite; }
-            .stars { color:#E8C77B;letter-spacing:7px;font-size:20px; }
-            .mission-title { color:#E8D5AE;font-size:18px;margin:8px 0; }
-            .mission-text { color:#F1E8D5;font-size:14px;line-height:1.6; }
-            .choices { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px auto 4px;max-width:440px; }
-            button { font-family:Georgia,serif;cursor:pointer;border:1px solid #C9A96A;border-radius:11px;background:#641E28;color:#F5E8D3;padding:12px 9px;font-size:14px;min-height:44px; }
-            button:active { transform:scale(.98); }
-            button:disabled { opacity:.55;cursor:default; }
-            .progress { height:7px;background:#425647;border-radius:20px;overflow:hidden;margin:12px 0 16px; }
-            .bar { height:100%;width:0;background:linear-gradient(90deg,#B58B4C,#E8D5AE);transition:width .4s; }
-            .tiny { color:#D8C8A5;font-size:12px;margin-top:9px; }
-            .fireflies { display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:330px;margin:17px auto; }
-            .firefly { background:#294735;border:1px solid #9D895C;border-radius:50%;font-size:24px;padding:9px 0;min-height:52px;box-shadow:0 0 12px rgba(232,213,174,.12);animation:fireflyFloat 2s ease-in-out infinite; }
-            .firefly:nth-child(3n) { animation-delay:.5s; }
-            .firefly:nth-child(2n) { animation-delay:1s; }
-            .firefly.found { background:#D8BD7B;color:#20382D; }
-            .memory-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:390px;margin:15px auto; }
-            .memory { min-height:64px;font-size:24px;background:#E8DCC5;color:#263D32;border:1px solid #C9A96A; }
-            .memory.open { background:#D7BD91;color:#20382D; }
-            .maze { display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:300px;margin:14px auto; }
-            .cell { aspect-ratio:1/1;min-height:30px;padding:0;border-radius:6px;background:#D8D0B9;color:#20382D;font-size:19px; }
-            .cell.wall { background:#304A3A;border-color:#526B50; }
-            .cell.path { background:#E8DCC5; }
-            .cell.player { background:#C9A96A;animation:foxHop .55s ease-in-out infinite;box-shadow:0 0 13px #E8D5AE; }
-            .cell.goal { background:#762D3D;animation:glow 2s ease-in-out infinite; }
-            .pad { display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:12px auto; }
-            .pad button { padding:7px 0;font-size:19px;min-height:42px; }
-            .final { animation:appear .9s ease both; }
-            .final h2 { font-size:26px; }
-            .letter { background:#FFF8E9;color:#26382D;border:2px solid #C9A96A;border-radius:14px;padding:20px 16px;margin-top:15px;text-align:left;line-height:1.8;font-size:15px; }
-            .letter h3 { color:#762D3D;text-align:center;font-size:23px;margin-top:0; }
-            @keyframes appear { from{opacity:0;transform:translateY(22px) scale(.94);filter:blur(4px)} to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)} }
-            @keyframes floaty { 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-10px) rotate(4deg)} }
-            @keyframes foxHop { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-8px) rotate(3deg)} }
-            @keyframes owlFloat { 0%,100%{transform:translateY(0) rotate(3deg)} 50%{transform:translateY(-12px) rotate(-3deg)} }
-            @keyframes twinkle { 0%,100%{opacity:.2;transform:scale(.8)} 50%{opacity:1;transform:scale(1.35)} }
-            @keyframes glow { 0%,100%{opacity:.45;transform:scale(.9)} 50%{opacity:1;transform:scale(1.12)} }
-            @keyframes fireflyFloat { 0%,100%{transform:translateY(0);box-shadow:0 0 7px rgba(232,213,174,.12)} 50%{transform:translateY(-6px);box-shadow:0 0 18px rgba(232,213,174,.55)} }
-            @keyframes reveal { 0%{transform:scale(.2) rotate(-18deg);opacity:0} 65%{transform:scale(1.18) rotate(5deg);opacity:1} 100%{transform:scale(1)} }
-            @media(max-width:480px) {
-                .counter { grid-template-columns:repeat(2,minmax(0,1fr)); }
-                .game { padding:14px 9px; }
-                .scene { padding:12px 7px; }
-                .choices { gap:7px; }
-                .choices button { font-size:13px;padding:11px 6px; }
-                .maze { max-width:270px;gap:3px; }
-                .cell { min-height:28px;font-size:17px; }
-            }
+        *{box-sizing:border-box}
+        body{
+            margin:0;
+            background:#142A21;
+            color:#F1E8D5;
+            font-family:Arial,sans-serif;
+            text-align:center;
+        }
+        #contenedor{
+            max-width:700px;
+            margin:auto;
+            padding:8px;
+        }
+        canvas{
+            width:100%;
+            max-width:640px;
+            border:3px solid #C9A96A;
+            border-radius:12px;
+            background:#31543A;
+            image-rendering:pixelated;
+            display:block;
+            margin:auto;
+            touch-action:none;
+        }
+        #estado{
+            background:#20392D;
+            padding:12px;
+            border-radius:10px;
+            margin:10px 0;
+            font-size:14px;
+        }
+        #dialogo{
+            background:#F1E8D5;
+            color:#20392D;
+            padding:14px;
+            border-radius:12px;
+            min-height:55px;
+            margin:10px 0;
+            font-size:14px;
+            line-height:1.5;
+        }
+        button{
+            background:#C9A96A;
+            color:#142A21;
+            border:0;
+            padding:12px 18px;
+            border-radius:10px;
+            font-weight:bold;
+            cursor:pointer;
+            margin:4px;
+        }
+        .controles{
+            display:grid;
+            grid-template-columns:repeat(3,55px);
+            grid-template-rows:repeat(2,48px);
+            justify-content:center;
+            gap:5px;
+            margin:12px auto;
+        }
+        .controles button{
+            margin:0;
+            padding:5px;
+            font-size:21px;
+            touch-action:none;
+        }
+        #arriba{grid-column:2;grid-row:1}
+        #izquierda{grid-column:1;grid-row:2}
+        #abajo{grid-column:2;grid-row:2}
+        #derecha{grid-column:3;grid-row:2}
+        #final{
+            display:none;
+            background:#20392D;
+            border:1px solid #C9A96A;
+            border-radius:15px;
+            padding:20px;
+            margin-top:15px;
+            line-height:1.7;
+        }
         </style>
         </head>
+
         <body>
-        <div class="wrap">
-            <div class="clock">
-                <div class="clock-title">✦ Nuestro tiempo juntos ✦</div>
-                <div class="counter">
-                    <div class="unit"><div class="number" id="days">0</div><div class="label">Días</div></div>
-                    <div class="unit"><div class="number" id="hours">00</div><div class="label">Horas</div></div>
-                    <div class="unit"><div class="number" id="minutes">00</div><div class="label">Minutos</div></div>
-                    <div class="unit"><div class="number" id="seconds">00</div><div class="label">Segundos</div></div>
-                </div>
-                <div class="clock-note">Un año y tres meses de recuerdos... y el reloj sigue contando.</div>
+        <div id="contenedor">
+
+            <div id="estado">
+                🍂 Recuerdos encontrados: <span id="cuenta">0</span>/6
+                <br>
+                <small>Explora el bosque y encuentra los objetos escondidos.</small>
             </div>
 
-            <div class="game">
-                <div class="characters"><span class="character fox">🦊</span><span class="character owl">🦉</span></div>
-                <h2>Una historia que sigue escribiéndose</h2>
-                <div class="intro">Una noche, el bosque despertó lleno de luces. El zorrito recibió un mapa misterioso: al final del sendero encontraría una sorpresa que la búho preparó especialmente para él...</div>
-                <div class="tiny"><span class="spark">✧</span> Una aventura de recuerdos, magia y pequeñas sorpresas <span class="spark">✧</span></div>
-                <div class="progress"><div class="bar" id="bar"></div></div>
-                <div class="tiny" id="progressText">Capítulo 0 de 5</div>
-                <div class="scene" id="scene"></div>
+            <canvas id="juego" width="640" height="420"></canvas>
+
+            <div class="controles">
+                <button id="arriba">⬆️</button>
+                <button id="izquierda">⬅️</button>
+                <button id="abajo">⬇️</button>
+                <button id="derecha">➡️</button>
             </div>
+
+            <button onclick="interactuar()">♡ INTERACTUAR</button>
+
+            <div id="dialogo">
+                🦊 Usa las flechas para explorar. Acércate a los objetos para recogerlos.
+            </div>
+
+            <div id="final">
+                <div style="font-size:55px">🦊 🦉</div>
+                <h2 style="color:#E8D5AE">¡Por fin nos encontramos!</h2>
+                <p>
+                    Después de recorrer todo este bosque,
+                    encontraste cada uno de nuestros recuerdos.
+                </p>
+                <p>
+                    Y es que, entre tantos caminos que existen,
+                    qué bonito que nuestros caminos se hayan encontrado.
+                </p>
+                <p>
+                    Gracias por cada momento, cada aventura
+                    y cada recuerdo que todavía nos falta vivir.
+                </p>
+                <h3 style="color:#E8D5AE">
+                    🎁 Tu regalo especial
+                </h3>
+                <p style="font-size:20px">
+                    Vale por una cita especial juntos ☕
+                </p>
+                <p>
+                    Te quiero muchísimo. ❤️
+                </p>
+            </div>
+
         </div>
-        <script>
-        // Reloj: desde el día en que comenzó su historia.
-        function updateClock(){
-            const start = new Date(2025,8,7,0,0,0);
-            const diff = Math.max(0,Date.now()-start.getTime());
-            document.getElementById('days').textContent=Math.floor(diff/86400000);
-            document.getElementById('hours').textContent=String(Math.floor(diff%86400000/3600000)).padStart(2,'0');
-            document.getElementById('minutes').textContent=String(Math.floor(diff%3600000/60000)).padStart(2,'0');
-            document.getElementById('seconds').textContent=String(Math.floor(diff%60000/1000)).padStart(2,'0');
-        }
-        updateClock(); setInterval(updateClock,1000);
 
-        let stage=0, fireflies=0, matched=[], firstCard=null, lockCards=false;
-        const pairs=['🌙','⭐','🌲'];
-        let deck=[];
-        const scene=document.getElementById('scene');
-        function progress(){document.getElementById('bar').style.width=(stage/5*100)+'%';document.getElementById('progressText').textContent='Capítulo '+stage+' de 5';}
-        function next(){stage++;progress();render();}
-        function render(){
-            scene.classList.remove('final');
-            if(stage===0){
-                scene.innerHTML=`<div class="forest-glow"></div><div class="cast"><span class="character fox">🦊</span><span class="character owl">🦉</span></div><div class="stars">✦ ✧ ✦ ✧ ✦</div><div class="mission-title">Capítulo 1 · El día que empezó todo</div><div class="mission-text">La búho le pregunta al zorrito: ¿recuerdas qué día comenzó nuestra historia?</div><div class="choices"><button onclick="answer(0)">7 de septiembre de 2025</button><button onclick="answer(1)">14 de febrero de 2025</button><button onclick="answer(1)">7 de diciembre de 2025</button><button onclick="answer(1)">1 de enero de 2026</button></div><div class="tiny" id="feedback"></div>`;
-            } else if(stage===1){
-                scene.innerHTML=`<div class="forest-glow"></div><div class="cast"><span class="character fox">🦊</span><span class="character owl">🦉</span></div><div class="mission-title">Capítulo 2 · Las luces del bosque</div><div class="mission-text">La búho escondió cinco luciérnagas doradas. ¡Toca cinco para iluminar el camino!</div><div class="fireflies" id="fireflies"></div><div class="tiny" id="fireText">0 de 5 encontradas</div>`;
-                const box=document.getElementById('fireflies');
-                for(let i=0;i<12;i++){let b=document.createElement('button');b.className='firefly';b.textContent='✧';b.onclick=()=>{if(!b.classList.contains('found')){b.classList.add('found');b.textContent='✨';fireflies++;document.getElementById('fireText').textContent=fireflies+' de 5 encontradas';if(fireflies===5){document.getElementById('fireText').innerHTML='¡El bosque se iluminó! <button onclick="next()">Continuar</button>';}}};box.appendChild(b);}
-            } else if(stage===2){
-                scene.innerHTML=`<div class="forest-glow"></div><div class="cast"><span class="character fox">🦊</span><span class="character owl">🦉</span></div><div class="mission-title">Capítulo 3 · Recuerdos que combinan</div><div class="mission-text">Encuentra las tres parejas iguales para ayudar al zorrito a recordar el camino.</div><div class="memory-grid" id="memoryGrid"></div><div class="tiny" id="memoryText">Encuentra las 3 parejas.</div>`;
-                deck=[...pairs,...pairs].sort(()=>Math.random()-.5);matched=[];firstCard=null;lockCards=false;
-                const grid=document.getElementById('memoryGrid');
-                deck.forEach((v,i)=>{let b=document.createElement('button');b.className='memory';b.textContent='?';b.onclick=()=>flip(i,b);grid.appendChild(b);});
-            } else if(stage===3){
-                scene.innerHTML=`<div class="forest-glow"></div><div class="cast"><span class="character fox">🦊</span><span class="character owl">🦉</span></div><div class="mission-title">Capítulo 4 · La pregunta de la búho</div><div class="mission-text">La búho tiene una adivinanza para el zorrito:<br><br><i>«No puedo guardarlo en una caja, pero puedo convertirlo en un recuerdo. No se detiene y nunca camina hacia atrás. ¿Qué soy?»</i></div><div class="choices"><button onclick="riddle(0)">El tiempo</button><button onclick="riddle(1)">Un árbol</button><button onclick="riddle(1)">Una estrella</button><button onclick="riddle(1)">Un libro</button></div><div class="tiny" id="riddleText"></div>`;
-            } else if(stage===4){
-                scene.innerHTML=`<div class="forest-glow"></div><div class="cast"><span class="character fox">🦊</span><span class="character owl">🦉</span></div><div class="mission-title">Capítulo 5 · Encuentra a la búho</div><div class="mission-text">El zorrito está cerca. Guíalo por el sendero hasta llegar a la búho. Usa las flechas del teclado o los botones.</div><div class="maze" id="maze"></div><div class="pad"><span></span><button onclick="move(0,-1)">↑</button><span></span><button onclick="move(-1,0)">←</button><button onclick="move(0,1)">↓</button><button onclick="move(1,0)">→</button></div><div class="tiny" id="mazeText">¡El zorrito puede lograrlo!</div>`;
-                drawMaze();
-            } else {
-                scene.innerHTML=`<div class="final"><div class="characters"><span class="character fox" style="font-size:62px">🦊</span><span class="character owl" style="font-size:62px">🦉</span></div><div class="stars">✦ ✧ ✦ ✧ ✦</div><h2>¡Se encontraron!</h2><div class="mission-text">El zorrito llegó hasta la búho. Juntos descubrieron que lo más bonito del viaje no era llegar al final, sino cada momento compartido en el camino.</div><div style="font-size:42px;margin:14px;animation:reveal .9s ease both">💛✨💛</div><div class="letter"><h3>Felices 15 meses</h3><p>Un año y tres meses de historias, aprendizajes, risas y momentos que guardo con muchísimo cariño.</p><p>Si pudiera volver al principio y recorrer de nuevo este camino, elegiría descubrirlo contigo otra vez. Gracias por cada momento y por todo lo que todavía nos queda por vivir.</p><p>Que nuestro reloj siga sumando días, horas, minutos y segundos; todavía nos esperan muchísimas aventuras.</p><p style="text-align:center;color:#762D3D;font-size:22px;margin-bottom:0">Con cariño ♥</p></div></div>`;
-            }
-        }
-        function answer(n){const f=document.getElementById('feedback');if(n===0){f.textContent='¡Exacto! Ese fue el comienzo de esta historia.';setTimeout(next,700);}else{f.textContent='Mmm... piensa en la fecha en que nos conocimos.';}}
-        function flip(i,b){if(lockCards||matched.includes(i)||b.classList.contains('open'))return;b.classList.add('open');b.textContent=deck[i];if(firstCard===null){firstCard={i,b};return;}if(deck[firstCard.i]===deck[i]){matched.push(firstCard.i,i);firstCard=null;if(matched.length===6){document.getElementById('memoryText').innerHTML='¡Todas las parejas encontradas! <button onclick="next()">Continuar</button>';}}else{lockCards=true;let prev=firstCard;setTimeout(()=>{prev.b.classList.remove('open');prev.b.textContent='?';b.classList.remove('open');b.textContent='?';firstCard=null;lockCards=false;},750);}}
-        function riddle(n){const t=document.getElementById('riddleText');if(n===0){t.innerHTML='¡Muy bien! El tiempo sigue avanzando y su reloj también. <button onclick="next()">Ir al último capítulo</button>';}else{t.textContent='No exactamente. Piensa en algo que siempre avanza.';}}
-        const mazeMap=[
-            [0,0,1,0,0,0,0],
-            [1,0,1,0,1,1,0],
-            [0,0,0,0,0,1,0],
-            [0,1,1,1,0,1,0],
-            [0,0,0,1,0,0,0],
-            [1,1,0,1,1,1,0],
-            [0,0,0,0,0,0,0]
+        <script>
+        const canvas=document.getElementById("juego");
+        const ctx=canvas.getContext("2d");
+
+        const T=32;
+        const W=40;
+        const H=28;
+
+        let mapa=[];
+        let camX=0,camY=0;
+        let encontrados=0;
+        let terminado=false;
+
+        const jugador={
+            x:3*T,
+            y:3*T,
+            velocidad:2.5,
+            direccion:"abajo",
+            paso:0
+        };
+
+        const recuerdos=[
+            {x:7,y:5,texto:"Nuestro primer encuentro. Un día que terminó siendo el comienzo de algo muy bonito.",emoji:"🌷"},
+            {x:15,y:4,texto:"Las primeras risas y esas conversaciones que hacían que el tiempo pasara volando.",emoji:"💌"},
+            {x:22,y:9,texto:"Cada aventura juntos se convirtió en un recuerdo que guardo con muchísimo cariño.",emoji:"⭐"},
+            {x:8,y:17,texto:"Los pequeños detalles también hacen grandes historias.",emoji:"🎀"},
+            {x:19,y:21,texto:"Gracias por acompañarme y hacer especiales tantos días normales.",emoji:"🧸"},
+            {x:29,y:17,texto:"Y todavía nos quedan muchísimos caminos por recorrer juntos.",emoji:"❤️"}
         ];
-        let fox={x:0,y:0}; const owl={x:6,y:6};
-        function drawMaze(){const el=document.getElementById('maze');el.innerHTML='';for(let y=0;y<7;y++){for(let x=0;x<7;x++){let b=document.createElement('div');b.className='cell '+(mazeMap[y][x]?'wall':'path');if(x===fox.x&&y===fox.y){b.className='cell player';b.textContent='🦊';}else if(x===owl.x&&y===owl.y){b.className='cell goal';b.textContent='🦉';}else if(mazeMap[y][x]){b.textContent='';}el.appendChild(b);}}}
-        function move(dx,dy){const nx=fox.x+dx,ny=fox.y+dy;if(nx<0||nx>6||ny<0||ny>6||mazeMap[ny][nx]===1)return;fox={x:nx,y:ny};drawMaze();if(fox.x===owl.x&&fox.y===owl.y){document.getElementById('mazeText').innerHTML='¡Llegaste hasta la búho! <button onclick="next()">Descubrir sorpresa final</button>';}}
-        document.addEventListener('keydown',e=>{const map={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};if(map[e.key]){e.preventDefault();move(...map[e.key]);}});
-        progress();render();
+
+        const arboles=[
+            [4,2],[5,2],[6,2],[11,3],[12,3],[13,3],
+            [18,2],[19,2],[20,2],[25,3],[26,3],[27,3],
+            [32,3],[33,3],[34,3],[37,5],[38,5],
+            [3,9],[4,9],[5,9],[11,9],[12,9],
+            [16,12],[17,12],[18,12],[25,12],[26,12],
+            [32,12],[33,12],[34,12],[5,14],[6,14],
+            [12,16],[13,16],[14,16],[22,15],[23,15],
+            [30,14],[31,14],[36,16],[37,16],
+            [3,21],[4,21],[5,21],[12,23],[13,23],
+            [24,23],[25,23],[35,22],[36,22]
+        ];
+
+        function crearMapa(){
+            for(let y=0;y<H;y++){
+                mapa[y]=[];
+                for(let x=0;x<W;x++){
+                    mapa[y][x]="pasto";
+                }
+            }
+
+            function camino(x1,y1,x2,y2){
+                let x=x1,y=y1;
+                while(x!==x2){
+                    mapa[y][x]="camino";
+                    x+=x<x2?1:-1;
+                }
+                while(y!==y2){
+                    mapa[y][x]="camino";
+                    y+=y<y2?1:-1;
+                }
+                mapa[y][x]="camino";
+            }
+
+            camino(3,3,7,5);
+            camino(7,5,15,4);
+            camino(15,4,22,9);
+            camino(22,9,29,17);
+            camino(29,17,19,21);
+            camino(19,21,8,17);
+            camino(29,17,34,23);
+
+            // Senderos secundarios
+            camino(7,5,7,17);
+            camino(15,4,15,10);
+            camino(22,9,19,21);
+            camino(29,17,34,23);
+
+            // Puente y zona final
+            camino(34,23,35,24);
+            camino(35,24,34,25);
+
+            for(let y=0;y<H;y++){
+                for(let x=0;x<W;x++){
+                    if(x===0||y===0||x===W-1||y===H-1){
+                        mapa[y][x]="arbol";
+                    }
+                }
+            }
+
+            arboles.forEach(([x,y])=>{
+                if(mapa[y][x]!=="camino") mapa[y][x]="arbol";
+            });
+        }
+
+        crearMapa();
+
+        function bloqueado(x,y){
+            const tx=Math.floor(x/T);
+            const ty=Math.floor(y/T);
+            if(tx<0||ty<0||tx>=W||ty>=H)return true;
+            return mapa[ty][tx]==="arbol";
+        }
+
+        function mover(dx,dy){
+            if(terminado)return;
+
+            const nx=jugador.x+dx*jugador.velocidad;
+            const ny=jugador.y+dy*jugador.velocidad;
+
+            if(!bloqueado(nx+8,ny+8)&&!bloqueado(nx+24,ny+24)){
+                jugador.x=nx;
+                jugador.y=ny;
+                jugador.paso+=0.2;
+            }
+
+            if(dx<0)jugador.direccion="izquierda";
+            if(dx>0)jugador.direccion="derecha";
+            if(dy<0)jugador.direccion="arriba";
+            if(dy>0)jugador.direccion="abajo";
+        }
+
+        let teclas={};
+
+        document.addEventListener("keydown",e=>{
+            teclas[e.key.toLowerCase()]=true;
+            if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)){
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener("keyup",e=>{
+            teclas[e.key.toLowerCase()]=false;
+        });
+
+        function configurarBoton(id,dx,dy){
+            const b=document.getElementById(id);
+            b.addEventListener("pointerdown",e=>{
+                e.preventDefault();
+                teclas[id]=true;
+            });
+            b.addEventListener("pointerup",()=>teclas[id]=false);
+            b.addEventListener("pointerleave",()=>teclas[id]=false);
+            b.addEventListener("pointercancel",()=>teclas[id]=false);
+        }
+
+        configurarBoton("arriba",0,-1);
+        configurarBoton("abajo",0,1);
+        configurarBoton("izquierda",-1,0);
+        configurarBoton("derecha",1,0);
+
+        function dialogo(texto){
+            document.getElementById("dialogo").innerText=texto;
+        }
+
+        function interactuar(){
+            if(terminado)return;
+
+            const px=Math.floor((jugador.x+16)/T);
+            const py=Math.floor((jugador.y+16)/T);
+
+            const cerca=recuerdos.find(r=>
+                !r.encontrado&&Math.abs(r.x-px)<=1&&Math.abs(r.y-py)<=1
+            );
+
+            if(cerca){
+                cerca.encontrado=true;
+                encontrados++;
+                document.getElementById("cuenta").innerText=encontrados;
+                dialogo(cerca.emoji+" "+cerca.texto);
+                if(encontrados===6){
+                    dialogo("¡Encontraste los seis recuerdos! Ahora busca el claro del bosque. Alguien te está esperando... 🦉");
+                }
+                return;
+            }
+
+            if(Math.abs(34-px)<=2&&Math.abs(23-py)<=2){
+                if(encontrados===6){
+                    terminar();
+                }else{
+                    dialogo("🦉 El búho te espera, pero todavía faltan "+(6-encontrados)+" recuerdos por encontrar.");
+                }
+                return;
+            }
+
+            dialogo("El bosque guarda muchos secretos. Sigue explorando... 🌿");
+        }
+
+        function dibujarArbol(x,y){
+            ctx.fillStyle="#68472F";
+            ctx.fillRect(x+12,y+17,9,15);
+            ctx.fillStyle="#17452D";
+            ctx.fillRect(x+3,y+3,26,22);
+            ctx.fillStyle="#28613B";
+            ctx.fillRect(x+7,y,18,23);
+            ctx.fillStyle="#39734A";
+            ctx.fillRect(x+10,y+4,6,5);
+        }
+
+        function dibujarZorrito(x,y){
+            const salto=Math.sin(jugador.paso)*2;
+            ctx.save();
+            ctx.translate(x,y+salto);
+
+            // Cola
+            ctx.fillStyle="#D77B36";
+            ctx.beginPath();
+            ctx.ellipse(8,20,10,6,-0.6,0,Math.PI*2);
+            ctx.fill();
+
+            // Cuerpo
+            ctx.fillStyle="#E88C42";
+            ctx.fillRect(10,13,16,16);
+
+            // Cabeza
+            ctx.fillStyle="#E88C42";
+            ctx.fillRect(10,2,19,17);
+
+            // Orejas
+            ctx.beginPath();
+            ctx.moveTo(11,5);ctx.lineTo(12,-5);ctx.lineTo(19,4);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(23,4);ctx.lineTo(29,-5);ctx.lineTo(29,8);
+            ctx.fill();
+
+            // Hocico
+            ctx.fillStyle="#F1DCC1";
+            ctx.fillRect(18,11,13,7);
+            ctx.fillRect(21,16,8,4);
+
+            // Ojos
+            ctx.fillStyle="#1B211B";
+            ctx.fillRect(17,9,3,3);
+            ctx.fillRect(26,9,3,3);
+            ctx.fillRect(27,14,3,3);
+
+            ctx.restore();
+        }
+
+        function dibujarBuho(x,y){
+            ctx.fillStyle="#8B6847";
+            ctx.fillRect(x+8,y+8,18,23);
+            ctx.beginPath();
+            ctx.moveTo(x+8,y+12);ctx.lineTo(x+6,y);ctx.lineTo(x+17,y+8);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x+25,y+8);ctx.lineTo(x+32,y);ctx.lineTo(x+27,y+15);
+            ctx.fill();
+
+            ctx.fillStyle="#F1E8D5";
+            ctx.fillRect(x+10,y+12,7,8);
+            ctx.fillRect(x+19,y+12,7,8);
+
+            ctx.fillStyle="#1B211B";
+            ctx.fillRect(x+13,y+15,3,3);
+            ctx.fillRect(x+22,y+15,3,3);
+
+            ctx.fillStyle="#C9A96A";
+            ctx.fillRect(x+17,y+20,5,4);
+        }
+
+        function dibujar(){
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+
+            camX=Math.max(0,Math.min(W*T-canvas.width,
+                jugador.x-canvas.width/2));
+            camY=Math.max(0,Math.min(H*T-canvas.height,
+                jugador.y-canvas.height/2));
+
+            ctx.save();
+            ctx.translate(-camX,-camY);
+
+            for(let y=0;y<H;y++){
+                for(let x=0;x<W;x++){
+                    const px=x*T,py=y*T;
+                    ctx.fillStyle=mapa[y][x]==="camino"?"#B69B70":"#315B3C";
+                    ctx.fillRect(px,py,T,T);
+
+                    if(mapa[y][x]==="pasto"&&(x+y)%4===0){
+                        ctx.fillStyle="#49794A";
+                        ctx.fillRect(px+7,py+9,3,3);
+                    }
+                    if(mapa[y][x]==="arbol"){
+                        dibujarArbol(px,py);
+                    }
+                }
+            }
+
+            // Flores
+            for(let i=0;i<45;i++){
+                const x=(i*71+45)%(W*T);
+                const y=(i*43+80)%(H*T);
+                if(mapa[Math.floor(y/T)][Math.floor(x/T)]==="pasto"){
+                    ctx.fillStyle=i%2===0?"#E8C5C2":"#F1DCA0";
+                    ctx.fillRect(x,y,4,4);
+                }
+            }
+
+            // Recuerdos
+            recuerdos.forEach(r=>{
+                if(!r.encontrado){
+                    ctx.font="23px Arial";
+                    ctx.fillText(r.emoji,r.x*T+4,r.y*T+25);
+                }
+            });
+
+            // Claro final
+            ctx.fillStyle="#547B4A";
+            ctx.beginPath();
+            ctx.arc(34*T+16,23*T+16,48,0,Math.PI*2);
+            ctx.fill();
+
+            dibujarBuho(34*T+4,23*T-5);
+            dibujarZorrito(jugador.x,jugador.y);
+
+            ctx.restore();
+        }
+
+        function terminar(){
+            if(terminado)return;
+            terminado=true;
+            document.getElementById("final").style.display="block";
+            dialogo("Llegaste hasta mí. Y este es el comienzo de una nueva aventura. ❤️");
+        }
+
+        function bucle(){
+            if(teclas["arrowup"]||teclas["w"])mover(0,-1);
+            if(teclas["arrowdown"]||teclas["s"])mover(0,1);
+            if(teclas["arrowleft"]||teclas["a"])mover(-1,0);
+            if(teclas["arrowright"]||teclas["d"])mover(1,0);
+
+            dibujar();
+            requestAnimationFrame(bucle);
+        }
+
+        bucle();
         </script>
         </body>
         </html>
-        """, height=1180, scrolling=True)
+        """
 
-
+        st.components.v1.html(juego_dia7, height=850, scrolling=True)             
+            
     # =========================
     # RESTO DE LOS DÍAS
     # =========================
