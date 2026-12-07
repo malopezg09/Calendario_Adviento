@@ -2327,7 +2327,6 @@ elif st.session_state.pantalla == "dia":
                     st.session_state.d6_cajas_abiertas = []
                     st.rerun()
 
-
     elif dia == 7:
 
         st.markdown("## 🌲 El bosque de nuestros recuerdos")
@@ -2391,9 +2390,10 @@ elif st.session_state.pantalla == "dia":
         <!DOCTYPE html>
         <html>
         <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
         <style>
         *{box-sizing:border-box}
+
         body{
             margin:0;
             background:#142A21;
@@ -2401,11 +2401,13 @@ elif st.session_state.pantalla == "dia":
             font-family:Arial,sans-serif;
             text-align:center;
         }
+
         #contenedor{
             max-width:700px;
             margin:auto;
             padding:8px;
         }
+
         canvas{
             width:100%;
             max-width:640px;
@@ -2417,6 +2419,7 @@ elif st.session_state.pantalla == "dia":
             margin:auto;
             touch-action:none;
         }
+
         #estado{
             background:#20392D;
             padding:12px;
@@ -2424,6 +2427,7 @@ elif st.session_state.pantalla == "dia":
             margin:10px 0;
             font-size:14px;
         }
+
         #dialogo{
             background:#F1E8D5;
             color:#20392D;
@@ -2434,6 +2438,7 @@ elif st.session_state.pantalla == "dia":
             font-size:14px;
             line-height:1.5;
         }
+
         button{
             background:#C9A96A;
             color:#142A21;
@@ -2444,24 +2449,35 @@ elif st.session_state.pantalla == "dia":
             cursor:pointer;
             margin:4px;
         }
+
         .controles{
             display:grid;
-            grid-template-columns:repeat(3,55px);
-            grid-template-rows:repeat(2,48px);
+            grid-template-columns:repeat(3,60px);
+            grid-template-rows:repeat(2,52px);
             justify-content:center;
-            gap:5px;
+            gap:6px;
             margin:12px auto;
+            touch-action:none;
+            user-select:none;
+            -webkit-user-select:none;
         }
+
         .controles button{
             margin:0;
             padding:5px;
-            font-size:21px;
+            font-size:23px;
             touch-action:none;
+            user-select:none;
+            -webkit-user-select:none;
+            -webkit-touch-callout:none;
+            -webkit-tap-highlight-color:transparent;
         }
+
         #arriba{grid-column:2;grid-row:1}
         #izquierda{grid-column:1;grid-row:2}
         #abajo{grid-column:2;grid-row:2}
         #derecha{grid-column:3;grid-row:2}
+
         #final{
             display:none;
             background:#20392D;
@@ -2514,8 +2530,8 @@ elif st.session_state.pantalla == "dia":
                     y cada recuerdo que todavía nos falta vivir.
                 </p>
                 <p>
-                    Feliz año y tres meses amor, el reloj de arriba cuenta los dias, 
-                    horas, minutos y segundos estando juntos. 
+                    Feliz año y tres meses amor, el reloj de arriba cuenta los dias,
+                    horas, minutos y segundos estando juntos.
                 </p>
                 <p>
                     Te amoo muchísimo. ❤️
@@ -2650,6 +2666,7 @@ elif st.session_state.pantalla == "dia":
 
         document.addEventListener("keydown",e=>{
             teclas[e.key.toLowerCase()]=true;
+
             if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)){
                 e.preventDefault();
             }
@@ -2659,21 +2676,42 @@ elif st.session_state.pantalla == "dia":
             teclas[e.key.toLowerCase()]=false;
         });
 
-        function configurarBoton(id,dx,dy){
+        // CONTROLES PARA CELULAR Y COMPUTADORA
+        function configurarBoton(id){
             const b=document.getElementById(id);
+
+            const equivalencias={
+                arriba:"arrowup",
+                abajo:"arrowdown",
+                izquierda:"arrowleft",
+                derecha:"arrowright"
+            };
+
+            const tecla=equivalencias[id];
+
             b.addEventListener("pointerdown",e=>{
                 e.preventDefault();
-                teclas[id]=true;
+                teclas[tecla]=true;
+
+                if(b.setPointerCapture){
+                    b.setPointerCapture(e.pointerId);
+                }
             });
-            b.addEventListener("pointerup",()=>teclas[id]=false);
-            b.addEventListener("pointerleave",()=>teclas[id]=false);
-            b.addEventListener("pointercancel",()=>teclas[id]=false);
+
+            function soltar(e){
+                if(e)e.preventDefault();
+                teclas[tecla]=false;
+            }
+
+            b.addEventListener("pointerup",soltar);
+            b.addEventListener("pointercancel",soltar);
+            b.addEventListener("lostpointercapture",soltar);
         }
 
-        configurarBoton("arriba",0,-1);
-        configurarBoton("abajo",0,1);
-        configurarBoton("izquierda",-1,0);
-        configurarBoton("derecha",1,0);
+        configurarBoton("arriba");
+        configurarBoton("abajo");
+        configurarBoton("izquierda");
+        configurarBoton("derecha");
 
         function dialogo(texto){
             document.getElementById("dialogo").innerText=texto;
@@ -2694,6 +2732,7 @@ elif st.session_state.pantalla == "dia":
                 encontrados++;
                 document.getElementById("cuenta").innerText=encontrados;
                 dialogo(cerca.emoji+" "+cerca.texto);
+
                 if(encontrados===6){
                     dialogo("¡Encontraste los seis recuerdos! Ahora busca el claro del bosque. Alguien te está esperando... 🦉");
                 }
@@ -2715,16 +2754,20 @@ elif st.session_state.pantalla == "dia":
         function dibujarArbol(x,y){
             ctx.fillStyle="#68472F";
             ctx.fillRect(x+12,y+17,9,15);
+
             ctx.fillStyle="#17452D";
             ctx.fillRect(x+3,y+3,26,22);
+
             ctx.fillStyle="#28613B";
             ctx.fillRect(x+7,y,18,23);
+
             ctx.fillStyle="#39734A";
             ctx.fillRect(x+10,y+4,6,5);
         }
 
         function dibujarZorrito(x,y){
             const salto=Math.sin(jugador.paso)*2;
+
             ctx.save();
             ctx.translate(x,y+salto);
 
@@ -2744,10 +2787,15 @@ elif st.session_state.pantalla == "dia":
 
             // Orejas
             ctx.beginPath();
-            ctx.moveTo(11,5);ctx.lineTo(12,-5);ctx.lineTo(19,4);
+            ctx.moveTo(11,5);
+            ctx.lineTo(12,-5);
+            ctx.lineTo(19,4);
             ctx.fill();
+
             ctx.beginPath();
-            ctx.moveTo(23,4);ctx.lineTo(29,-5);ctx.lineTo(29,8);
+            ctx.moveTo(23,4);
+            ctx.lineTo(29,-5);
+            ctx.lineTo(29,8);
             ctx.fill();
 
             // Hocico
@@ -2767,11 +2815,17 @@ elif st.session_state.pantalla == "dia":
         function dibujarBuho(x,y){
             ctx.fillStyle="#8B6847";
             ctx.fillRect(x+8,y+8,18,23);
+
             ctx.beginPath();
-            ctx.moveTo(x+8,y+12);ctx.lineTo(x+6,y);ctx.lineTo(x+17,y+8);
+            ctx.moveTo(x+8,y+12);
+            ctx.lineTo(x+6,y);
+            ctx.lineTo(x+17,y+8);
             ctx.fill();
+
             ctx.beginPath();
-            ctx.moveTo(x+25,y+8);ctx.lineTo(x+32,y);ctx.lineTo(x+27,y+15);
+            ctx.moveTo(x+25,y+8);
+            ctx.lineTo(x+32,y);
+            ctx.lineTo(x+27,y+15);
             ctx.fill();
 
             ctx.fillStyle="#F1E8D5";
@@ -2791,6 +2845,7 @@ elif st.session_state.pantalla == "dia":
 
             camX=Math.max(0,Math.min(W*T-canvas.width,
                 jugador.x-canvas.width/2));
+
             camY=Math.max(0,Math.min(H*T-canvas.height,
                 jugador.y-canvas.height/2));
 
@@ -2800,6 +2855,7 @@ elif st.session_state.pantalla == "dia":
             for(let y=0;y<H;y++){
                 for(let x=0;x<W;x++){
                     const px=x*T,py=y*T;
+
                     ctx.fillStyle=mapa[y][x]==="camino"?"#B69B70":"#315B3C";
                     ctx.fillRect(px,py,T,T);
 
@@ -2807,6 +2863,7 @@ elif st.session_state.pantalla == "dia":
                         ctx.fillStyle="#49794A";
                         ctx.fillRect(px+7,py+9,3,3);
                     }
+
                     if(mapa[y][x]==="arbol"){
                         dibujarArbol(px,py);
                     }
@@ -2817,6 +2874,7 @@ elif st.session_state.pantalla == "dia":
             for(let i=0;i<45;i++){
                 const x=(i*71+45)%(W*T);
                 const y=(i*43+80)%(H*T);
+
                 if(mapa[Math.floor(y/T)][Math.floor(x/T)]==="pasto"){
                     ctx.fillStyle=i%2===0?"#E8C5C2":"#F1DCA0";
                     ctx.fillRect(x,y,4,4);
@@ -2845,6 +2903,7 @@ elif st.session_state.pantalla == "dia":
 
         function terminar(){
             if(terminado)return;
+
             terminado=true;
             document.getElementById("final").style.display="block";
             dialogo("Llegaste hasta mí. Y este es el comienzo de una nueva aventura. ❤️");
@@ -2866,21 +2925,8 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(juego_dia7, height=850, scrolling=True)             
-            
-    # =========================
-    # RESTO DE LOS DÍAS
-    # =========================
+        st.components.v1.html(juego_dia7, height=850, scrolling=True)
 
-    else:
-
-        st.markdown(
-            f"Esta es la sorpresa del día {dia}."
-        )
-
-
-    st.write("")
-    st.write("")
 
     # REGRESAR AL CALENDARIO
 
