@@ -2755,7 +2755,7 @@ elif st.session_state.pantalla == "dia":
 
                 <img
                     alt="Zorrito sentado con bufanda verde"
-                    src="data:image/jpeg;base64,BASE64_REFERENCIA"
+                    src="data:image/jpeg;base64,Referencia_zorrito.jpg"
                 >
             </div>
 
