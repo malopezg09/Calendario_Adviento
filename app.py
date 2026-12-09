@@ -3494,987 +3494,981 @@ elif st.session_state.pantalla == "dia":
 
     #Dia 9 
     
-    elif dia == 9:
+elif dia == 9:
 
+    st.markdown("## 🇮🇹 MISSIONE ITALIA")
 
-        st.markdown("## 🇮🇹 MISSIONE ITALIA")
+    html_dia9 = r"""
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+    * { box-sizing:border-box; }
 
-        html_dia9 = r"""
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-        * { box-sizing:border-box; }
+    body {
+        margin:0;
+        background:#142A21;
+        color:#F1E8D5;
+        font-family:Arial,sans-serif;
+    }
 
-        body {
-            margin:0;
-            background:#142A21;
-            color:#F1E8D5;
-            font-family:Arial,sans-serif;
-        }
+    .game {
+        max-width:720px;
+        margin:auto;
+        padding:10px;
+    }
 
-        .game {
-            max-width:720px;
-            margin:auto;
-            padding:10px;
-        }
+    .top {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:8px;
+        flex-wrap:wrap;
+        background:#20392D;
+        border:3px solid #C9A96A;
+        padding:12px;
+        border-radius:12px;
+        margin-bottom:10px;
+        font-weight:bold;
+    }
 
-        .top {
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            gap:8px;
-            flex-wrap:wrap;
-            background:#20392D;
-            border:3px solid #C9A96A;
-            padding:12px;
-            border-radius:12px;
-            margin-bottom:10px;
-            font-weight:bold;
-        }
+    .screen {
+        position:relative;
+        border:4px solid #C9A96A;
+        border-radius:10px;
+        overflow:hidden;
+        background:#31583B;
+    }
 
-        .screen {
-            position:relative;
-            border:4px solid #C9A96A;
-            border-radius:10px;
-            overflow:hidden;
-            background:#31583B;
-        }
+    canvas {
+        width:100%;
+        display:block;
+        image-rendering:pixelated;
+        touch-action:none;
+    }
 
-        canvas {
-            width:100%;
-            display:block;
-            image-rendering:pixelated;
-            touch-action:none;
-        }
+    .instructions {
+        text-align:center;
+        color:#E8D5AE;
+        font-size:13px;
+        margin:9px 0;
+        line-height:1.5;
+    }
 
-        .instructions {
-            text-align:center;
-            color:#E8D5AE;
-            font-size:13px;
-            margin:9px 0;
-            line-height:1.5;
-        }
+    .controls {
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap:12px;
+        margin:12px auto;
+    }
 
-        .controls {
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            gap:12px;
-            margin:12px auto;
-        }
+    .pad {
+        display:grid;
+        grid-template-columns:repeat(3,54px);
+        grid-template-rows:repeat(2,48px);
+        gap:5px;
+    }
+
+    .move {
+        border:2px solid #C9A96A;
+        background:#304C3B;
+        color:#F1E8D5;
+        border-radius:9px;
+        font-size:22px;
+        font-weight:bold;
+        touch-action:none;
+        user-select:none;
+    }
+
+    .move:active { background:#58734D; }
+
+    .up { grid-column:2; }
+    .left { grid-column:1; grid-row:2; }
+    .down { grid-column:2; grid-row:2; }
+    .right { grid-column:3; grid-row:2; }
+
+    .action {
+        border:2px solid #E8D5AE;
+        background:#C9A96A;
+        color:#142A21;
+        padding:14px;
+        border-radius:10px;
+        font-weight:bold;
+        font-size:14px;
+        cursor:pointer;
+    }
+
+    .modal {
+        position:absolute;
+        inset:0;
+        background:rgba(10,22,16,.93);
+        display:none;
+        align-items:center;
+        justify-content:center;
+        padding:12px;
+        z-index:5;
+        overflow-y:auto;
+    }
+
+    .modal.show { display:flex; }
+
+    .box {
+        width:100%;
+        max-width:400px;
+        background:#20392D;
+        border:3px solid #C9A96A;
+        border-radius:14px;
+        padding:17px;
+        text-align:center;
+        box-shadow:0 5px 25px #0008;
+        max-height:100%;
+        overflow-y:auto;
+    }
+
+    .box h3 {
+        color:#E8D5AE;
+        margin:8px 0;
+    }
+
+    .answers {
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:8px;
+        margin-top:15px;
+    }
+
+    .answer {
+        padding:12px 6px;
+        border:2px solid #C9A96A;
+        border-radius:8px;
+        background:#F1E8D5;
+        color:#142A21;
+        font-weight:bold;
+        font-size:14px;
+        cursor:pointer;
+    }
+
+    .answer:disabled { opacity:.55; }
+
+    #feedback, #writeFeedback {
+        min-height:30px;
+        margin-top:12px;
+        color:#E8D5AE;
+        font-weight:bold;
+        font-size:14px;
+    }
+
+    .bigicon {
+        font-size:48px;
+        margin:8px;
+    }
+
+    .dialogue {
+        background:#142A21;
+        border:1px solid #C9A96A;
+        border-radius:10px;
+        padding:13px;
+        margin:12px 0;
+        font-size:17px;
+        line-height:1.5;
+    }
+
+    .translation {
+        color:#D7C9A8;
+        font-size:13px;
+        margin-top:6px;
+    }
+
+    .hint {
+        background:#304C3B;
+        border-radius:8px;
+        padding:10px;
+        font-size:13px;
+        margin:10px 0;
+        text-align:left;
+        line-height:1.5;
+    }
+
+    .write {
+        display:block;
+        width:100%;
+        min-width:0;
+        box-sizing:border-box;
+        padding:13px;
+        border:2px solid #C9A96A;
+        border-radius:9px;
+        background:#F1E8D5;
+        color:#142A21 !important;
+        font-size:18px !important;
+        font-family:Arial,sans-serif !important;
+        font-weight:normal !important;
+        letter-spacing:normal !important;
+        word-spacing:normal !important;
+        text-align:left;
+        direction:ltr;
+        white-space:pre;
+        margin:8px 0;
+        outline:none;
+        opacity:1;
+        -webkit-text-fill-color:#142A21;
+    }
+
+    .write::placeholder {
+        color:#657366;
+        opacity:1;
+    }
+
+    .write:focus {
+        border-color:#E8D5AE;
+    }
+
+    @media(max-width:420px) {
+        .controls { gap:7px; }
 
         .pad {
-            display:grid;
-            grid-template-columns:repeat(3,54px);
-            grid-template-rows:repeat(2,48px);
-            gap:5px;
+            grid-template-columns:repeat(3,46px);
+            grid-template-rows:repeat(2,43px);
         }
-
-        .move {
-            border:2px solid #C9A96A;
-            background:#304C3B;
-            color:#F1E8D5;
-            border-radius:9px;
-            font-size:22px;
-            font-weight:bold;
-            touch-action:none;
-            user-select:none;
-        }
-
-        .move:active { background:#58734D; }
-
-        .up { grid-column:2; }
-        .left { grid-column:1; grid-row:2; }
-        .down { grid-column:2; grid-row:2; }
-        .right { grid-column:3; grid-row:2; }
 
         .action {
-            border:2px solid #E8D5AE;
-            background:#C9A96A;
-            color:#142A21;
-            padding:14px;
-            border-radius:10px;
-            font-weight:bold;
-            font-size:14px;
-            cursor:pointer;
+            padding:12px 9px;
+            font-size:12px;
         }
 
-        .modal {
-            position:absolute;
-            inset:0;
-            background:rgba(10,22,16,.93);
-            display:none;
-            align-items:center;
-            justify-content:center;
-            padding:12px;
-            z-index:5;
-            overflow-y:auto;
-        }
+        .box { padding:12px; }
+    }
+    </style>
+    </head>
 
-        .modal.show { display:flex; }
+    <body>
+    <div class="game">
 
-        .box {
-            width:100%;
-            max-width:400px;
-            background:#20392D;
-            border:3px solid #C9A96A;
-            border-radius:14px;
-            padding:17px;
-            text-align:center;
-            box-shadow:0 5px 25px #0008;
-            max-height:100%;
-            overflow-y:auto;
-        }
+        <div class="top">
+            <span>🇮🇹 MISSIONE ITALIA</span>
+            <span>🗝️ <b id="keys">0</b>/3</span>
+            <span>⭐ <b id="score">0</b></span>
+        </div>
 
-        .box h3 {
-            color:#E8D5AE;
-            margin:8px 0;
-        }
+        <div class="screen">
 
-        .answers {
-            display:grid;
-            grid-template-columns:1fr 1fr;
-            gap:8px;
-            margin-top:15px;
-        }
+            <canvas id="game" width="640" height="400"></canvas>
 
-        .answer {
-            padding:12px 6px;
-            border:2px solid #C9A96A;
-            border-radius:8px;
-            background:#F1E8D5;
-            color:#142A21;
-            font-weight:bold;
-            font-size:14px;
-            cursor:pointer;
-        }
-
-        .answer:disabled { opacity:.55; }
-
-        #feedback, #writeFeedback {
-            min-height:30px;
-            margin-top:12px;
-            color:#E8D5AE;
-            font-weight:bold;
-            font-size:14px;
-        }
-
-        .bigicon {
-            font-size:48px;
-            margin:8px;
-        }
-
-        .dialogue {
-            background:#142A21;
-            border:1px solid #C9A96A;
-            border-radius:10px;
-            padding:13px;
-            margin:12px 0;
-            font-size:17px;
-            line-height:1.5;
-        }
-
-        .translation {
-            color:#D7C9A8;
-            font-size:13px;
-            margin-top:6px;
-        }
-
-        .hint {
-            background:#304C3B;
-            border-radius:8px;
-            padding:10px;
-            font-size:13px;
-            margin:10px 0;
-            text-align:left;
-            line-height:1.5;
-        }
-
-        .write {
-            display:block;
-            width:100%;
-            min-width:0;
-            box-sizing:border-box;
-            padding:13px;
-            border:2px solid #C9A96A;
-            border-radius:9px;
-            background:#F1E8D5;
-            color:#142A21;
-            font-size:16px;
-            font-family:Arial,sans-serif;
-            text-align:left;
-            margin:8px 0;
-            outline:none;
-            opacity:1;
-            -webkit-text-fill-color:#142A21;
-        }
-
-        .write::placeholder {
-            color:#657366;
-            opacity:1;
-        }
-
-        .write:focus {
-            border-color:#E8D5AE;
-        }
-
-        @media(max-width:420px) {
-            .controls { gap:7px; }
-
-            .pad {
-                grid-template-columns:repeat(3,46px);
-                grid-template-rows:repeat(2,43px);
-            }
-
-            .action {
-                padding:12px 9px;
-                font-size:12px;
-            }
-
-            .box { padding:12px; }
-        }
-        </style>
-        </head>
-
-        <body>
-        <div class="game">
-
-            <div class="top">
-                <span>🇮🇹 MISSIONE ITALIA</span>
-                <span>🗝️ <b id="keys">0</b>/3</span>
-                <span>⭐ <b id="score">0</b></span>
+            <div class="modal" id="quiz">
+                <div class="box">
+                    <div class="bigicon" id="quizIcon">🏛️</div>
+                    <h3 id="quizTitle">La piazza</h3>
+                    <p id="quizInstruction"></p>
+                    <div id="quizQuestion"></div>
+                    <div class="answers" id="answers"></div>
+                    <div id="feedback"></div>
+                </div>
             </div>
 
-            <div class="screen">
-
-                <canvas id="game" width="640" height="400"></canvas>
-
-                <!-- PREGUNTAS DEL NIVEL 1 -->
-                <div class="modal" id="quiz">
-                    <div class="box">
-                        <div class="bigicon" id="quizIcon">🏛️</div>
-                        <h3 id="quizTitle">La piazza</h3>
-                        <p id="quizInstruction"></p>
-                        <div id="quizQuestion"></div>
-                        <div class="answers" id="answers"></div>
-                        <div id="feedback"></div>
-                    </div>
+            <div class="modal" id="gift">
+                <div class="box">
+                    <div class="bigicon">🎁✨</div>
+                    <h2>HAI TROVATO IL TESORO!</h2>
+                    <p>¡Has conseguido las tres llaves y encontrado el tesoro de Italia!</p>
+                    <div style="font-size:50px">🔓💛</div>
+                    <h3>Il tuo regalo</h3>
+                    <p>¡La primera misión ha terminado! Pero tu aventura todavía no...</p>
+                    <button class="action" onclick="openGift()">
+                        🎁 ABRIR REGALO
+                    </button>
                 </div>
+            </div>
 
-                <!-- COFRE -->
-                <div class="modal" id="gift">
-                    <div class="box">
-                        <div class="bigicon">🎁✨</div>
-                        <h2>HAI TROVATO IL TESORO!</h2>
-                        <p>¡Has conseguido las tres llaves y encontrado el tesoro de Italia!</p>
-                        <div style="font-size:50px">🔓💛</div>
-                        <h3>Il tuo regalo</h3>
-                        <p>¡La primera misión ha terminado! Pero tu aventura todavía no...</p>
-                        <button class="action" onclick="openGift()">
-                            🎁 ABRIR REGALO
-                        </button>
-                    </div>
-                </div>
+            <div class="modal" id="giftOpen">
+                <div class="box">
+                    <div class="bigicon">💛🎉</div>
+                    <h2>COMPLIMENTI!</h2>
+                    <p>Has completado tu primera aventura por Italia.</p>
 
-                <!-- REGALO ABIERTO -->
-                <div class="modal" id="giftOpen">
-                    <div class="box">
-                        <div class="bigicon">💛🎉</div>
-                        <h2>COMPLIMENTI!</h2>
-                        <p>Has completado tu primera aventura por Italia.</p>
-
-                        <div class="dialogue">
-                            <b>«Aspetta! La tua avventura non è finita...»</b>
-                            <div class="translation">
-                                ¡Espera! Tu aventura no ha terminado...
-                            </div>
+                    <div class="dialogue">
+                        <b>«Aspetta! La tua avventura non è finita...»</b>
+                        <div class="translation">
+                            ¡Espera! Tu aventura no ha terminado...
                         </div>
-
-                        <p>Ahora comienza el verdadero desafío.</p>
-
-                        <button class="action" onclick="startLevelTwo()">
-                            ⚔️ COMENZAR NIVEL 2
-                        </button>
                     </div>
+
+                    <p>Ahora comienza el verdadero desafío.</p>
+
+                    <button class="action" onclick="startLevelTwo()">
+                        ⚔️ COMENZAR NIVEL 2
+                    </button>
                 </div>
-
-                <!-- CONVERSACIONES NIVEL 2 -->
-                <div class="modal" id="dialogue">
-                    <div class="box">
-                        <div class="bigicon" id="npcIcon">🧑🏻</div>
-                        <h3 id="npcName">Luca</h3>
-
-                        <div class="dialogue">
-                            <b id="npcItalian"></b>
-                            <div class="translation" id="npcSpanish"></div>
-                        </div>
-
-                        <p id="npcTask"></p>
-
-                        <div class="hint" id="npcHint"></div>
-
-                        <input
-                            id="writtenAnswer"
-                            class="write"
-                            type="text"
-                            placeholder="Scrivi qui la tua risposta..."
-                            autocomplete="off"
-                            autocorrect="off"
-                            spellcheck="false"
-                        >
-
-                        <button class="action" onclick="checkWrittenAnswer()">
-                            INVIA RISPOSTA ✦
-                        </button>
-
-                        <div id="writeFeedback"></div>
-                    </div>
-                </div>
-
-                <!-- FINAL -->
-                <div class="modal" id="final">
-                    <div class="box">
-                        <div class="bigicon">🏆🇮🇹</div>
-                        <h2>MISSIONE COMPLETATA!</h2>
-                        <p>Hai parlato italiano!</p>
-                        <p>¡Has superado los dos niveles!</p>
-                        <div style="font-size:48px">⭐🗝️🎉</div>
-                        <p><b>Sei stato bravissimo!</b></p>
-                        <p>¡Eres increíble!</p>
-                        <button class="action" onclick="restart()">
-                            ↻ JUGAR OTRA VEZ
-                        </button>
-                    </div>
-                </div>
-
             </div>
 
-            <div class="instructions" id="hint">
-                Usa le frecce per muoverti. Acércate a los lugares y pulsa INTERACTUAR.
-            </div>
+            <div class="modal" id="dialogue">
+                <div class="box">
+                    <div class="bigicon" id="npcIcon">🧑🏻</div>
+                    <h3 id="npcName">Luca</h3>
 
-            <div class="controls">
+                    <div class="dialogue">
+                        <b id="npcItalian"></b>
+                        <div class="translation" id="npcSpanish"></div>
+                    </div>
 
-                <div class="pad">
-                    <button class="move up" data-dir="up">▲</button>
-                    <button class="move left" data-dir="left">◀</button>
-                    <button class="move down" data-dir="down">▼</button>
-                    <button class="move right" data-dir="right">▶</button>
+                    <p id="npcTask"></p>
+
+                    <div class="hint" id="npcHint"></div>
+
+                    <input
+                        id="writtenAnswer"
+                        class="write"
+                        type="text"
+                        placeholder="Scrivi qui la tua risposta..."
+                        autocomplete="off"
+                        autocorrect="off"
+                        spellcheck="false"
+                        autocapitalize="off"
+                    >
+
+                    <button class="action" onclick="checkWrittenAnswer()">
+                        INVIA RISPOSTA ✦
+                    </button>
+
+                    <div id="writeFeedback"></div>
                 </div>
-
-                <button class="action" id="interact">
-                    ✦ INTERACTUAR
-                </button>
-
             </div>
 
-            <div class="instructions">
-                💡 Usa las flechas del teclado o los controles táctiles.
-                Para hablar con alguien, acércate y pulsa INTERACTUAR.
+            <div class="modal" id="final">
+                <div class="box">
+                    <div class="bigicon">🏆🇮🇹</div>
+                    <h2>MISSIONE COMPLETATA!</h2>
+                    <p>Hai parlato italiano!</p>
+                    <p>¡Has superado los dos niveles!</p>
+                    <div style="font-size:48px">⭐🗝️🎉</div>
+                    <p><b>Sei stato bravissimo!</b></p>
+                    <p>¡Eres increíble!</p>
+                    <button class="action" onclick="restart()">
+                        ↻ JUGAR OTRA VEZ
+                    </button>
+                </div>
             </div>
 
         </div>
 
-        <script>
-        const canvas = document.getElementById("game");
-        const ctx = canvas.getContext("2d");
+        <div class="instructions" id="hint">
+            Usa le frecce per muoverti. Acércate a los lugares y pulsa INTERACTUAR.
+        </div>
 
-        const player = {x:55,y:315,speed:3};
-        const keysPressed = {};
+        <div class="controls">
 
-        let completed = [false,false,false];
-        let current = 0;
-        let score = 0;
-        let activeQuiz = false;
-        let nearPlace = -1;
-        let mode = 1;
+            <div class="pad">
+                <button class="move up" data-dir="up">▲</button>
+                <button class="move left" data-dir="left">◀</button>
+                <button class="move down" data-dir="down">▼</button>
+                <button class="move right" data-dir="right">▶</button>
+            </div>
 
-        const places = [
-            {
-                x:145,y:115,
-                icon:"🏛️",
-                title:"Livello 1 — La piazza",
-                intro:"Un habitante quiere saludarte. ¡Ayúdalo!",
-                questions:[
-                    {
-                        q:"¿Qué significa CIAO?",
-                        a:["Hola","Gracias","Agua","Tren"],
-                        c:0
-                    },
-                    {
-                        q:"¿Cómo se dice GRACIAS?",
-                        a:["Prego","Grazie","Ciao","Pane"],
-                        c:1
-                    },
-                    {
-                        q:"¿Qué significa BUONGIORNO?",
-                        a:["Buenas noches","Adiós","Buenos días","Por favor"],
-                        c:2
-                    }
-                ]
-            },
-            {
-                x:330,y:115,
-                icon:"🍦",
-                title:"Livello 2 — La gelateria",
-                intro:"¡El gelatero necesita ayuda con los pedidos!",
-                questions:[
-                    {
-                        q:"¿Qué significa GELATO?",
-                        a:["Pan","Helado","Leche","Agua"],
-                        c:1
-                    },
-                    {
-                        q:"¿Cómo se dice FRESA?",
-                        a:["Fragola","Limone","Mela","Pane"],
-                        c:0
-                    },
-                    {
-                        q:"¿Qué significa PER FAVORE?",
-                        a:["De nada","Gracias","Por favor","Hola"],
-                        c:2
-                    }
-                ]
-            },
-            {
-                x:515,y:115,
-                icon:"🚉",
-                title:"Livello 3 — La stazione",
-                intro:"¡Última parada! Encuentra el destino correcto.",
-                questions:[
-                    {
-                        q:"¿Qué significa TRENO?",
-                        a:["Avión","Tren","Barco","Coche"],
-                        c:1
-                    },
-                    {
-                        q:"¿Cómo se dice AGUA?",
-                        a:["Latte","Pane","Acqua","Gelato"],
-                        c:2
-                    },
-                    {
-                        q:"¿Qué significa DOVE?",
-                        a:["Dónde","Cuándo","Quién","Cómo"],
-                        c:0
-                    }
-                ]
-            }
-        ];
+            <button class="action" id="interact">
+                ✦ INTERACTUAR
+            </button>
 
-        const npcs = [
-            {
-                x:145,y:190,
-                icon:"🧑🏻",
-                name:"Luca",
-                italian:"«Ciao! Come ti chiami?»",
-                spanish:"¡Hola! ¿Cómo te llamas?",
-                task:"Responde escribiendo tu nombre en italiano.",
-                hint:"💡 Pista: empieza con «Mi chiamo...»",
-                type:"name",
-                success:"«Piacere di conoscerti!» — ¡Encantado de conocerte!"
-            },
-            {
-                x:330,y:190,
-                icon:"👨🏻‍🍳",
-                name:"Marco — Il gelataio",
-                italian:"«Cosa desideri?»",
-                spanish:"¿Qué deseas?",
-                task:"Pide algo que quieras en italiano.",
-                hint:"💡 Pista: empieza con «Vorrei...» (Quisiera...)",
-                type:"gelato",
-                success:"«Ecco il tuo ordine!» — ¡Aquí tienes tu pedido!"
-            },
-            {
-                x:515,y:190,
-                icon:"🧳",
-                name:"Sofia — La viaggiatrice",
-                italian:"«Scusa, dove si trova la stazione?»",
-                spanish:"Disculpa, ¿dónde está la estación?",
-                task:"Responde indicando dónde está la estación.",
-                hint:"💡 Pista: empieza con «La stazione...»",
-                type:"station",
-                success:"«Grazie mille!» — ¡Muchas gracias!"
-            }
-        ];
+        </div>
 
-        function rect(x,y,w,h,color) {
-            ctx.fillStyle=color;
-            ctx.fillRect(x,y,w,h);
+        <div class="instructions">
+            💡 Usa las flechas del teclado o los controles táctiles.
+            Para hablar con alguien, acércate y pulsa INTERACTUAR.
+        </div>
+
+    </div>
+
+    <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const player = {x:55,y:315,speed:3};
+    const keysPressed = {};
+
+    let completed = [false,false,false];
+    let current = 0;
+    let score = 0;
+    let activeQuiz = false;
+    let nearPlace = -1;
+    let mode = 1;
+
+    const places = [
+        {
+            x:145,y:115,
+            icon:"🏛️",
+            title:"Livello 1 — La piazza",
+            intro:"Un habitante quiere saludarte. ¡Ayúdalo!",
+            questions:[
+                {q:"¿Qué significa CIAO?",a:["Hola","Gracias","Agua","Tren"],c:0},
+                {q:"¿Cómo se dice GRACIAS?",a:["Prego","Grazie","Ciao","Pane"],c:1},
+                {q:"¿Qué significa BUONGIORNO?",a:["Buenas noches","Adiós","Buenos días","Por favor"],c:2}
+            ]
+        },
+        {
+            x:330,y:115,
+            icon:"🍦",
+            title:"Livello 2 — La gelateria",
+            intro:"¡El gelatero necesita ayuda con los pedidos!",
+            questions:[
+                {q:"¿Qué significa GELATO?",a:["Pan","Helado","Leche","Agua"],c:1},
+                {q:"¿Cómo se dice FRESA?",a:["Fragola","Limone","Mela","Pane"],c:0},
+                {q:"¿Qué significa PER FAVORE?",a:["De nada","Gracias","Por favor","Hola"],c:2}
+            ]
+        },
+        {
+            x:515,y:115,
+            icon:"🚉",
+            title:"Livello 3 — La stazione",
+            intro:"¡Última parada! Encuentra el destino correcto.",
+            questions:[
+                {q:"¿Qué significa TRENO?",a:["Avión","Tren","Barco","Coche"],c:1},
+                {q:"¿Cómo se dice AGUA?",a:["Latte","Pane","Acqua","Gelato"],c:2},
+                {q:"¿Qué significa DOVE?",a:["Dónde","Cuándo","Quién","Cómo"],c:0}
+            ]
         }
+    ];
 
-        function text(t,x,y,size,color="#F1E8D5") {
-            ctx.fillStyle=color;
-            ctx.font="bold "+size+"px monospace";
-            ctx.textAlign="center";
-            ctx.fillText(t,x,y);
+    const npcs = [
+        {
+            x:145,y:190,
+            icon:"🧑🏻",
+            name:"Luca",
+            italian:"«Ciao! Come ti chiami?»",
+            spanish:"¡Hola! ¿Cómo te llamas?",
+            task:"Responde escribiendo tu nombre en italiano.",
+            hint:"💡 Pista: empieza con «Mi chiamo...»",
+            type:"name",
+            success:"«Piacere di conoscerti!» — ¡Encantado de conocerte!"
+        },
+        {
+            x:330,y:190,
+            icon:"👨🏻‍🍳",
+            name:"Marco — Il gelataio",
+            italian:"«Cosa desideri?»",
+            spanish:"¿Qué deseas?",
+            task:"Pide algo que quieras en italiano.",
+            hint:"💡 Pista: empieza con «Vorrei...» (Quisiera...)",
+            type:"gelato",
+            success:"«Ecco il tuo ordine!» — ¡Aquí tienes tu pedido!"
+        },
+        {
+            x:515,y:190,
+            icon:"🧳",
+            name:"Sofia — La viaggiatrice",
+            italian:"«Scusa, dove si trova la stazione?»",
+            spanish:"Disculpa, ¿dónde está la estación?",
+            task:"Responde indicando dónde está la estación.",
+            hint:"💡 Pista: empieza con «La stazione...»",
+            type:"station",
+            success:"«Grazie mille!» — ¡Muchas gracias!"
         }
+    ];
 
-        function drawTree(x,y) {
-            rect(x+9,y+18,10,19,"#74452D");
-            rect(x,y+5,28,18,"#245332");
-            rect(x+5,y,18,22,"#397044");
-            rect(x+8,y+5,5,5,"#5D8C4A");
-        }
+    function rect(x,y,w,h,color) {
+        ctx.fillStyle=color;
+        ctx.fillRect(x,y,w,h);
+    }
 
-        function drawHouse(x,y,color,emoji) {
-            rect(x,y+20,75,53,color);
-            rect(x-5,y+14,85,12,"#713F31");
-            rect(x+9,y+33,15,17,"#D8C08B");
-            rect(x+49,y+33,15,17,"#D8C08B");
-            rect(x+30,y+43,16,30,"#70452F");
-            text(emoji,x+38,y+8,20);
-        }
+    function text(t,x,y,size,color="#F1E8D5") {
+        ctx.fillStyle=color;
+        ctx.font="bold "+size+"px monospace";
+        ctx.textAlign="center";
+        ctx.fillText(t,x,y);
+    }
 
-        function drawPlayer() {
-            let x=Math.round(player.x);
-            let y=Math.round(player.y);
+    function drawTree(x,y) {
+        rect(x+9,y+18,10,19,"#74452D");
+        rect(x,y+5,28,18,"#245332");
+        rect(x+5,y,18,22,"#397044");
+        rect(x+8,y+5,5,5,"#5D8C4A");
+    }
 
-            rect(x-9,y+14,20,5,"#315238");
-            rect(x-9,y+10,7,6,"#49352D");
-            rect(x+3,y+10,7,6,"#49352D");
-            rect(x-9,y-5,19,17,"#355D9A");
-            rect(x-11,y-2,4,11,"#E9B58D");
-            rect(x+10,y-2,4,11,"#E9B58D");
-            rect(x-8,y-19,17,15,"#E9B58D");
-            rect(x-9,y-23,19,7,"#633D2B");
-            rect(x-8,y-25,14,5,"#633D2B");
-            rect(x-4,y-14,3,3,"#20251E");
-            rect(x+4,y-14,3,3,"#20251E");
-            rect(x-13,y-4,5,12,"#B87935");
-            rect(x-8,y-25,17,4,"#C94F42");
-            rect(x-3,y-29,9,4,"#C94F42");
-        }
+    function drawHouse(x,y,color,emoji) {
+        rect(x,y+20,75,53,color);
+        rect(x-5,y+14,85,12,"#713F31");
+        rect(x+9,y+33,15,17,"#D8C08B");
+        rect(x+49,y+33,15,17,"#D8C08B");
+        rect(x+30,y+43,16,30,"#70452F");
+        text(emoji,x+38,y+8,20);
+    }
 
-        function drawMap() {
-            rect(0,0,640,400,mode===1 ? "#57905A" : "#496D76");
+    function drawPlayer() {
+        let x=Math.round(player.x);
+        let y=Math.round(player.y);
 
-            for(let y=0;y<400;y+=32) {
-                for(let x=0;x<640;x+=32) {
-                    if((x+y)%64===0) {
-                        rect(x+5,y+8,4,4,"#70A665");
-                    }
-                    if((x*y)%7===0) {
-                        rect(x+20,y+22,3,3,"#3F7948");
-                    }
+        rect(x-9,y+14,20,5,"#315238");
+        rect(x-9,y+10,7,6,"#49352D");
+        rect(x+3,y+10,7,6,"#49352D");
+        rect(x-9,y-5,19,17,"#355D9A");
+        rect(x-11,y-2,4,11,"#E9B58D");
+        rect(x+10,y-2,4,11,"#E9B58D");
+        rect(x-8,y-19,17,15,"#E9B58D");
+        rect(x-9,y-23,19,7,"#633D2B");
+        rect(x-8,y-25,14,5,"#633D2B");
+        rect(x-4,y-14,3,3,"#20251E");
+        rect(x+4,y-14,3,3,"#20251E");
+        rect(x-13,y-4,5,12,"#B87935");
+        rect(x-8,y-25,17,4,"#C94F42");
+        rect(x-3,y-29,9,4,"#C94F42");
+    }
+
+    function drawMap() {
+        rect(0,0,640,400,mode===1 ? "#57905A" : "#496D76");
+
+        for(let y=0;y<400;y+=32) {
+            for(let x=0;x<640;x+=32) {
+                if((x+y)%64===0) {
+                    rect(x+5,y+8,4,4,"#70A665");
+                }
+                if((x*y)%7===0) {
+                    rect(x+20,y+22,3,3,"#3F7948");
                 }
             }
-
-            rect(0,275,640,78,"#C5A878");
-            rect(0,287,640,4,"#DCC79C");
-            rect(0,340,640,4,"#A8895E");
-
-            rect(115,145,70,145,"#C5A878");
-            rect(300,145,65,145,"#C5A878");
-            rect(485,145,65,145,"#C5A878");
-            rect(90,250,460,45,"#D5BC8B");
-            rect(105,258,430,5,"#E7D2A8");
-
-            drawHouse(110,48,"#C87C50","🏛️");
-            drawHouse(295,48,"#D49A55","🍦");
-            drawHouse(480,48,"#B96E55","🚉");
-
-            drawTree(25,50);
-            drawTree(55,175);
-            drawTree(240,175);
-            drawTree(420,175);
-            drawTree(590,175);
-            drawTree(590,310);
-            drawTree(35,335);
-            drawTree(240,335);
-
-            text("☀️",570,38,25);
-            text("🌷",75,260,17);
-            text("🌷",565,260,17);
-
-            if(mode===1) {
-                places.forEach((p,i)=>{
-                    text(
-                        completed[i] ? "✓" : (i<=current ? "!" : "🔒"),
-                        p.x+38,p.y+8,19,
-                        completed[i] ? "#FFE68A" : "#FFFFFF"
-                    );
-                });
-
-                if(current>=3) {
-                    text("🎁",545,325,38);
-                    text("TESORO",545,355,12);
-                }
-
-            } else {
-                npcs.forEach((p,i)=>{
-                    text(["🧑🏻","👨🏻‍🍳","🧳"][i],p.x+12,p.y+5,30);
-                    text(["LUCA","MARCO","SOFIA"][i],p.x+12,p.y+28,11);
-                    text(completed[i] ? "✓" : "!",p.x+12,p.y+43,16,"#FFE68A");
-                });
-            }
-
-            drawPlayer();
         }
 
-        function draw() {
-            drawMap();
+        rect(0,275,640,78,"#C5A878");
+        rect(0,287,640,4,"#DCC79C");
+        rect(0,340,640,4,"#A8895E");
 
-            let target=null;
+        rect(115,145,70,145,"#C5A878");
+        rect(300,145,65,145,"#C5A878");
+        rect(485,145,65,145,"#C5A878");
+        rect(90,250,460,45,"#D5BC8B");
+        rect(105,258,430,5,"#E7D2A8");
 
-            if(mode===1 && current<3) {
-                target=places[current];
-            }
-            else if(mode===1 && current>=3) {
-                target={x:545,y:325};
-            }
-            else if(mode===2 && current<3) {
-                target=npcs[current];
-            }
+        drawHouse(110,48,"#C87C50","🏛️");
+        drawHouse(295,48,"#D49A55","🍦");
+        drawHouse(480,48,"#B96E55","🚉");
 
-            if(target) {
-                let distance=Math.hypot(
-                    player.x-target.x,
-                    player.y-target.y
+        drawTree(25,50);
+        drawTree(55,175);
+        drawTree(240,175);
+        drawTree(420,175);
+        drawTree(590,175);
+        drawTree(590,310);
+        drawTree(35,335);
+        drawTree(240,335);
+
+        text("☀️",570,38,25);
+        text("🌷",75,260,17);
+        text("🌷",565,260,17);
+
+        if(mode===1) {
+            places.forEach((p,i)=>{
+                text(
+                    completed[i] ? "✓" : (i<=current ? "!" : "🔒"),
+                    p.x+38,p.y+8,19,
+                    completed[i] ? "#FFE68A" : "#FFFFFF"
                 );
+            });
 
-                if(distance<48) {
-                    nearPlace=current;
-                    text("¡PULSA INTERACTUAR!",320,385,15,"#FFF1B7");
-                } else {
-                    nearPlace=-1;
-                }
+            if(current>=3) {
+                text("🎁",545,325,38);
+                text("TESORO",545,355,12);
+            }
+
+        } else {
+            npcs.forEach((p,i)=>{
+                text(["🧑🏻","👨🏻‍🍳","🧳"][i],p.x+12,p.y+5,30);
+                text(["LUCA","MARCO","SOFIA"][i],p.x+12,p.y+28,11);
+                text(completed[i] ? "✓" : "!",p.x+12,p.y+43,16,"#FFE68A");
+            });
+        }
+
+        drawPlayer();
+    }
+
+    function draw() {
+        drawMap();
+
+        let target=null;
+
+        if(mode===1 && current<3) {
+            target=places[current];
+        }
+        else if(mode===1 && current>=3) {
+            target={x:545,y:325};
+        }
+        else if(mode===2 && current<3) {
+            target=npcs[current];
+        }
+
+        if(target) {
+            let distance=Math.hypot(
+                player.x-target.x,
+                player.y-target.y
+            );
+
+            if(distance<48) {
+                nearPlace=current;
+                text("¡PULSA INTERACTUAR!",320,385,15,"#FFF1B7");
             } else {
                 nearPlace=-1;
             }
-
-            requestAnimationFrame(draw);
+        } else {
+            nearPlace=-1;
         }
 
-        function move() {
-            if(activeQuiz || document.querySelector(".modal.show")) {
-                return;
-            }
+        requestAnimationFrame(draw);
+    }
 
-            let dx=0;
-            let dy=0;
-
-            if(keysPressed.left) dx=-1;
-            if(keysPressed.right) dx=1;
-            if(keysPressed.up) dy=-1;
-            if(keysPressed.down) dy=1;
-
-            if(dx||dy) {
-                let length=Math.hypot(dx,dy);
-
-                player.x+=dx/length*player.speed;
-                player.y+=dy/length*player.speed;
-
-                player.x=Math.max(15,Math.min(625,player.x));
-                player.y=Math.max(25,Math.min(375,player.y));
-            }
+    function move() {
+        if(activeQuiz || document.querySelector(".modal.show")) {
+            return;
         }
 
-        function loopMove() {
-            move();
-            setTimeout(loopMove,16);
+        let dx=0;
+        let dy=0;
+
+        if(keysPressed.left) dx=-1;
+        if(keysPressed.right) dx=1;
+        if(keysPressed.up) dy=-1;
+        if(keysPressed.down) dy=1;
+
+        if(dx||dy) {
+            let length=Math.hypot(dx,dy);
+
+            player.x+=dx/length*player.speed;
+            player.y+=dy/length*player.speed;
+
+            player.x=Math.max(15,Math.min(625,player.x));
+            player.y=Math.max(25,Math.min(375,player.y));
+        }
+    }
+
+    function loopMove() {
+        move();
+        setTimeout(loopMove,16);
+    }
+
+    document.addEventListener("keydown",e=>{
+        let k=e.key.toLowerCase();
+
+        if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) {
+            e.preventDefault();
         }
 
-        document.addEventListener("keydown",e=>{
-            let k=e.key.toLowerCase();
+        if(k==="arrowup"||k==="w") keysPressed.up=true;
+        if(k==="arrowdown"||k==="s") keysPressed.down=true;
+        if(k==="arrowleft"||k==="a") keysPressed.left=true;
+        if(k==="arrowright"||k==="d") keysPressed.right=true;
 
-            if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) {
-                e.preventDefault();
-            }
+        if(k===" " && !e.repeat) {
+            interact();
+        }
 
-            if(k==="arrowup"||k==="w") keysPressed.up=true;
-            if(k==="arrowdown"||k==="s") keysPressed.down=true;
-            if(k==="arrowleft"||k==="a") keysPressed.left=true;
-            if(k==="arrowright"||k==="d") keysPressed.right=true;
+        if(k==="enter" &&
+            document.getElementById("dialogue").classList.contains("show")) {
+            checkWrittenAnswer();
+        }
+    });
 
-            if(k===" " && !e.repeat) {
-                interact();
-            }
+    document.addEventListener("keyup",e=>{
+        let k=e.key.toLowerCase();
 
-            if(k==="enter" &&
-                document.getElementById("dialogue").classList.contains("show")) {
-                checkWrittenAnswer();
-            }
+        if(k==="arrowup"||k==="w") keysPressed.up=false;
+        if(k==="arrowdown"||k==="s") keysPressed.down=false;
+        if(k==="arrowleft"||k==="a") keysPressed.left=false;
+        if(k==="arrowright"||k==="d") keysPressed.right=false;
+    });
+
+    document.querySelectorAll(".move").forEach(btn=>{
+        const dir=btn.dataset.dir;
+
+        btn.addEventListener("pointerdown",e=>{
+            e.preventDefault();
+            keysPressed[dir]=true;
+            btn.setPointerCapture(e.pointerId);
         });
 
-        document.addEventListener("keyup",e=>{
-            let k=e.key.toLowerCase();
-
-            if(k==="arrowup"||k==="w") keysPressed.up=false;
-            if(k==="arrowdown"||k==="s") keysPressed.down=false;
-            if(k==="arrowleft"||k==="a") keysPressed.left=false;
-            if(k==="arrowright"||k==="d") keysPressed.right=false;
-        });
-
-        document.querySelectorAll(".move").forEach(btn=>{
-            const dir=btn.dataset.dir;
-
-            btn.addEventListener("pointerdown",e=>{
-                e.preventDefault();
-                keysPressed[dir]=true;
-                btn.setPointerCapture(e.pointerId);
-            });
-
-            ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
-                btn.addEventListener(ev,()=>{
-                    keysPressed[dir]=false;
-                });
+        ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
+            btn.addEventListener(ev,()=>{
+                keysPressed[dir]=false;
             });
         });
+    });
 
-        document.getElementById("interact").addEventListener("click",interact);
+    document.getElementById("interact").addEventListener("click",interact);
 
-        function interact() {
-            if(document.querySelector(".modal.show")) return;
+    function interact() {
+        if(document.querySelector(".modal.show")) return;
 
-            if(mode===1 && current>=3 && nearPlace===3) {
-                document.getElementById("gift").classList.add("show");
-                return;
-            }
-
-            if(nearPlace!==current || activeQuiz) return;
-
-            if(mode===1) {
-                openQuiz(current);
-            }
-            else if(mode===2) {
-                openDialogue(current);
-            }
+        if(mode===1 && current>=3 && nearPlace===3) {
+            document.getElementById("gift").classList.add("show");
+            return;
         }
 
-        // NIVEL 1: PREGUNTAS
-        let qIndex=0;
+        if(nearPlace!==current || activeQuiz) return;
 
-        function openQuiz(n) {
-            activeQuiz=true;
-
-            let p=places[n];
-
-            document.getElementById("quizIcon").textContent=p.icon;
-            document.getElementById("quizTitle").textContent=p.title;
-            document.getElementById("quizInstruction").textContent=p.intro;
-            document.getElementById("quiz").classList.add("show");
-
-            showQuestion(0);
+        if(mode===1) {
+            openQuiz(current);
         }
+        else if(mode===2) {
+            openDialogue(current);
+        }
+    }
 
-        function showQuestion(n) {
-            qIndex=n;
+    // NIVEL 1: PREGUNTAS
+    let qIndex=0;
 
-            let q=places[current].questions[n];
+    function openQuiz(n) {
+        activeQuiz=true;
 
-            document.getElementById("quizQuestion").textContent=
-                (n+1)+"/3 — "+q.q;
+        let p=places[n];
 
-            document.getElementById("feedback").textContent="";
+        document.getElementById("quizIcon").textContent=p.icon;
+        document.getElementById("quizTitle").textContent=p.title;
+        document.getElementById("quizInstruction").textContent=p.intro;
+        document.getElementById("quiz").classList.add("show");
 
-            let container=document.getElementById("answers");
-            container.innerHTML="";
+        showQuestion(0);
+    }
 
-            q.a.forEach((answer,i)=>{
-                let b=document.createElement("button");
+    function showQuestion(n) {
+        qIndex=n;
 
-                b.className="answer";
-                b.textContent=answer;
-                b.onclick=()=>answerQuestion(i);
+        let q=places[current].questions[n];
 
-                container.appendChild(b);
+        document.getElementById("quizQuestion").textContent=
+            (n+1)+"/3 — "+q.q;
+
+        document.getElementById("feedback").textContent="";
+
+        let container=document.getElementById("answers");
+        container.innerHTML="";
+
+        q.a.forEach((answer,i)=>{
+            let b=document.createElement("button");
+
+            b.className="answer";
+            b.textContent=answer;
+            b.onclick=()=>answerQuestion(i);
+
+            container.appendChild(b);
+        });
+    }
+
+    function answerQuestion(i) {
+        let q=places[current].questions[qIndex];
+        let feedback=document.getElementById("feedback");
+
+        if(i===q.c) {
+            feedback.textContent="✨ Bravissimo! ¡Correcto!";
+
+            document.querySelectorAll(".answer").forEach(b=>{
+                b.disabled=true;
             });
-        }
-
-        function answerQuestion(i) {
-            let q=places[current].questions[qIndex];
-            let feedback=document.getElementById("feedback");
-
-            if(i===q.c) {
-                feedback.textContent="✨ Bravissimo! ¡Correcto!";
-
-                document.querySelectorAll(".answer").forEach(b=>{
-                    b.disabled=true;
-                });
-
-                setTimeout(()=>{
-                    if(qIndex<2) {
-                        showQuestion(qIndex+1);
-                    }
-                    else {
-                        completed[current]=true;
-                        current++;
-                        score+=100;
-
-                        document.getElementById("keys").textContent=current;
-                        document.getElementById("score").textContent=score;
-
-                        document.getElementById("quiz").classList.remove("show");
-
-                        document.getElementById("hint").textContent=
-                            current<3
-                            ? "¡Conseguiste una llave! Busca el siguiente lugar en el mapa."
-                            : "¡Tienes las tres llaves! Encuentra el cofre y pulsa INTERACTUAR.";
-
-                        activeQuiz=false;
-                    }
-                },850);
-
-            } else {
-                feedback.textContent="❌ Non è corretto. ¡Prueba otra vez!";
-            }
-        }
-
-        // REGALO
-        function openGift() {
-            document.getElementById("gift").classList.remove("show");
-            document.getElementById("giftOpen").classList.add("show");
-        }
-
-        function startLevelTwo() {
-            document.getElementById("giftOpen").classList.remove("show");
-
-            mode=2;
-            current=0;
-            completed=[false,false,false];
-
-            player.x=55;
-            player.y=315;
-
-            document.getElementById("hint").textContent=
-                "NIVEL 2: Acércate a cada personaje, habla con él y escribe tu respuesta en italiano.";
-
-            document.getElementById("keys").textContent="0";
-            document.getElementById("score").textContent=score;
-        }
-
-        // NIVEL 2: CONVERSACIONES
-        function openDialogue(n) {
-            activeQuiz=true;
-
-            let npc=npcs[n];
-
-            document.getElementById("npcIcon").textContent=npc.icon;
-            document.getElementById("npcName").textContent=npc.name;
-            document.getElementById("npcItalian").textContent=npc.italian;
-            document.getElementById("npcSpanish").textContent=npc.spanish;
-            document.getElementById("npcTask").textContent=npc.task;
-            document.getElementById("npcHint").textContent=npc.hint;
-
-            document.getElementById("writtenAnswer").value="";
-            document.getElementById("writeFeedback").textContent="";
-
-            document.getElementById("dialogue").classList.add("show");
 
             setTimeout(()=>{
-                document.getElementById("writtenAnswer").focus();
-            },100);
-        }
-
-        function normalize(value) {
-            return value
-                .toLowerCase()
-                .trim()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g,"")
-                .replace(/[.,!?¿¡]/g,"")
-                .replace(/\s+/g," ");
-        }
-
-        function checkWrittenAnswer() {
-            let npc=npcs[current];
-
-            let input=document.getElementById("writtenAnswer");
-            let answer=normalize(input.value);
-
-            let feedback=document.getElementById("writeFeedback");
-
-            if(!answer) {
-                feedback.textContent="✏️ ¡Escribe tu respuesta primero!";
-                return;
-            }
-
-            let correct=false;
-
-            if(npc.type==="name") {
-                correct=/^mi chiamo\s+\S+/.test(answer);
-            }
-
-            else if(npc.type==="gelato") {
-                correct=/^vorrei\s+\S+/.test(answer);
-            }
-
-            else if(npc.type==="station") {
-                correct=/^la stazione\s+/.test(answer);
-            }
-
-            if(correct) {
-                feedback.textContent="✨ Perfetto! "+npc.success;
-
-                score+=150;
-
-                document.getElementById("score").textContent=score;
-
-                setTimeout(()=>{
+                if(qIndex<2) {
+                    showQuestion(qIndex+1);
+                }
+                else {
                     completed[current]=true;
                     current++;
-
-                    document.getElementById("dialogue").classList.remove("show");
+                    score+=100;
 
                     document.getElementById("keys").textContent=current;
+                    document.getElementById("score").textContent=score;
+
+                    document.getElementById("quiz").classList.remove("show");
+
+                    document.getElementById("hint").textContent=
+                        current<3
+                        ? "¡Conseguiste una llave! Busca el siguiente lugar en el mapa."
+                        : "¡Tienes las tres llaves! Encuentra el cofre y pulsa INTERACTUAR.";
 
                     activeQuiz=false;
+                }
+            },850);
 
-                    if(current<3) {
-                        document.getElementById("hint").textContent=
-                            "¡Conversación completada! Busca al siguiente personaje.";
-                    }
-                    else {
-                        document.getElementById("hint").textContent=
-                            "¡Has hablado con todos! ¡Misión completada!";
+        } else {
+            feedback.textContent="❌ Non è corretto. ¡Prueba otra vez!";
+        }
+    }
 
-                        document.getElementById("final").classList.add("show");
-                    }
+    // REGALO
+    function openGift() {
+        document.getElementById("gift").classList.remove("show");
+        document.getElementById("giftOpen").classList.add("show");
+    }
 
-                },1400);
+    function startLevelTwo() {
+        document.getElementById("giftOpen").classList.remove("show");
 
-            } else {
-                feedback.textContent=
-                    "❌ ¡Inténtalo otra vez! Recuerda comenzar con la pista.";
+        mode=2;
+        current=0;
+        completed=[false,false,false];
+
+        player.x=55;
+        player.y=315;
+
+        document.getElementById("hint").textContent=
+            "NIVEL 2: Acércate a cada personaje, habla con él y escribe tu respuesta en italiano.";
+
+        document.getElementById("keys").textContent="0";
+        document.getElementById("score").textContent=score;
+    }
+
+    // NIVEL 2: CONVERSACIONES
+    function openDialogue(n) {
+        activeQuiz=true;
+
+        let npc=npcs[n];
+
+        document.getElementById("npcIcon").textContent=npc.icon;
+        document.getElementById("npcName").textContent=npc.name;
+        document.getElementById("npcItalian").textContent=npc.italian;
+        document.getElementById("npcSpanish").textContent=npc.spanish;
+        document.getElementById("npcTask").textContent=npc.task;
+        document.getElementById("npcHint").textContent=npc.hint;
+
+        document.getElementById("writtenAnswer").value="";
+        document.getElementById("writeFeedback").textContent="";
+
+        document.getElementById("dialogue").classList.add("show");
+
+        setTimeout(()=>{
+            document.getElementById("writtenAnswer").focus();
+        },100);
+    }
+
+    function normalize(value) {
+        return value
+            .toLowerCase()
+            .trim()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g,"")
+            .replace(/[.,!?¿¡]/g,"")
+            .replace(/\s+/g," ");
+    }
+
+    // CORRECCIÓN: FORMATEAR LOS ESPACIOS AUTOMÁTICAMENTE
+    const answerInput = document.getElementById("writtenAnswer");
+
+    answerInput.addEventListener("input", function() {
+        let original = this.value;
+        let compact = original.replace(/\s/g,"");
+        let lower = compact.toLowerCase();
+        let formatted = original;
+
+        if(lower.startsWith("michiamo")) {
+            formatted = "Mi chiamo " + compact.slice(8);
+        }
+        else if(lower.startsWith("vorrei")) {
+            formatted = "Vorrei " + compact.slice(6);
+        }
+        else if(lower.startsWith("lastazione")) {
+            formatted = "La stazione " + compact.slice(10);
+        }
+
+        if(formatted !== original) {
+            let cursorAtEnd = this.selectionStart === original.length;
+            this.value = formatted;
+
+            if(cursorAtEnd) {
+                this.setSelectionRange(formatted.length,formatted.length);
             }
         }
+    });
 
-        // REINICIAR
-        function restart() {
-            current=0;
-            score=0;
-            mode=1;
+    function checkWrittenAnswer() {
+        let npc=npcs[current];
 
-            completed=[false,false,false];
+        let input=document.getElementById("writtenAnswer");
+        let answer=normalize(input.value);
+        let compact=answer.replace(/\s/g,"");
 
-            player.x=55;
-            player.y=315;
+        let feedback=document.getElementById("writeFeedback");
 
-            activeQuiz=false;
-            nearPlace=-1;
-
-            document.getElementById("keys").textContent="0";
-            document.getElementById("score").textContent="0";
-
-            document.querySelectorAll(".modal").forEach(m=>{
-                m.classList.remove("show");
-            });
-
-            document.getElementById("hint").textContent=
-                "Usa le frecce per muoverti. Acércate a los lugares y pulsa INTERACTUAR.";
+        if(!answer) {
+            feedback.textContent="✏️ ¡Escribe tu respuesta primero!";
+            return;
         }
 
-        draw();
-        loopMove();
+        let correct=false;
 
-        </script>
-        </body>
-        </html>
-        """
+        if(npc.type==="name") {
+            correct=compact.startsWith("michiamo") && compact.length>8;
+        }
+        else if(npc.type==="gelato") {
+            correct=compact.startsWith("vorrei") && compact.length>6;
+        }
+        else if(npc.type==="station") {
+            correct=compact.startsWith("lastazione") && compact.length>10;
+        }
 
-        st.components.v1.html(html_dia9, height=850, scrolling=True)
+        if(correct) {
+            feedback.textContent="✨ Perfetto! "+npc.success;
+
+            score+=150;
+
+            document.getElementById("score").textContent=score;
+
+            setTimeout(()=>{
+                completed[current]=true;
+                current++;
+
+                document.getElementById("dialogue").classList.remove("show");
+
+                document.getElementById("keys").textContent=current;
+
+                activeQuiz=false;
+
+                if(current<3) {
+                    document.getElementById("hint").textContent=
+                        "¡Conversación completada! Busca al siguiente personaje.";
+                }
+                else {
+                    document.getElementById("hint").textContent=
+                        "¡Has hablado con todos! ¡Misión completada!";
+
+                    document.getElementById("final").classList.add("show");
+                }
+
+            },1400);
+
+        } else {
+            feedback.textContent=
+                "❌ ¡Inténtalo otra vez! Recuerda comenzar con la pista.";
+        }
+    }
+
+    // REINICIAR
+    function restart() {
+        current=0;
+        score=0;
+        mode=1;
+
+        completed=[false,false,false];
+
+        player.x=55;
+        player.y=315;
+
+        activeQuiz=false;
+        nearPlace=-1;
+
+        document.getElementById("keys").textContent="0";
+        document.getElementById("score").textContent="0";
+
+        document.querySelectorAll(".modal").forEach(m=>{
+            m.classList.remove("show");
+        });
+
+        document.getElementById("hint").textContent=
+            "Usa le frecce per muoverti. Acércate a los lugares y pulsa INTERACTUAR.";
+    }
+
+    draw();
+    loopMove();
+
+    </script>
+    </body>
+    </html>
+    """
+
+    st.components.v1.html(html_dia9, height=850, scrolling=True)
+
+
 
         
     # =========================
