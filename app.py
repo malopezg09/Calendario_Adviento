@@ -375,206 +375,206 @@ elif st.session_state.pantalla == "dia":
 
     if dia == 1:
 
-            if "sorpresa_dia1" not in st.session_state:
-                st.session_state.sorpresa_dia1 = False
+        if "sorpresa_dia1" not in st.session_state:
+            st.session_state.sorpresa_dia1 = False
 
-            if "carta_abierta_dia1" not in st.session_state:
-                st.session_state.carta_abierta_dia1 = False
+        if "carta_abierta_dia1" not in st.session_state:
+            st.session_state.carta_abierta_dia1 = False
 
-            st.markdown("""
-                <div style="text-align:center; padding:15px;">
-                    <h2 style="color:#e8d8b0; font-family:Georgia;">
-                        Una pequeña sorpresa...
-                    </h2>
-                    <p style="color:#c8b995; font-size:17px;">
-                        Hay algo que quiero que veas
-                    </p>
+        st.markdown("""
+            <div style="text-align:center; padding:15px;">
+                <h2 style="color:#e8d8b0; font-family:Georgia;">
+                    Una pequeña sorpresa...
+                </h2>
+                <p style="color:#c8b995; font-size:17px;">
+                    Hay algo que quiero que veas
+                </p>
+            </div>
+        """, unsafe_allow_html=True)
+
+        if not st.session_state.sorpresa_dia1:
+
+            if st.button(" Revelar sorpresa ", key="revelar_sorpresa_dia1", use_container_width=True):
+                st.session_state.sorpresa_dia1 = True
+                st.rerun()
+
+        if st.session_state.sorpresa_dia1:
+
+            st.components.v1.html("""
+                <div id="corazon-contenedor">
+                    <div id="corazon-formado"></div>
+                </div>
+
+                <style>
+                    body {
+                        margin: 0;
+                        background: transparent;
+                    }
+
+                    #corazon-contenedor {
+                        height: 350px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        overflow: hidden;
+                    }
+
+                    #corazon-formado {
+                        position: relative;
+                        width: 300px;
+                        height: 300px;
+                    }
+
+                    .mini-corazon {
+                        position: absolute;
+                        left: 50%;
+                        top: 50%;
+                        color: #e8d5a1;
+                        font-size: 20px;
+                        opacity: 0;
+                        animation: aparecer 2s ease forwards,
+                                   brillo 1.5s ease-in-out 2s infinite alternate;
+                    }
+
+                    @keyframes aparecer {
+                        0% {
+                            opacity: 0;
+                            transform: translate(var(--inicio-x), var(--inicio-y)) scale(0);
+                        }
+
+                        60% {
+                            opacity: 1;
+                        }
+
+                        100% {
+                            opacity: 1;
+                            transform: translate(var(--final-x), var(--final-y)) scale(1);
+                        }
+                    }
+
+                    @keyframes brillo {
+                        from {
+                            filter: brightness(1);
+                        }
+
+                        to {
+                            filter: brightness(1.4);
+                        }
+                    }
+                </style>
+
+                <script>
+                    const contenedor = document.getElementById("corazon-formado");
+
+                    function coordenadasCorazon(t, escala) {
+                        const x = 16 * Math.pow(Math.sin(t), 3);
+
+                        const y = 13 * Math.cos(t)
+                            - 5 * Math.cos(2 * t)
+                            - 2 * Math.cos(3 * t)
+                            - Math.cos(4 * t);
+
+                        return {
+                            x: x * escala * 8,
+                            y: -y * escala * 8
+                        };
+                    }
+
+                    let corazones = [];
+
+                    // Contorno del corazón
+                    for (let i = 0; i < 40; i++) {
+                        const t = (i / 40) * Math.PI * 2;
+                        corazones.push({
+                            t: t,
+                            escala: 1
+                        });
+                    }
+
+                    // Segundo contorno más pequeño
+                    for (let i = 0; i < 30; i++) {
+                        const t = (i / 30) * Math.PI * 2;
+                        corazones.push({
+                            t: t,
+                            escala: 0.72
+                        });
+                    }
+
+                    // Tercer contorno
+                    for (let i = 0; i < 20; i++) {
+                        const t = (i / 20) * Math.PI * 2;
+                        corazones.push({
+                            t: t,
+                            escala: 0.43
+                        });
+                    }
+
+                    // Centro
+                    for (let i = 0; i < 12; i++) {
+                        const t = (i / 12) * Math.PI * 2;
+                        corazones.push({
+                            t: t,
+                            escala: 0.18
+                        });
+                    }
+
+                    corazones.forEach((dato, i) => {
+                        const punto = coordenadasCorazon(
+                            dato.t,
+                            dato.escala
+                        );
+
+                        const elemento = document.createElement("span");
+                        elemento.className = "mini-corazon";
+                        elemento.innerHTML = "♥";
+
+                        elemento.style.setProperty(
+                            "--final-x",
+                            punto.x + "px"
+                        );
+
+                        elemento.style.setProperty(
+                            "--final-y",
+                            punto.y + "px"
+                        );
+
+                        elemento.style.setProperty(
+                            "--inicio-x",
+                            (Math.random() * 500 - 250) + "px"
+                        );
+
+                        elemento.style.setProperty(
+                            "--inicio-y",
+                            (Math.random() * 500 - 250) + "px"
+                        );
+
+                        elemento.style.animationDelay =
+                            (i * 0.025) + "s";
+
+                        contenedor.appendChild(elemento);
+                    });
+                </script>
+            """, height=350)
+
+        st.markdown("""
+                <div style="text-align:center; color:#d8c18a;
+                font-family:Georgia; font-size:18px; padding:5px;">
+                    Una pequeña sorpresa para ti.
                 </div>
             """, unsafe_allow_html=True)
 
-            if not st.session_state.sorpresa_dia1:
+        st.write("")
 
-                if st.button(" Revelar sorpresa ", key="revelar_sorpresa_dia1", use_container_width=True):
-                    st.session_state.sorpresa_dia1 = True
-                    st.rerun()
+        if st.button("Abrir mi carta ", key="abrir_carta_dia1", use_container_width=True):
+            st.session_state.carta_abierta_dia1 = True
 
-            if st.session_state.sorpresa_dia1:
+        if st.session_state.carta_abierta_dia1:
+            cartas = list(base.glob("Carta_Dia1.*"))
 
-                                st.components.v1.html("""
-                    <div id="corazon-contenedor">
-                        <div id="corazon-formado"></div>
-                    </div>
-
-                    <style>
-                        body {
-                            margin: 0;
-                            background: transparent;
-                        }
-
-                        #corazon-contenedor {
-                            height: 350px;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            overflow: hidden;
-                        }
-
-                        #corazon-formado {
-                            position: relative;
-                            width: 300px;
-                            height: 300px;
-                        }
-
-                        .mini-corazon {
-                            position: absolute;
-                            left: 50%;
-                            top: 50%;
-                            color: #e8d5a1;
-                            font-size: 20px;
-                            opacity: 0;
-                            animation: aparecer 2s ease forwards,
-                                       brillo 1.5s ease-in-out 2s infinite alternate;
-                        }
-
-                        @keyframes aparecer {
-                            0% {
-                                opacity: 0;
-                                transform: translate(var(--inicio-x), var(--inicio-y)) scale(0);
-                            }
-
-                            60% {
-                                opacity: 1;
-                            }
-
-                            100% {
-                                opacity: 1;
-                                transform: translate(var(--final-x), var(--final-y)) scale(1);
-                            }
-                        }
-
-                        @keyframes brillo {
-                            from {
-                                filter: brightness(1);
-                            }
-
-                            to {
-                                filter: brightness(1.4);
-                            }
-                        }
-                    </style>
-
-                    <script>
-                        const contenedor = document.getElementById("corazon-formado");
-
-                        function coordenadasCorazon(t, escala) {
-                            const x = 16 * Math.pow(Math.sin(t), 3);
-
-                            const y = 13 * Math.cos(t)
-                                - 5 * Math.cos(2 * t)
-                                - 2 * Math.cos(3 * t)
-                                - Math.cos(4 * t);
-
-                            return {
-                                x: x * escala * 8,
-                                y: -y * escala * 8
-                            };
-                        }
-
-                        let corazones = [];
-
-                        // Contorno del corazón
-                        for (let i = 0; i < 40; i++) {
-                            const t = (i / 40) * Math.PI * 2;
-                            corazones.push({
-                                t: t,
-                                escala: 1
-                            });
-                        }
-
-                        // Segundo contorno más pequeño
-                        for (let i = 0; i < 30; i++) {
-                            const t = (i / 30) * Math.PI * 2;
-                            corazones.push({
-                                t: t,
-                                escala: 0.72
-                            });
-                        }
-
-                        // Tercer contorno
-                        for (let i = 0; i < 20; i++) {
-                            const t = (i / 20) * Math.PI * 2;
-                            corazones.push({
-                                t: t,
-                                escala: 0.43
-                            });
-                        }
-
-                        // Centro
-                        for (let i = 0; i < 12; i++) {
-                            const t = (i / 12) * Math.PI * 2;
-                            corazones.push({
-                                t: t,
-                                escala: 0.18
-                            });
-                        }
-
-                        corazones.forEach((dato, i) => {
-                            const punto = coordenadasCorazon(
-                                dato.t,
-                                dato.escala
-                            );
-
-                            const elemento = document.createElement("span");
-                            elemento.className = "mini-corazon";
-                            elemento.innerHTML = "♥";
-
-                            elemento.style.setProperty(
-                                "--final-x",
-                                punto.x + "px"
-                            );
-
-                            elemento.style.setProperty(
-                                "--final-y",
-                                punto.y + "px"
-                            );
-
-                            elemento.style.setProperty(
-                                "--inicio-x",
-                                (Math.random() * 500 - 250) + "px"
-                            );
-
-                            elemento.style.setProperty(
-                                "--inicio-y",
-                                (Math.random() * 500 - 250) + "px"
-                            );
-
-                            elemento.style.animationDelay =
-                                (i * 0.025) + "s";
-
-                            contenedor.appendChild(elemento);
-                        });
-                    </script>
-                """, height=350)
-
-            st.markdown("""
-                    <div style="text-align:center; color:#d8c18a;
-                    font-family:Georgia; font-size:18px; padding:5px;">
-                        Una pequeña sorpresa para ti.
-                    </div>
-                """, unsafe_allow_html=True)
-
-            st.write("")
-
-            if st.button("Abrir mi carta ", key="abrir_carta_dia1", use_container_width=True):
-                    st.session_state.carta_abierta_dia1 = True
-
-            if st.session_state.carta_abierta_dia1:
-                    cartas = list(base.glob("Carta_Dia1.*"))
-
-                    if cartas:
-                        st.image(str(cartas[0]), use_container_width=True)
-                    else:
-                        st.warning("No se encontró la imagen de la carta.")
+            if cartas:
+                st.image(str(cartas[0]), use_container_width=True)
+            else:
+                st.warning("No se encontró la imagen de la carta.")
 
 
     # =========================
@@ -583,220 +583,219 @@ elif st.session_state.pantalla == "dia":
 
     elif dia == 2:
 
-            # ESTADOS DEL DIA 2
-            if "pregunta_dia2" not in st.session_state:
-                st.session_state.pregunta_dia2 = 0
+        # ESTADOS DEL DIA 2
+        if "pregunta_dia2" not in st.session_state:
+            st.session_state.pregunta_dia2 = 0
 
-            if "codigo_dia2" not in st.session_state:
-                st.session_state.codigo_dia2 = []
+        if "codigo_dia2" not in st.session_state:
+            st.session_state.codigo_dia2 = []
 
-            if "candado_abierto_dia2" not in st.session_state:
-                st.session_state.candado_abierto_dia2 = False
+        if "candado_abierto_dia2" not in st.session_state:
+            st.session_state.candado_abierto_dia2 = False
 
-            if "error_dia2" not in st.session_state:
-                st.session_state.error_dia2 = False
+        if "error_dia2" not in st.session_state:
+            st.session_state.error_dia2 = False
 
-            # PREGUNTAS
-            preguntas = [
-                "¿Qué día nos conocimos?",
-                "¿En qué mes nos conocimos?",
-                "¿Cuál es el último dígito de mi año de nacimiento?",
-                "¿Cuál es el último dígito de tu año de nacimiento?"
-            ]
+        # PREGUNTAS
+        preguntas = [
+            "¿Qué día nos conocimos?",
+            "¿En qué mes nos conocimos?",
+            "¿Cuál es el último dígito de mi año de nacimiento?",
+            "¿Cuál es el último dígito de tu año de nacimiento?"
+        ]
 
-            respuestas = ["7", "9", "9", "5"]
+        respuestas = ["7", "9", "9", "5"]
+
+        # ------------------------------------------
+        # TITULO
+        # ------------------------------------------
+
+        st.markdown(
+            "<h1 style='text-align:center;'>El candado de los recuerdos</h1>",
+            unsafe_allow_html=True
+        )
+
+        st.markdown(
+            "<p style='text-align:center;'>"
+            "Hay una pequeña sorpresa guardada aquí...<br>"
+            "Resuelve las cuatro pistas para descubrir la combinación."
+            "</p>",
+            unsafe_allow_html=True
+        )
+
+        st.write("")
+
+        # ------------------------------------------
+        # CANDADO CERRADO
+        # ------------------------------------------
+
+        if not st.session_state.candado_abierto_dia2:
+
+            # CANDADO CENTRADO
+            col1, col2, col3 = st.columns([1, 2, 1])
+
+            with col2:
+
+                st.markdown(
+                    "<h1 style='text-align:center; font-size:85px;'>🔒</h1>",
+                    unsafe_allow_html=True
+                )
+
+            # CODIGO
+            st.markdown(
+                "<p style='text-align:center;'>"
+                "<b>COMBINACIÓN</b>"
+                "</p>",
+                unsafe_allow_html=True
+            )
+
+            columnas = st.columns(4)
+
+            for i in range(4):
+
+                with columnas[i]:
+
+                    if i < len(st.session_state.codigo_dia2):
+                        numero = st.session_state.codigo_dia2[i]
+                    else:
+                        numero = "•"
+
+                    st.button(
+                        numero,
+                        key=f"casilla_dia2_{i}",
+                        disabled=True,
+                        use_container_width=True
+                    )
+
+            st.write("")
 
             # ------------------------------------------
-            # TITULO
+            # TARJETA DE PREGUNTA
             # ------------------------------------------
+
+            numero_pregunta = st.session_state.pregunta_dia2
+
+            with st.container(border=True):
+
+                st.caption(
+                    f"PISTA {numero_pregunta + 1} DE 4"
+                )
+
+                st.markdown(
+                    f"### {preguntas[numero_pregunta]}"
+                )
+
+                respuesta_usuario = st.text_input(
+                    "Tu respuesta",
+                    max_chars=1,
+                    key=f"respuesta_numero_{numero_pregunta}",
+                    placeholder="Escribe un número"
+                )
+
+                if st.button(
+                    "Comprobar número",
+                    key=f"boton_comprobar_{numero_pregunta}",
+                    use_container_width=True
+                ):
+
+                    if respuesta_usuario == respuestas[numero_pregunta]:
+
+                        st.session_state.codigo_dia2.append(
+                            respuesta_usuario
+                        )
+
+                        st.session_state.error_dia2 = False
+
+                        if numero_pregunta == 3:
+
+                            st.session_state.candado_abierto_dia2 = True
+
+                        else:
+
+                            st.session_state.pregunta_dia2 += 1
+
+                        st.rerun()
+
+                    else:
+
+                        st.session_state.error_dia2 = True
+
+                if st.session_state.error_dia2:
+
+                    st.error(
+                        "Ese número no es correcto. Inténtalo de nuevo."
+                    )
+
+        # ------------------------------------------
+        # CANDADO ABIERTO
+        # ------------------------------------------
+
+        else:
 
             st.markdown(
-                "<h1 style='text-align:center;'>El candado de los recuerdos</h1>",
+                "<h1 style='text-align:center;'>¡Lo lograste!</h1>",
                 unsafe_allow_html=True
             )
 
             st.markdown(
-                "<p style='text-align:center;'>"
-                "Hay una pequeña sorpresa guardada aquí...<br>"
-                "Resuelve las cuatro pistas para descubrir la combinación."
-                "</p>",
+                "<h1 style='text-align:center; font-size:85px;'>🔓</h1>",
+                unsafe_allow_html=True
+            )
+
+            st.markdown(
+                "<h3 style='text-align:center;'>"
+                "El candado se ha abierto"
+                "</h3>",
                 unsafe_allow_html=True
             )
 
             st.write("")
 
-            # ------------------------------------------
-            # CANDADO CERRADO
-            # ------------------------------------------
+            # VALE
+            with st.container(border=True):
 
-            if not st.session_state.candado_abierto_dia2:
+                st.markdown(
+                    "<h2 style='text-align:center;'>VALE ESPECIAL </h2>",
+                    unsafe_allow_html=True
+                )
 
-                # CANDADO CENTRADO
-                col1, col2, col3 = st.columns([1, 2, 1])
+                st.markdown(
+                    "<h2 style='text-align:center;'>"
+                    "Un café contigo"
+                    "</h2>",
+                    unsafe_allow_html=True
+                )
 
-                with col2:
-
-                    st.markdown(
-                        "<h1 style='text-align:center; font-size:85px;'>🔒</h1>",
-                        unsafe_allow_html=True
-                    )
-
-                # CODIGO
                 st.markdown(
                     "<p style='text-align:center;'>"
-                    "<b>COMBINACIÓN</b>"
+                    "Canjeable por un café y una salida juntos "
                     "</p>",
                     unsafe_allow_html=True
                 )
 
-                columnas = st.columns(4)
 
-                for i in range(4):
+            # DESCARGAR VALE
+            archivo_vale = base / "vale_1.png"
 
-                    with columnas[i]:
+            if archivo_vale.exists():
 
-                        if i < len(st.session_state.codigo_dia2):
-                            numero = st.session_state.codigo_dia2[i]
-                        else:
-                            numero = "•"
+                with open(archivo_vale, "rb") as archivo:
+                    contenido_vale = archivo.read()
 
-                        st.button(
-                            numero,
-                            key=f"casilla_dia2_{i}",
-                            disabled=True,
-                            use_container_width=True
-                        )
-
-                st.write("")
-
-                # ------------------------------------------
-                # TARJETA DE PREGUNTA
-                # ------------------------------------------
-
-                numero_pregunta = st.session_state.pregunta_dia2
-
-                with st.container(border=True):
-
-                    st.caption(
-                        f"PISTA {numero_pregunta + 1} DE 4"
-                    )
-
-                    st.markdown(
-                        f"### {preguntas[numero_pregunta]}"
-                    )
-
-                    respuesta_usuario = st.text_input(
-                        "Tu respuesta",
-                        max_chars=1,
-                        key=f"respuesta_numero_{numero_pregunta}",
-                        placeholder="Escribe un número"
-                    )
-
-                    if st.button(
-                        "Comprobar número",
-                        key=f"boton_comprobar_{numero_pregunta}",
-                        use_container_width=True
-                    ):
-
-                        if respuesta_usuario == respuestas[numero_pregunta]:
-
-                            st.session_state.codigo_dia2.append(
-                                respuesta_usuario
-                            )
-
-                            st.session_state.error_dia2 = False
-
-                            if numero_pregunta == 3:
-
-                                st.session_state.candado_abierto_dia2 = True
-
-                            else:
-
-                                st.session_state.pregunta_dia2 += 1
-
-                            st.rerun()
-
-                        else:
-
-                            st.session_state.error_dia2 = True
-
-                    if st.session_state.error_dia2:
-
-                        st.error(
-                            "Ese número no es correcto. Inténtalo de nuevo."
-                        )
-
-            # ------------------------------------------
-            # CANDADO ABIERTO
-            # ------------------------------------------
+                st.download_button(
+                    label="Descargar mi vale",
+                    data=contenido_vale,
+                    file_name="vale_1.png",
+                    mime="image/png",
+                    use_container_width=True
+                )
 
             else:
 
-                st.markdown(
-                    "<h1 style='text-align:center;'>¡Lo lograste!</h1>",
-                    unsafe_allow_html=True
+                st.warning(
+                    "No se encontró vale_1.png. "
+                    "Coloca la imagen del vale en la carpeta del calendario."
                 )
-
-                st.markdown(
-                    "<h1 style='text-align:center; font-size:85px;'>🔓</h1>",
-                    unsafe_allow_html=True
-                )
-
-                st.markdown(
-                    "<h3 style='text-align:center;'>"
-                    "El candado se ha abierto"
-                    "</h3>",
-                    unsafe_allow_html=True
-                )
-
-                st.write("")
-
-                # VALE
-                with st.container(border=True):
-
-                    st.markdown(
-                        "<h2 style='text-align:center;'>VALE ESPECIAL </h2>",
-                        unsafe_allow_html=True
-                    )
-
-                    st.markdown(
-                        "<h2 style='text-align:center;'>"
-                        "Un café contigo"
-                        "</h2>",
-                        unsafe_allow_html=True
-                    )
-
-                    st.markdown(
-                        "<p style='text-align:center;'>"
-                        "Canjeable por un café y una salida juntos "
-                        "</p>",
-                        unsafe_allow_html=True
-                    )
-
-
-                # DESCARGAR VALE
-                archivo_vale = base / "vale_1.png"
-
-                if archivo_vale.exists():
-
-                    with open(archivo_vale, "rb") as archivo:
-                        contenido_vale = archivo.read()
-
-                    st.download_button(
-                        label="Descargar mi vale",
-                        data=contenido_vale,
-                        file_name="vale_1.png",
-                        mime="image/png",
-                        use_container_width=True
-                    )
-
-                else:
-
-                    st.warning(
-                        "No se encontró vale_1.png. "
-                        "Coloca la imagen del vale en la carpeta del calendario."
-                    )
-            
 
 
     # =========================
@@ -1340,628 +1339,622 @@ elif st.session_state.pantalla == "dia":
                 "No encontré los archivos de las canciones."
             )
 
-        
-
 
     # =========================
     # DÍA 4 - MINI QUIZ
     # =========================
 
-    
-    
-    
     elif dia == 4:
 
-            st.markdown("""
-            <h2 style="text-align:center; color:#C9A96A; letter-spacing:4px;">
-                HEART CHASE
-            </h2>
-            <p style="text-align:center; color:#F1E8D5;">
-                Cinco vidas. Dos alienígenas. ¡Encuentra la salida!
-            </p>
-            """, unsafe_allow_html=True)
+        st.markdown("""
+        <h2 style="text-align:center; color:#C9A96A; letter-spacing:4px;">
+            HEART CHASE
+        </h2>
+        <p style="text-align:center; color:#F1E8D5;">
+            Cinco vidas. Dos alienígenas. ¡Encuentra la salida!
+        </p>
+        """, unsafe_allow_html=True)
 
-            juego = r"""
-            <!DOCTYPE html>
-            <html>
-            <head>
-            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        juego = r"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-            <style>
-                * { box-sizing: border-box; }
+        <style>
+            * { box-sizing: border-box; }
 
-                body {
-                    margin: 0;
-                    background: #101B27;
-                    color: #F1E8D5;
-                    font-family: Arial, sans-serif;
-                    text-align: center;
-                    user-select: none;
-                    -webkit-user-select: none;
-                }
+            body {
+                margin: 0;
+                background: #101B27;
+                color: #F1E8D5;
+                font-family: Arial, sans-serif;
+                text-align: center;
+                user-select: none;
+                -webkit-user-select: none;
+            }
 
-                .game {
-                    max-width: 500px;
-                    margin: auto;
-                    padding: 9px;
-                }
+            .game {
+                max-width: 500px;
+                margin: auto;
+                padding: 9px;
+            }
 
-                .top {
-                    display: flex;
-                    gap: 7px;
-                    margin: 8px 0;
-                    font-size: 13px;
-                    color: #E8D5AE;
-                }
+            .top {
+                display: flex;
+                gap: 7px;
+                margin: 8px 0;
+                font-size: 13px;
+                color: #E8D5AE;
+            }
 
-                .stat {
-                    background: #20352E;
-                    border: 1px solid #C9A96A;
-                    border-radius: 9px;
-                    padding: 9px 4px;
-                    flex: 1;
-                }
+            .stat {
+                background: #20352E;
+                border: 1px solid #C9A96A;
+                border-radius: 9px;
+                padding: 9px 4px;
+                flex: 1;
+            }
 
-                canvas {
-                    width: 100%;
-                    height: auto;
-                    border: 3px solid #C9A96A;
-                    border-radius: 9px;
-                    background: #142A21;
-                    image-rendering: pixelated;
-                    touch-action: none;
-                }
+            canvas {
+                width: 100%;
+                height: auto;
+                border: 3px solid #C9A96A;
+                border-radius: 9px;
+                background: #142A21;
+                image-rendering: pixelated;
+                touch-action: none;
+            }
 
-                .controls {
-                    display: grid;
-                    grid-template-columns: repeat(3, 65px);
-                    grid-template-rows: repeat(2, 53px);
-                    justify-content: center;
-                    gap: 7px;
-                    margin: 12px auto 8px;
-                }
+            .controls {
+                display: grid;
+                grid-template-columns: repeat(3, 65px);
+                grid-template-rows: repeat(2, 53px);
+                justify-content: center;
+                gap: 7px;
+                margin: 12px auto 8px;
+            }
 
-                .controls button {
-                    background: #294638;
-                    color: #F1E8D5;
-                    border: 1px solid #C9A96A;
-                    border-radius: 12px;
-                    font-size: 24px;
-                    touch-action: none;
-                }
+            .controls button {
+                background: #294638;
+                color: #F1E8D5;
+                border: 1px solid #C9A96A;
+                border-radius: 12px;
+                font-size: 24px;
+                touch-action: none;
+            }
 
-                .up { grid-column: 2; grid-row: 1; }
-                .left { grid-column: 1; grid-row: 2; }
-                .down { grid-column: 2; grid-row: 2; }
-                .right { grid-column: 3; grid-row: 2; }
+            .up { grid-column: 2; grid-row: 1; }
+            .left { grid-column: 1; grid-row: 2; }
+            .down { grid-column: 2; grid-row: 2; }
+            .right { grid-column: 3; grid-row: 2; }
 
-                #boost {
-                    background: #9D5266;
-                    color: white;
-                    border: 1px solid #E8B5C0;
-                    border-radius: 10px;
-                    padding: 12px 22px;
-                    font-weight: bold;
-                    margin: 5px;
-                    font-size: 14px;
-                }
+            #boost {
+                background: #9D5266;
+                color: white;
+                border: 1px solid #E8B5C0;
+                border-radius: 10px;
+                padding: 12px 22px;
+                font-weight: bold;
+                margin: 5px;
+                font-size: 14px;
+            }
 
-                #boost:disabled {
-                    opacity: 0.45;
-                }
+            #boost:disabled {
+                opacity: 0.45;
+            }
 
-                #restart {
-                    background: #C9A96A;
-                    color: #142A21;
-                    border: none;
-                    border-radius: 9px;
-                    padding: 11px 22px;
-                    font-weight: bold;
-                    margin: 5px;
-                }
+            #restart {
+                background: #C9A96A;
+                color: #142A21;
+                border: none;
+                border-radius: 9px;
+                padding: 11px 22px;
+                font-weight: bold;
+                margin: 5px;
+            }
 
-                #message {
-                    min-height: 38px;
-                    color: #E8D5AE;
-                    font-size: 13px;
-                    margin: 7px;
-                    line-height: 1.5;
-                }
-            </style>
-            </head>
+            #message {
+                min-height: 38px;
+                color: #E8D5AE;
+                font-size: 13px;
+                margin: 7px;
+                line-height: 1.5;
+            }
+        </style>
+        </head>
 
-            <body>
-            <div class="game">
+        <body>
+        <div class="game">
 
-                <div class="top">
-                    <div class="stat">♥ <span id="count">0</span></div>
-                    <div class="stat">VIDAS: <span id="lives">5</span></div>
-                    <div class="stat">IMPULSOS: <span id="charges">3</span></div>
-                </div>
-
-                <canvas id="board" width="570" height="570" tabindex="0" aria-label="Juego HEART CHASE. Usa las flechas del teclado o los controles táctiles."></canvas>
-
-                <div id="message">
-                    ¡Recoge los corazones y encuentra la salida!<br>En laptop: usa las flechas del teclado. En teléfono: usa los botones.
-                </div>
-
-                <div class="controls">
-                    <button class="up" data-dir="up">▲</button>
-                    <button class="left" data-dir="left">◀</button>
-                    <button class="down" data-dir="down">▼</button>
-                    <button class="right" data-dir="right">▶</button>
-                </div>
-
-                <button id="boost">⚡ USAR IMPULSO</button>
-                <br>
-                <button id="restart">VOLVER A JUGAR</button>
-
+            <div class="top">
+                <div class="stat">♥ <span id="count">0</span></div>
+                <div class="stat">VIDAS: <span id="lives">5</span></div>
+                <div class="stat">IMPULSOS: <span id="charges">3</span></div>
             </div>
 
-            <script>
-            const canvas = document.getElementById("board");
-            const ctx = canvas.getContext("2d");
+            <canvas id="board" width="570" height="570" tabindex="0" aria-label="Juego HEART CHASE. Usa las flechas del teclado o los controles táctiles."></canvas>
 
-            const N = 19;
-            const TILE = 30;
+            <div id="message">
+                ¡Recoge los corazones y encuentra la salida!<br>En laptop: usa las flechas del teclado. En teléfono: usa los botones.
+            </div>
 
-            let maze, player, girls, hearts;
-            let total, lives, ticks;
-            let direction, running, timer;
-            let charges, boostUntil;
+            <div class="controls">
+                <button class="up" data-dir="up">▲</button>
+                <button class="left" data-dir="left">◀</button>
+                <button class="down" data-dir="down">▼</button>
+                <button class="right" data-dir="right">▶</button>
+            </div>
 
-            const startPlayer = {x:1, y:1};
-            const startGirls = [
-                {x:17, y:17},
-                {x:17, y:1}
-            ];
-            const exit = {x:1, y:17};
+            <button id="boost">⚡ USAR IMPULSO</button>
+            <br>
+            <button id="restart">VOLVER A JUGAR</button>
 
-            function shuffle(array) {
-                for (let i = array.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [array[i], array[j]] = [array[j], array[i]];
-                }
-                return array;
+        </div>
+
+        <script>
+        const canvas = document.getElementById("board");
+        const ctx = canvas.getContext("2d");
+
+        const N = 19;
+        const TILE = 30;
+
+        let maze, player, girls, hearts;
+        let total, lives, ticks;
+        let direction, running, timer;
+        let charges, boostUntil;
+
+        const startPlayer = {x:1, y:1};
+        const startGirls = [
+            {x:17, y:17},
+            {x:17, y:1}
+        ];
+        const exit = {x:1, y:17};
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
             }
+            return array;
+        }
 
-            function newGame() {
-                clearInterval(timer);
+        function newGame() {
+            clearInterval(timer);
 
-                maze = Array.from(
-                    {length:N},
-                    () => Array(N).fill(1)
-                );
+            maze = Array.from(
+                {length:N},
+                () => Array(N).fill(1)
+            );
 
-                // Generar laberinto
-                function carve(x,y) {
-                    maze[y][x] = 0;
+            // Generar laberinto
+            function carve(x,y) {
+                maze[y][x] = 0;
 
-                    const dirs = shuffle([
-                        [0,-2], [0,2], [-2,0], [2,0]
-                    ]);
+                const dirs = shuffle([
+                    [0,-2], [0,2], [-2,0], [2,0]
+                ]);
 
-                    for (const [dx,dy] of dirs) {
-                        const nx = x + dx;
-                        const ny = y + dy;
-
-                        if (
-                            nx > 0 && nx < N-1 &&
-                            ny > 0 && ny < N-1 &&
-                            maze[ny][nx] === 1
-                        ) {
-                            maze[y + dy/2][x + dx/2] = 0;
-                            carve(nx,ny);
-                        }
-                    }
-                }
-
-                carve(1,1);
-
-                // Crear atajos para que existan rutas alternativas
-                for (let y = 1; y < N-1; y++) {
-                    for (let x = 1; x < N-1; x++) {
-                        if (
-                            maze[y][x] === 1 &&
-                            Math.random() < 0.30
-                        ) {
-                            const horizontal =
-                                maze[y][x-1] === 0 &&
-                                maze[y][x+1] === 0;
-
-                            const vertical =
-                                maze[y-1][x] === 0 &&
-                                maze[y+1][x] === 0;
-
-                            if (horizontal || vertical) {
-                                maze[y][x] = 0;
-                            }
-                        }
-                    }
-                }
-
-                player = {...startPlayer};
-                girls = startGirls.map(g => ({...g}));
-
-                hearts = new Set();
-
-                for (let y = 1; y < N-1; y++) {
-                    for (let x = 1; x < N-1; x++) {
-                        if (
-                            maze[y][x] === 0 &&
-                            !(x === startPlayer.x && y === startPlayer.y) &&
-                            !startGirls.some(g => g.x === x && g.y === y) &&
-                            !(x === exit.x && y === exit.y)
-                        ) {
-                            hearts.add(x + "," + y);
-                        }
-                    }
-                }
-
-                total = hearts.size;
-                lives = 5;
-                charges = 3;
-                ticks = 0;
-                direction = null;
-                running = true;
-                boostUntil = 0;
-
-                document.getElementById("message").textContent =
-                    "¡Cuidado! Las dos niñas ya te están buscando.";
-
-                updateStats();
-                draw();
-
-                timer = setInterval(gameTick, 110);
-            }
-
-            function updateStats() {
-                document.getElementById("count").textContent =
-                    (total - hearts.size) + "/" + total;
-
-                document.getElementById("lives").textContent = lives;
-                document.getElementById("charges").textContent = charges;
-
-                document.getElementById("boost").disabled =
-                    !running || charges <= 0 ||
-                    Date.now() < boostUntil;
-            }
-
-            function canMove(x,y) {
-                return (
-                    x >= 0 && x < N &&
-                    y >= 0 && y < N &&
-                    maze[y][x] === 0
-                );
-            }
-
-            const moves = {
-                up: [0,-1],
-                down: [0,1],
-                left: [-1,0],
-                right: [1,0]
-            };
-
-            function movePlayer(dir) {
-                if (!running || !dir) return;
-
-                const [dx,dy] = moves[dir];
-                const nx = player.x + dx;
-                const ny = player.y + dy;
-
-                if (canMove(nx,ny)) {
-                    player.x = nx;
-                    player.y = ny;
-
-                    const key = nx + "," + ny;
-
-                    if (hearts.has(key)) {
-                        hearts.delete(key);
-                        updateStats();
-                    }
+                for (const [dx,dy] of dirs) {
+                    const nx = x + dx;
+                    const ny = y + dy;
 
                     if (
-                        player.x === exit.x &&
-                        player.y === exit.y &&
-                        hearts.size === 0
+                        nx > 0 && nx < N-1 &&
+                        ny > 0 && ny < N-1 &&
+                        maze[ny][nx] === 1
                     ) {
-                        victory();
-                        return;
+                        maze[y + dy/2][x + dx/2] = 0;
+                        carve(nx,ny);
                     }
                 }
-
-                checkCollision();
-                draw();
             }
 
-            // La perseguidora encuentra la ruta más corta
-            function shortestMove(girl) {
-                let queue = [[girl.x,girl.y,[]]];
-                let seen = new Set([girl.x + "," + girl.y]);
+            carve(1,1);
 
-                while (queue.length) {
-                    const [x,y,path] = queue.shift();
-
-                    if (x === player.x && y === player.y) {
-                        return path.length ? path[0] : null;
-                    }
-
-                    for (const [dx,dy] of [
-                        [0,-1], [0,1], [-1,0], [1,0]
-                    ]) {
-                        const nx = x + dx;
-                        const ny = y + dy;
-                        const key = nx + "," + ny;
-
-                        if (canMove(nx,ny) && !seen.has(key)) {
-                            seen.add(key);
-                            queue.push([nx,ny,[...path,[nx,ny]]]);
-                        }
-                    }
-                }
-
-                return null;
-            }
-
-            function moveGirls() {
-                // Cada niña calcula su propio camino
-                girls.forEach(girl => {
-                    const next = shortestMove(girl);
-
-                    if (next) {
-                        girl.x = next[0];
-                        girl.y = next[1];
-                    }
-                });
-
-                checkCollision();
-            }
-
-            function activateBoost() {
-                if (!running || charges <= 0 || Date.now() < boostUntil) {
-                    return;
-                }
-
-                charges--;
-                boostUntil = Date.now() + 3500;
-
-                document.getElementById("message").textContent =
-                    "¡IMPULSO ACTIVADO! ¡Aprovecha para escapar!";
-
-                updateStats();
-                draw();
-            }
-
-            function checkCollision() {
-                const protectedNow = Date.now() < boostUntil;
-
-                for (const girl of girls) {
+            // Crear atajos para que existan rutas alternativas
+            for (let y = 1; y < N-1; y++) {
+                for (let x = 1; x < N-1; x++) {
                     if (
-                        player.x === girl.x &&
-                        player.y === girl.y
+                        maze[y][x] === 1 &&
+                        Math.random() < 0.30
                     ) {
-                        if (protectedNow) {
-                            // El escudo devuelve a las niñas a sus posiciones iniciales
-                            girls = startGirls.map(g => ({...g}));
+                        const horizontal =
+                            maze[y][x-1] === 0 &&
+                            maze[y][x+1] === 0;
 
-                            document.getElementById("message").textContent =
-                                "¡El impulso te salvó! Sigue corriendo.";
+                        const vertical =
+                            maze[y-1][x] === 0 &&
+                            maze[y+1][x] === 0;
 
-                            return;
+                        if (horizontal || vertical) {
+                            maze[y][x] = 0;
                         }
-
-                        lives--;
-                        direction = null;
-
-                        if (lives <= 0) {
-                            running = false;
-                            clearInterval(timer);
-                            document.getElementById("message").textContent =
-                                "¡Te atraparon! Se acabaron tus 5 vidas. Inténtalo otra vez.";
-                        } else {
-                            player = {...startPlayer};
-                            girls = startGirls.map(g => ({...g}));
-                            document.getElementById("message").textContent =
-                                "¡Te atraparon! Te quedan " + lives + " vidas. ¡Sigue intentando!";
-                        }
-
-                        updateStats();
-                        draw();
-                        return;
                     }
                 }
             }
 
-            function gameTick() {
-                if (!running) return;
+            player = {...startPlayer};
+            girls = startGirls.map(g => ({...g}));
 
-                ticks++;
+            hearts = new Set();
 
-                const boosted = Date.now() < boostUntil;
-
-                // El jugador avanza más rápido durante el impulso
-                if (direction && (boosted || ticks % 2 === 0)) {
-                    movePlayer(direction);
+            for (let y = 1; y < N-1; y++) {
+                for (let x = 1; x < N-1; x++) {
+                    if (
+                        maze[y][x] === 0 &&
+                        !(x === startPlayer.x && y === startPlayer.y) &&
+                        !startGirls.some(g => g.x === x && g.y === y) &&
+                        !(x === exit.x && y === exit.y)
+                    ) {
+                        hearts.add(x + "," + y);
+                    }
                 }
+            }
 
-                // Las niñas avanzan rápido
-                const enemyInterval = boosted ? 7 : 5;
+            total = hearts.size;
+            lives = 5;
+            charges = 3;
+            ticks = 0;
+            direction = null;
+            running = true;
+            boostUntil = 0;
 
-                if (ticks % enemyInterval === 0 && running) {
-                    moveGirls();
-                }
+            document.getElementById("message").textContent =
+                "¡Cuidado! Las dos niñas ya te están buscando.";
 
-                if (boostUntil > 0 && Date.now() >= boostUntil) {
-                    boostUntil = 0;
-                    document.getElementById("message").textContent =
-                        "Se acabó el impulso. ¡Sigue escapando!";
+            updateStats();
+            draw();
+
+            timer = setInterval(gameTick, 110);
+        }
+
+        function updateStats() {
+            document.getElementById("count").textContent =
+                (total - hearts.size) + "/" + total;
+
+            document.getElementById("lives").textContent = lives;
+            document.getElementById("charges").textContent = charges;
+
+            document.getElementById("boost").disabled =
+                !running || charges <= 0 ||
+                Date.now() < boostUntil;
+        }
+
+        function canMove(x,y) {
+            return (
+                x >= 0 && x < N &&
+                y >= 0 && y < N &&
+                maze[y][x] === 0
+            );
+        }
+
+        const moves = {
+            up: [0,-1],
+            down: [0,1],
+            left: [-1,0],
+            right: [1,0]
+        };
+
+        function movePlayer(dir) {
+            if (!running || !dir) return;
+
+            const [dx,dy] = moves[dir];
+            const nx = player.x + dx;
+            const ny = player.y + dy;
+
+            if (canMove(nx,ny)) {
+                player.x = nx;
+                player.y = ny;
+
+                const key = nx + "," + ny;
+
+                if (hearts.has(key)) {
+                    hearts.delete(key);
                     updateStats();
                 }
 
-                draw();
+                if (
+                    player.x === exit.x &&
+                    player.y === exit.y &&
+                    hearts.size === 0
+                ) {
+                    victory();
+                    return;
+                }
             }
 
-            function victory() {
-                running = false;
-                direction = null;
-                clearInterval(timer);
+            checkCollision();
+            draw();
+        }
 
-                document.getElementById("message").innerHTML =
-                    "♥ ¡LO LOGRASTE! ♥<br>" +
-                    "Al final, siempre encuentro el camino hacia ti.";
+        // La perseguidora encuentra la ruta más corta
+        function shortestMove(girl) {
+            let queue = [[girl.x,girl.y,[]]];
+            let seen = new Set([girl.x + "," + girl.y]);
 
-                updateStats();
-                draw();
-            }
+            while (queue.length) {
+                const [x,y,path] = queue.shift();
 
-            function draw() {
-                ctx.fillStyle = "#101B27";
-                ctx.fillRect(0,0,570,570);
+                if (x === player.x && y === player.y) {
+                    return path.length ? path[0] : null;
+                }
 
-                // Laberinto
-                for (let y = 0; y < N; y++) {
-                    for (let x = 0; x < N; x++) {
-                        if (maze[y][x] === 1) {
-                            ctx.fillStyle = "#294638";
-                            ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+                for (const [dx,dy] of [
+                    [0,-1], [0,1], [-1,0], [1,0]
+                ]) {
+                    const nx = x + dx;
+                    const ny = y + dy;
+                    const key = nx + "," + ny;
 
-                            ctx.fillStyle = "#385D49";
-                            ctx.fillRect(x*TILE+3,y*TILE+3,24,24);
-                        } else {
-                            ctx.fillStyle = "#172A24";
-                            ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
-                        }
+                    if (canMove(nx,ny) && !seen.has(key)) {
+                        seen.add(key);
+                        queue.push([nx,ny,[...path,[nx,ny]]]);
                     }
                 }
+            }
 
-                // Salida
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.font = "22px Arial";
+            return null;
+        }
 
-                ctx.fillText(
-                    hearts.size === 0 ? "🚪" : "🔒",
-                    exit.x*TILE+15,
-                    exit.y*TILE+15
-                );
+        function moveGirls() {
+            // Cada niña calcula su propio camino
+            girls.forEach(girl => {
+                const next = shortestMove(girl);
 
-                // Corazones
-                ctx.font = "14px Arial";
-                ctx.fillStyle = "#E88B9B";
-
-                for (const item of hearts) {
-                    const [x,y] = item.split(",").map(Number);
-                    ctx.fillText("♥",x*TILE+15,y*TILE+15);
+                if (next) {
+                    girl.x = next[0];
+                    girl.y = next[1];
                 }
+            });
 
-                // Jugador: zorrito
-                ctx.font = "25px Arial";
-                ctx.fillText(
-                    "🦊",
-                    player.x*TILE+15,
-                    player.y*TILE+15
-                );
+            checkCollision();
+        }
 
-                // Alienígenas perseguidores
-                ctx.font = "25px Arial";
-                girls.forEach((girl,index) => {
-                    ctx.fillText(
-                        "👽",
-                        girl.x*TILE+15,
-                        girl.y*TILE+15
-                    );
-                });
+        function activateBoost() {
+            if (!running || charges <= 0 || Date.now() < boostUntil) {
+                return;
+            }
 
-                // Efecto visual del impulso
-                if (Date.now() < boostUntil) {
-                    ctx.strokeStyle = "#E8B5C0";
-                    ctx.lineWidth = 4;
-                    ctx.strokeRect(
-                        player.x*TILE+3,
-                        player.y*TILE+3,
-                        TILE-6,
-                        TILE-6
-                    );
+            charges--;
+            boostUntil = Date.now() + 3500;
+
+            document.getElementById("message").textContent =
+                "¡IMPULSO ACTIVADO! ¡Aprovecha para escapar!";
+
+            updateStats();
+            draw();
+        }
+
+        function checkCollision() {
+            const protectedNow = Date.now() < boostUntil;
+
+            for (const girl of girls) {
+                if (
+                    player.x === girl.x &&
+                    player.y === girl.y
+                ) {
+                    if (protectedNow) {
+                        // El escudo devuelve a las niñas a sus posiciones iniciales
+                        girls = startGirls.map(g => ({...g}));
+
+                        document.getElementById("message").textContent =
+                            "¡El impulso te salvó! Sigue corriendo.";
+
+                        return;
+                    }
+
+                    lives--;
+                    direction = null;
+
+                    if (lives <= 0) {
+                        running = false;
+                        clearInterval(timer);
+                        document.getElementById("message").textContent =
+                            "¡Te atraparon! Se acabaron tus 5 vidas. Inténtalo otra vez.";
+                    } else {
+                        player = {...startPlayer};
+                        girls = startGirls.map(g => ({...g}));
+                        document.getElementById("message").textContent =
+                            "¡Te atraparon! Te quedan " + lives + " vidas. ¡Sigue intentando!";
+                    }
+
+                    updateStats();
+                    draw();
+                    return;
+                }
+            }
+        }
+
+        function gameTick() {
+            if (!running) return;
+
+            ticks++;
+
+            const boosted = Date.now() < boostUntil;
+
+            // El jugador avanza más rápido durante el impulso
+            if (direction && (boosted || ticks % 2 === 0)) {
+                movePlayer(direction);
+            }
+
+            // Las niñas avanzan rápido
+            const enemyInterval = boosted ? 7 : 5;
+
+            if (ticks % enemyInterval === 0 && running) {
+                moveGirls();
+            }
+
+            if (boostUntil > 0 && Date.now() >= boostUntil) {
+                boostUntil = 0;
+                document.getElementById("message").textContent =
+                    "Se acabó el impulso. ¡Sigue escapando!";
+                updateStats();
+            }
+
+            draw();
+        }
+
+        function victory() {
+            running = false;
+            direction = null;
+            clearInterval(timer);
+
+            document.getElementById("message").innerHTML =
+                "♥ ¡LO LOGRASTE! ♥<br>" +
+                "Al final, siempre encuentro el camino hacia ti.";
+
+            updateStats();
+            draw();
+        }
+
+        function draw() {
+            ctx.fillStyle = "#101B27";
+            ctx.fillRect(0,0,570,570);
+
+            // Laberinto
+            for (let y = 0; y < N; y++) {
+                for (let x = 0; x < N; x++) {
+                    if (maze[y][x] === 1) {
+                        ctx.fillStyle = "#294638";
+                        ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+
+                        ctx.fillStyle = "#385D49";
+                        ctx.fillRect(x*TILE+3,y*TILE+3,24,24);
+                    } else {
+                        ctx.fillStyle = "#172A24";
+                        ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+                    }
                 }
             }
 
-            // Controles para celular
-            document.querySelectorAll("[data-dir]").forEach(button => {
-                button.addEventListener("pointerdown", e => {
-                    e.preventDefault();
-                    direction = button.dataset.dir;
-                    button.setPointerCapture(e.pointerId);
-                    movePlayer(direction);
-                });
+            // Salida
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "22px Arial";
 
-                button.addEventListener("pointerup", e => {
-                    e.preventDefault();
-                    direction = null;
-                });
+            ctx.fillText(
+                hearts.size === 0 ? "🚪" : "🔒",
+                exit.x*TILE+15,
+                exit.y*TILE+15
+            );
 
-                button.addEventListener("pointercancel", () => {
-                    direction = null;
-                });
+            // Corazones
+            ctx.font = "14px Arial";
+            ctx.fillStyle = "#E88B9B";
 
-                button.addEventListener("lostpointercapture", () => {
-                    direction = null;
-                });
+            for (const item of hearts) {
+                const [x,y] = item.split(",").map(Number);
+                ctx.fillText("♥",x*TILE+15,y*TILE+15);
+            }
+
+            // Jugador: zorrito
+            ctx.font = "25px Arial";
+            ctx.fillText(
+                "🦊",
+                player.x*TILE+15,
+                player.y*TILE+15
+            );
+
+            // Alienígenas perseguidores
+            ctx.font = "25px Arial";
+            girls.forEach((girl,index) => {
+                ctx.fillText(
+                    "👽",
+                    girl.x*TILE+15,
+                    girl.y*TILE+15
+                );
             });
 
-            // Controles para computadora: haz clic en el tablero y usa las flechas
-            const canvas = document.getElementById("board");
-            canvas.addEventListener("pointerdown", () => canvas.focus());
+            // Efecto visual del impulso
+            if (Date.now() < boostUntil) {
+                ctx.strokeStyle = "#E8B5C0";
+                ctx.lineWidth = 4;
+                ctx.strokeRect(
+                    player.x*TILE+3,
+                    player.y*TILE+3,
+                    TILE-6,
+                    TILE-6
+                );
+            }
+        }
 
-            window.addEventListener("keydown", e => {
-                const keys = {
-                    ArrowUp:"up", ArrowDown:"down",
-                    ArrowLeft:"left", ArrowRight:"right"
-                };
-
-                if (keys[e.key]) {
-                    e.preventDefault();
-                    if (running) direction = keys[e.key];
-                }
+        // Controles para celular
+        document.querySelectorAll("[data-dir]").forEach(button => {
+            button.addEventListener("pointerdown", e => {
+                e.preventDefault();
+                direction = button.dataset.dir;
+                button.setPointerCapture(e.pointerId);
+                movePlayer(direction);
             });
 
-            window.addEventListener("keyup", e => {
-                if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
-                    direction = null;
-                }
-            });
-
-            window.addEventListener("blur", () => {
+            button.addEventListener("pointerup", e => {
+                e.preventDefault();
                 direction = null;
             });
 
-            document.getElementById("boost").addEventListener(
-                "click",
-                activateBoost
-            );
+            button.addEventListener("pointercancel", () => {
+                direction = null;
+            });
 
-            document.getElementById("restart").addEventListener(
-                "click",
-                newGame
-            );
+            button.addEventListener("lostpointercapture", () => {
+                direction = null;
+            });
+        });
 
-            newGame();
-            </script>
-            </body>
-            </html>
-            """
+        // Controles para computadora: haz clic en el tablero y usa las flechas
+        const canvas = document.getElementById("board");
+        canvas.addEventListener("pointerdown", () => canvas.focus());
 
-            st.components.v1.html(
-                juego,
-                height=780,
-                scrolling=False
-            )
+        window.addEventListener("keydown", e => {
+            const keys = {
+                ArrowUp:"up", ArrowDown:"down",
+                ArrowLeft:"left", ArrowRight:"right"
+            };
+
+            if (keys[e.key]) {
+                e.preventDefault();
+                if (running) direction = keys[e.key];
+            }
+        });
+
+        window.addEventListener("keyup", e => {
+            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+                direction = null;
+            }
+        });
+
+        window.addEventListener("blur", () => {
+            direction = null;
+        });
+
+        document.getElementById("boost").addEventListener(
+            "click",
+            activateBoost
+        );
+
+        document.getElementById("restart").addEventListener(
+            "click",
+            newGame
+        );
+
+        newGame();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(
+            juego,
+            height=780,
+            scrolling=False
+        )
 
 
     # =========================
     # DÍA 5 - 
     # =========================
-    
-    
+
     elif dia == 5:
 
         import random
@@ -2928,7 +2921,6 @@ elif st.session_state.pantalla == "dia":
 
         st.components.v1.html(juego_dia7, height=850, scrolling=True)
 
-        
 
     #DIA 8 
     #--------------------------------
@@ -3493,992 +3485,992 @@ elif st.session_state.pantalla == "dia":
 
 
     #Dia 9 
-            
-elif dia == 9:
 
-    st.markdown("## 🇮🇹 MISSIONE ITALIA")
+    elif dia == 9:
 
-    html_dia9 = r"""
-    <!DOCTYPE html>
-    <html lang="es">
-    <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-    * { box-sizing:border-box; }
+        st.markdown("## 🇮🇹 MISSIONE ITALIA")
 
-    body {
-        margin:0;
-        background:#142A21;
-        color:#F1E8D5;
-        font-family:Arial,sans-serif;
-    }
+        html_dia9 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+        * { box-sizing:border-box; }
 
-    .game {
-        max-width:720px;
-        margin:auto;
-        padding:10px;
-    }
+        body {
+            margin:0;
+            background:#142A21;
+            color:#F1E8D5;
+            font-family:Arial,sans-serif;
+        }
 
-    .top {
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        gap:8px;
-        flex-wrap:wrap;
-        background:#20392D;
-        border:3px solid #C9A96A;
-        padding:12px;
-        border-radius:12px;
-        margin-bottom:10px;
-        font-weight:bold;
-    }
+        .game {
+            max-width:720px;
+            margin:auto;
+            padding:10px;
+        }
 
-    .screen {
-        position:relative;
-        border:4px solid #C9A96A;
-        border-radius:10px;
-        overflow:hidden;
-        background:#31583B;
-    }
+        .top {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:8px;
+            flex-wrap:wrap;
+            background:#20392D;
+            border:3px solid #C9A96A;
+            padding:12px;
+            border-radius:12px;
+            margin-bottom:10px;
+            font-weight:bold;
+        }
 
-    canvas {
-        width:100%;
-        display:block;
-        image-rendering:pixelated;
-        touch-action:none;
-    }
+        .screen {
+            position:relative;
+            border:4px solid #C9A96A;
+            border-radius:10px;
+            overflow:hidden;
+            background:#31583B;
+        }
 
-    .instructions {
-        text-align:center;
-        color:#E8D5AE;
-        font-size:13px;
-        margin:9px 0;
-        line-height:1.5;
-    }
+        canvas {
+            width:100%;
+            display:block;
+            image-rendering:pixelated;
+            touch-action:none;
+        }
 
-    .controls {
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        gap:12px;
-        margin:12px auto;
-    }
+        .instructions {
+            text-align:center;
+            color:#E8D5AE;
+            font-size:13px;
+            margin:9px 0;
+            line-height:1.5;
+        }
 
-    .pad {
-        display:grid;
-        grid-template-columns:repeat(3,54px);
-        grid-template-rows:repeat(2,48px);
-        gap:5px;
-    }
-
-    .move {
-        border:2px solid #C9A96A;
-        background:#304C3B;
-        color:#F1E8D5;
-        border-radius:9px;
-        font-size:22px;
-        font-weight:bold;
-        touch-action:none;
-        user-select:none;
-    }
-
-    .move:active { background:#58734D; }
-
-    .up { grid-column:2; }
-    .left { grid-column:1; grid-row:2; }
-    .down { grid-column:2; grid-row:2; }
-    .right { grid-column:3; grid-row:2; }
-
-    .action {
-        border:2px solid #E8D5AE;
-        background:#C9A96A;
-        color:#142A21;
-        padding:14px;
-        border-radius:10px;
-        font-weight:bold;
-        font-size:14px;
-        cursor:pointer;
-    }
-
-    .modal {
-        position:absolute;
-        inset:0;
-        background:rgba(10,22,16,.93);
-        display:none;
-        align-items:center;
-        justify-content:center;
-        padding:12px;
-        z-index:5;
-        overflow-y:auto;
-    }
-
-    .modal.show { display:flex; }
-
-    .box {
-        width:100%;
-        max-width:400px;
-        background:#20392D;
-        border:3px solid #C9A96A;
-        border-radius:14px;
-        padding:17px;
-        text-align:center;
-        box-shadow:0 5px 25px #0008;
-        max-height:100%;
-        overflow-y:auto;
-    }
-
-    .box h3 {
-        color:#E8D5AE;
-        margin:8px 0;
-    }
-
-    .answers {
-        display:grid;
-        grid-template-columns:1fr 1fr;
-        gap:8px;
-        margin-top:15px;
-    }
-
-    .answer {
-        padding:12px 6px;
-        border:2px solid #C9A96A;
-        border-radius:8px;
-        background:#F1E8D5;
-        color:#142A21;
-        font-weight:bold;
-        font-size:14px;
-        cursor:pointer;
-    }
-
-    .answer:disabled { opacity:.55; }
-
-    #feedback, #writeFeedback {
-        min-height:30px;
-        margin-top:12px;
-        color:#E8D5AE;
-        font-weight:bold;
-        font-size:14px;
-    }
-
-    .bigicon {
-        font-size:48px;
-        margin:8px;
-    }
-
-    .dialogue {
-        background:#142A21;
-        border:1px solid #C9A96A;
-        border-radius:10px;
-        padding:13px;
-        margin:12px 0;
-        font-size:17px;
-        line-height:1.5;
-    }
-
-    .translation {
-        color:#D7C9A8;
-        font-size:13px;
-        margin-top:6px;
-    }
-
-    .hint {
-        background:#304C3B;
-        border-radius:8px;
-        padding:10px;
-        font-size:13px;
-        margin:10px 0;
-        text-align:left;
-        line-height:1.5;
-    }
-
-    .write {
-        display:block;
-        width:100%;
-        min-width:0;
-        box-sizing:border-box;
-        padding:13px;
-        border:2px solid #C9A96A;
-        border-radius:9px;
-        background:#F1E8D5;
-        color:#142A21 !important;
-        font-size:18px !important;
-        font-family:Arial,sans-serif !important;
-        font-weight:normal !important;
-        letter-spacing:normal !important;
-        word-spacing:normal !important;
-        text-align:left;
-        direction:ltr;
-        white-space:pre;
-        margin:8px 0;
-        outline:none;
-        opacity:1;
-        -webkit-text-fill-color:#142A21;
-    }
-
-    .write::placeholder {
-        color:#657366;
-        opacity:1;
-    }
-
-    .write:focus {
-        border-color:#E8D5AE;
-    }
-
-    @media(max-width:420px) {
-        .controls { gap:7px; }
+        .controls {
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:12px;
+            margin:12px auto;
+        }
 
         .pad {
-            grid-template-columns:repeat(3,46px);
-            grid-template-rows:repeat(2,43px);
+            display:grid;
+            grid-template-columns:repeat(3,54px);
+            grid-template-rows:repeat(2,48px);
+            gap:5px;
         }
+
+        .move {
+            border:2px solid #C9A96A;
+            background:#304C3B;
+            color:#F1E8D5;
+            border-radius:9px;
+            font-size:22px;
+            font-weight:bold;
+            touch-action:none;
+            user-select:none;
+        }
+
+        .move:active { background:#58734D; }
+
+        .up { grid-column:2; }
+        .left { grid-column:1; grid-row:2; }
+        .down { grid-column:2; grid-row:2; }
+        .right { grid-column:3; grid-row:2; }
 
         .action {
-            padding:12px 9px;
-            font-size:12px;
+            border:2px solid #E8D5AE;
+            background:#C9A96A;
+            color:#142A21;
+            padding:14px;
+            border-radius:10px;
+            font-weight:bold;
+            font-size:14px;
+            cursor:pointer;
         }
 
-        .box { padding:12px; }
-    }
-    </style>
-    </head>
+        .modal {
+            position:absolute;
+            inset:0;
+            background:rgba(10,22,16,.93);
+            display:none;
+            align-items:center;
+            justify-content:center;
+            padding:12px;
+            z-index:5;
+            overflow-y:auto;
+        }
 
-    <body>
-    <div class="game">
+        .modal.show { display:flex; }
 
-        <div class="top">
-            <span>🇮🇹 MISSIONE ITALIA</span>
-            <span>🗝️ <b id="keys">0</b>/3</span>
-            <span>⭐ <b id="score">0</b></span>
-        </div>
+        .box {
+            width:100%;
+            max-width:400px;
+            background:#20392D;
+            border:3px solid #C9A96A;
+            border-radius:14px;
+            padding:17px;
+            text-align:center;
+            box-shadow:0 5px 25px #0008;
+            max-height:100%;
+            overflow-y:auto;
+        }
 
-        <div class="screen">
+        .box h3 {
+            color:#E8D5AE;
+            margin:8px 0;
+        }
 
-            <canvas id="game" width="640" height="400"></canvas>
+        .answers {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:8px;
+            margin-top:15px;
+        }
 
-            <div class="modal" id="quiz">
-                <div class="box">
-                    <div class="bigicon" id="quizIcon">🏛️</div>
-                    <h3 id="quizTitle">La piazza</h3>
-                    <p id="quizInstruction"></p>
-                    <div id="quizQuestion"></div>
-                    <div class="answers" id="answers"></div>
-                    <div id="feedback"></div>
-                </div>
+        .answer {
+            padding:12px 6px;
+            border:2px solid #C9A96A;
+            border-radius:8px;
+            background:#F1E8D5;
+            color:#142A21;
+            font-weight:bold;
+            font-size:14px;
+            cursor:pointer;
+        }
+
+        .answer:disabled { opacity:.55; }
+
+        #feedback, #writeFeedback {
+            min-height:30px;
+            margin-top:12px;
+            color:#E8D5AE;
+            font-weight:bold;
+            font-size:14px;
+        }
+
+        .bigicon {
+            font-size:48px;
+            margin:8px;
+        }
+
+        .dialogue {
+            background:#142A21;
+            border:1px solid #C9A96A;
+            border-radius:10px;
+            padding:13px;
+            margin:12px 0;
+            font-size:17px;
+            line-height:1.5;
+        }
+
+        .translation {
+            color:#D7C9A8;
+            font-size:13px;
+            margin-top:6px;
+        }
+
+        .hint {
+            background:#304C3B;
+            border-radius:8px;
+            padding:10px;
+            font-size:13px;
+            margin:10px 0;
+            text-align:left;
+            line-height:1.5;
+        }
+
+        .write {
+            display:block;
+            width:100%;
+            min-width:0;
+            box-sizing:border-box;
+            padding:13px;
+            border:2px solid #C9A96A;
+            border-radius:9px;
+            background:#F1E8D5;
+            color:#142A21 !important;
+            font-size:18px !important;
+            font-family:Arial,sans-serif !important;
+            font-weight:normal !important;
+            letter-spacing:normal !important;
+            word-spacing:normal !important;
+            text-align:left;
+            direction:ltr;
+            white-space:pre;
+            margin:8px 0;
+            outline:none;
+            opacity:1;
+            -webkit-text-fill-color:#142A21;
+        }
+
+        .write::placeholder {
+            color:#657366;
+            opacity:1;
+        }
+
+        .write:focus {
+            border-color:#E8D5AE;
+        }
+
+        @media(max-width:420px) {
+            .controls { gap:7px; }
+
+            .pad {
+                grid-template-columns:repeat(3,46px);
+                grid-template-rows:repeat(2,43px);
+            }
+
+            .action {
+                padding:12px 9px;
+                font-size:12px;
+            }
+
+            .box { padding:12px; }
+        }
+        </style>
+        </head>
+
+        <body>
+        <div class="game">
+
+            <div class="top">
+                <span>🇮🇹 MISSIONE ITALIA</span>
+                <span>🗝️ <b id="keys">0</b>/3</span>
+                <span>⭐ <b id="score">0</b></span>
             </div>
 
-            <div class="modal" id="gift">
-                <div class="box">
-                    <div class="bigicon">🎁✨</div>
-                    <h2>HAI TROVATO IL TESORO!</h2>
-                    <p>¡Has conseguido las tres llaves y encontrado el tesoro de Italia!</p>
-                    <div style="font-size:50px">🔓💛</div>
-                    <h3>Il tuo regalo</h3>
-                    <p>¡La primera misión ha terminado! Pero tu aventura todavía no...</p>
-                    <button class="action" onclick="openGift()">
-                        🎁 ABRIR REGALO
-                    </button>
+            <div class="screen">
+
+                <canvas id="game" width="640" height="400"></canvas>
+
+                <div class="modal" id="quiz">
+                    <div class="box">
+                        <div class="bigicon" id="quizIcon">🏛️</div>
+                        <h3 id="quizTitle">La piazza</h3>
+                        <p id="quizInstruction"></p>
+                        <div id="quizQuestion"></div>
+                        <div class="answers" id="answers"></div>
+                        <div id="feedback"></div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="modal" id="giftOpen">
-                <div class="box">
-                    <div class="bigicon">💛🎉</div>
-                    <h2>COMPLIMENTI!</h2>
-                    <p>Has completado tu primera aventura por Italia.</p>
+                <div class="modal" id="gift">
+                    <div class="box">
+                        <div class="bigicon">🎁✨</div>
+                        <h2>HAI TROVATO IL TESORO!</h2>
+                        <p>¡Has conseguido las tres llaves y encontrado el tesoro de Italia!</p>
+                        <div style="font-size:50px">🔓💛</div>
+                        <h3>Il tuo regalo</h3>
+                        <p>¡La primera misión ha terminado! Pero tu aventura todavía no...</p>
+                        <button class="action" onclick="openGift()">
+                            🎁 ABRIR REGALO
+                        </button>
+                    </div>
+                </div>
 
-                    <div class="dialogue">
-                        <b>«Aspetta! La tua avventura non è finita...»</b>
-                        <div class="translation">
-                            ¡Espera! Tu aventura no ha terminado...
+                <div class="modal" id="giftOpen">
+                    <div class="box">
+                        <div class="bigicon">💛🎉</div>
+                        <h2>COMPLIMENTI!</h2>
+                        <p>Has completado tu primera aventura por Italia.</p>
+
+                        <div class="dialogue">
+                            <b>«Aspetta! La tua avventura non è finita...»</b>
+                            <div class="translation">
+                                ¡Espera! Tu aventura no ha terminado...
+                            </div>
                         </div>
+
+                        <p>Ahora comienza el verdadero desafío.</p>
+
+                        <button class="action" onclick="startLevelTwo()">
+                            ⚔️ COMENZAR NIVEL 2
+                        </button>
                     </div>
-
-                    <p>Ahora comienza el verdadero desafío.</p>
-
-                    <button class="action" onclick="startLevelTwo()">
-                        ⚔️ COMENZAR NIVEL 2
-                    </button>
                 </div>
-            </div>
 
-            <div class="modal" id="dialogue">
-                <div class="box">
-                    <div class="bigicon" id="npcIcon">🧑🏻</div>
-                    <h3 id="npcName">Luca</h3>
+                <div class="modal" id="dialogue">
+                    <div class="box">
+                        <div class="bigicon" id="npcIcon">🧑🏻</div>
+                        <h3 id="npcName">Luca</h3>
 
-                    <div class="dialogue">
-                        <b id="npcItalian"></b>
-                        <div class="translation" id="npcSpanish"></div>
+                        <div class="dialogue">
+                            <b id="npcItalian"></b>
+                            <div class="translation" id="npcSpanish"></div>
+                        </div>
+
+                        <p id="npcTask"></p>
+
+                        <div class="hint" id="npcHint"></div>
+
+                        <input
+                            id="writtenAnswer"
+                            class="write"
+                            type="text"
+                            placeholder="Scrivi qui la tua risposta..."
+                            autocomplete="off"
+                            autocorrect="off"
+                            spellcheck="false"
+                            autocapitalize="off"
+                        >
+
+                        <button class="action" onclick="checkWrittenAnswer()">
+                            INVIA RISPOSTA ✦
+                        </button>
+
+                        <div id="writeFeedback"></div>
                     </div>
-
-                    <p id="npcTask"></p>
-
-                    <div class="hint" id="npcHint"></div>
-
-                    <input
-                        id="writtenAnswer"
-                        class="write"
-                        type="text"
-                        placeholder="Scrivi qui la tua risposta..."
-                        autocomplete="off"
-                        autocorrect="off"
-                        spellcheck="false"
-                        autocapitalize="off"
-                    >
-
-                    <button class="action" onclick="checkWrittenAnswer()">
-                        INVIA RISPOSTA ✦
-                    </button>
-
-                    <div id="writeFeedback"></div>
                 </div>
-            </div>
 
-            <div class="modal" id="final">
-                <div class="box">
-                    <div class="bigicon">🏆🇮🇹</div>
-                    <h2>MISSIONE COMPLETATA!</h2>
-                    <p>Hai parlato italiano!</p>
-                    <p>¡Has superado los dos niveles!</p>
-                    <div style="font-size:48px">⭐🗝️🎉</div>
-                    <p><b>Sei stato bravissimo!</b></p>
-                    <p>¡Eres increíble!</p>
-                    <button class="action" onclick="restart()">
-                        ↻ JUGAR OTRA VEZ
-                    </button>
+                <div class="modal" id="final">
+                    <div class="box">
+                        <div class="bigicon">🏆🇮🇹</div>
+                        <h2>MISSIONE COMPLETATA!</h2>
+                        <p>Hai parlato italiano!</p>
+                        <p>¡Has superado los dos niveles!</p>
+                        <div style="font-size:48px">⭐🗝️🎉</div>
+                        <p><b>Sei stato bravissimo!</b></p>
+                        <p>¡Eres increíble!</p>
+                        <button class="action" onclick="restart()">
+                            ↻ JUGAR OTRA VEZ
+                        </button>
+                    </div>
                 </div>
+
+            </div>
+
+            <div class="instructions" id="hint">
+                Usa le frecce per muoverti. Acércate a los lugares y pulsa INTERACTUAR.
+            </div>
+
+            <div class="controls">
+
+                <div class="pad">
+                    <button class="move up" data-dir="up">▲</button>
+                    <button class="move left" data-dir="left">◀</button>
+                    <button class="move down" data-dir="down">▼</button>
+                    <button class="move right" data-dir="right">▶</button>
+                </div>
+
+                <button class="action" id="interact">
+                    ✦ INTERACTUAR
+                </button>
+
+            </div>
+
+            <div class="instructions">
+                💡 Usa las flechas del teclado o los controles táctiles.
+                Para hablar con alguien, acércate y pulsa INTERACTUAR.
             </div>
 
         </div>
 
-        <div class="instructions" id="hint">
-            Usa le frecce per muoverti. Acércate a los lugares y pulsa INTERACTUAR.
-        </div>
+        <script>
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
 
-        <div class="controls">
+        const player = {x:55,y:315,speed:3};
+        const keysPressed = {};
 
-            <div class="pad">
-                <button class="move up" data-dir="up">▲</button>
-                <button class="move left" data-dir="left">◀</button>
-                <button class="move down" data-dir="down">▼</button>
-                <button class="move right" data-dir="right">▶</button>
-            </div>
+        let completed = [false,false,false];
+        let current = 0;
+        let score = 0;
+        let activeQuiz = false;
+        let nearPlace = -1;
+        let mode = 1;
 
-            <button class="action" id="interact">
-                ✦ INTERACTUAR
-            </button>
+        const places = [
+            {
+                x:145,y:115,
+                icon:"🏛️",
+                title:"Livello 1 — La piazza",
+                intro:"Un habitante quiere saludarte. ¡Ayúdalo!",
+                questions:[
+                    {q:"¿Qué significa CIAO?",a:["Hola","Gracias","Agua","Tren"],c:0},
+                    {q:"¿Cómo se dice GRACIAS?",a:["Prego","Grazie","Ciao","Pane"],c:1},
+                    {q:"¿Qué significa BUONGIORNO?",a:["Buenas noches","Adiós","Buenos días","Por favor"],c:2}
+                ]
+            },
+            {
+                x:330,y:115,
+                icon:"🍦",
+                title:"Livello 2 — La gelateria",
+                intro:"¡El gelatero necesita ayuda con los pedidos!",
+                questions:[
+                    {q:"¿Qué significa GELATO?",a:["Pan","Helado","Leche","Agua"],c:1},
+                    {q:"¿Cómo se dice FRESA?",a:["Fragola","Limone","Mela","Pane"],c:0},
+                    {q:"¿Qué significa PER FAVORE?",a:["De nada","Gracias","Por favor","Hola"],c:2}
+                ]
+            },
+            {
+                x:515,y:115,
+                icon:"🚉",
+                title:"Livello 3 — La stazione",
+                intro:"¡Última parada! Encuentra el destino correcto.",
+                questions:[
+                    {q:"¿Qué significa TRENO?",a:["Avión","Tren","Barco","Coche"],c:1},
+                    {q:"¿Cómo se dice AGUA?",a:["Latte","Pane","Acqua","Gelato"],c:2},
+                    {q:"¿Qué significa DOVE?",a:["Dónde","Cuándo","Quién","Cómo"],c:0}
+                ]
+            }
+        ];
 
-        </div>
+        const npcs = [
+            {
+                x:145,y:190,
+                icon:"🧑🏻",
+                name:"Luca",
+                italian:"«Ciao! Come ti chiami?»",
+                spanish:"¡Hola! ¿Cómo te llamas?",
+                task:"Responde escribiendo tu nombre en italiano.",
+                hint:"💡 Pista: empieza con «Mi chiamo...»",
+                type:"name",
+                success:"«Piacere di conoscerti!» — ¡Encantado de conocerte!"
+            },
+            {
+                x:330,y:190,
+                icon:"👨🏻‍🍳",
+                name:"Marco — Il gelataio",
+                italian:"«Cosa desideri?»",
+                spanish:"¿Qué deseas?",
+                task:"Pide algo que quieras en italiano.",
+                hint:"💡 Pista: empieza con «Vorrei...» (Quisiera...)",
+                type:"gelato",
+                success:"«Ecco il tuo ordine!» — ¡Aquí tienes tu pedido!"
+            },
+            {
+                x:515,y:190,
+                icon:"🧳",
+                name:"Sofia — La viaggiatrice",
+                italian:"«Scusa, dove si trova la stazione?»",
+                spanish:"Disculpa, ¿dónde está la estación?",
+                task:"Responde indicando dónde está la estación.",
+                hint:"💡 Pista: empieza con «La stazione...»",
+                type:"station",
+                success:"«Grazie mille!» — ¡Muchas gracias!"
+            }
+        ];
 
-        <div class="instructions">
-            💡 Usa las flechas del teclado o los controles táctiles.
-            Para hablar con alguien, acércate y pulsa INTERACTUAR.
-        </div>
-
-    </div>
-
-    <script>
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
-
-    const player = {x:55,y:315,speed:3};
-    const keysPressed = {};
-
-    let completed = [false,false,false];
-    let current = 0;
-    let score = 0;
-    let activeQuiz = false;
-    let nearPlace = -1;
-    let mode = 1;
-
-    const places = [
-        {
-            x:145,y:115,
-            icon:"🏛️",
-            title:"Livello 1 — La piazza",
-            intro:"Un habitante quiere saludarte. ¡Ayúdalo!",
-            questions:[
-                {q:"¿Qué significa CIAO?",a:["Hola","Gracias","Agua","Tren"],c:0},
-                {q:"¿Cómo se dice GRACIAS?",a:["Prego","Grazie","Ciao","Pane"],c:1},
-                {q:"¿Qué significa BUONGIORNO?",a:["Buenas noches","Adiós","Buenos días","Por favor"],c:2}
-            ]
-        },
-        {
-            x:330,y:115,
-            icon:"🍦",
-            title:"Livello 2 — La gelateria",
-            intro:"¡El gelatero necesita ayuda con los pedidos!",
-            questions:[
-                {q:"¿Qué significa GELATO?",a:["Pan","Helado","Leche","Agua"],c:1},
-                {q:"¿Cómo se dice FRESA?",a:["Fragola","Limone","Mela","Pane"],c:0},
-                {q:"¿Qué significa PER FAVORE?",a:["De nada","Gracias","Por favor","Hola"],c:2}
-            ]
-        },
-        {
-            x:515,y:115,
-            icon:"🚉",
-            title:"Livello 3 — La stazione",
-            intro:"¡Última parada! Encuentra el destino correcto.",
-            questions:[
-                {q:"¿Qué significa TRENO?",a:["Avión","Tren","Barco","Coche"],c:1},
-                {q:"¿Cómo se dice AGUA?",a:["Latte","Pane","Acqua","Gelato"],c:2},
-                {q:"¿Qué significa DOVE?",a:["Dónde","Cuándo","Quién","Cómo"],c:0}
-            ]
+        function rect(x,y,w,h,color) {
+            ctx.fillStyle=color;
+            ctx.fillRect(x,y,w,h);
         }
-    ];
 
-    const npcs = [
-        {
-            x:145,y:190,
-            icon:"🧑🏻",
-            name:"Luca",
-            italian:"«Ciao! Come ti chiami?»",
-            spanish:"¡Hola! ¿Cómo te llamas?",
-            task:"Responde escribiendo tu nombre en italiano.",
-            hint:"💡 Pista: empieza con «Mi chiamo...»",
-            type:"name",
-            success:"«Piacere di conoscerti!» — ¡Encantado de conocerte!"
-        },
-        {
-            x:330,y:190,
-            icon:"👨🏻‍🍳",
-            name:"Marco — Il gelataio",
-            italian:"«Cosa desideri?»",
-            spanish:"¿Qué deseas?",
-            task:"Pide algo que quieras en italiano.",
-            hint:"💡 Pista: empieza con «Vorrei...» (Quisiera...)",
-            type:"gelato",
-            success:"«Ecco il tuo ordine!» — ¡Aquí tienes tu pedido!"
-        },
-        {
-            x:515,y:190,
-            icon:"🧳",
-            name:"Sofia — La viaggiatrice",
-            italian:"«Scusa, dove si trova la stazione?»",
-            spanish:"Disculpa, ¿dónde está la estación?",
-            task:"Responde indicando dónde está la estación.",
-            hint:"💡 Pista: empieza con «La stazione...»",
-            type:"station",
-            success:"«Grazie mille!» — ¡Muchas gracias!"
+        function text(t,x,y,size,color="#F1E8D5") {
+            ctx.fillStyle=color;
+            ctx.font="bold "+size+"px monospace";
+            ctx.textAlign="center";
+            ctx.fillText(t,x,y);
         }
-    ];
 
-    function rect(x,y,w,h,color) {
-        ctx.fillStyle=color;
-        ctx.fillRect(x,y,w,h);
-    }
+        function drawTree(x,y) {
+            rect(x+9,y+18,10,19,"#74452D");
+            rect(x,y+5,28,18,"#245332");
+            rect(x+5,y,18,22,"#397044");
+            rect(x+8,y+5,5,5,"#5D8C4A");
+        }
 
-    function text(t,x,y,size,color="#F1E8D5") {
-        ctx.fillStyle=color;
-        ctx.font="bold "+size+"px monospace";
-        ctx.textAlign="center";
-        ctx.fillText(t,x,y);
-    }
+        function drawHouse(x,y,color,emoji) {
+            rect(x,y+20,75,53,color);
+            rect(x-5,y+14,85,12,"#713F31");
+            rect(x+9,y+33,15,17,"#D8C08B");
+            rect(x+49,y+33,15,17,"#D8C08B");
+            rect(x+30,y+43,16,30,"#70452F");
+            text(emoji,x+38,y+8,20);
+        }
 
-    function drawTree(x,y) {
-        rect(x+9,y+18,10,19,"#74452D");
-        rect(x,y+5,28,18,"#245332");
-        rect(x+5,y,18,22,"#397044");
-        rect(x+8,y+5,5,5,"#5D8C4A");
-    }
+        function drawPlayer() {
+            let x=Math.round(player.x);
+            let y=Math.round(player.y);
 
-    function drawHouse(x,y,color,emoji) {
-        rect(x,y+20,75,53,color);
-        rect(x-5,y+14,85,12,"#713F31");
-        rect(x+9,y+33,15,17,"#D8C08B");
-        rect(x+49,y+33,15,17,"#D8C08B");
-        rect(x+30,y+43,16,30,"#70452F");
-        text(emoji,x+38,y+8,20);
-    }
+            rect(x-9,y+14,20,5,"#315238");
+            rect(x-9,y+10,7,6,"#49352D");
+            rect(x+3,y+10,7,6,"#49352D");
+            rect(x-9,y-5,19,17,"#355D9A");
+            rect(x-11,y-2,4,11,"#E9B58D");
+            rect(x+10,y-2,4,11,"#E9B58D");
+            rect(x-8,y-19,17,15,"#E9B58D");
+            rect(x-9,y-23,19,7,"#633D2B");
+            rect(x-8,y-25,14,5,"#633D2B");
+            rect(x-4,y-14,3,3,"#20251E");
+            rect(x+4,y-14,3,3,"#20251E");
+            rect(x-13,y-4,5,12,"#B87935");
+            rect(x-8,y-25,17,4,"#C94F42");
+            rect(x-3,y-29,9,4,"#C94F42");
+        }
 
-    function drawPlayer() {
-        let x=Math.round(player.x);
-        let y=Math.round(player.y);
+        function drawMap() {
+            rect(0,0,640,400,mode===1 ? "#57905A" : "#496D76");
 
-        rect(x-9,y+14,20,5,"#315238");
-        rect(x-9,y+10,7,6,"#49352D");
-        rect(x+3,y+10,7,6,"#49352D");
-        rect(x-9,y-5,19,17,"#355D9A");
-        rect(x-11,y-2,4,11,"#E9B58D");
-        rect(x+10,y-2,4,11,"#E9B58D");
-        rect(x-8,y-19,17,15,"#E9B58D");
-        rect(x-9,y-23,19,7,"#633D2B");
-        rect(x-8,y-25,14,5,"#633D2B");
-        rect(x-4,y-14,3,3,"#20251E");
-        rect(x+4,y-14,3,3,"#20251E");
-        rect(x-13,y-4,5,12,"#B87935");
-        rect(x-8,y-25,17,4,"#C94F42");
-        rect(x-3,y-29,9,4,"#C94F42");
-    }
-
-    function drawMap() {
-        rect(0,0,640,400,mode===1 ? "#57905A" : "#496D76");
-
-        for(let y=0;y<400;y+=32) {
-            for(let x=0;x<640;x+=32) {
-                if((x+y)%64===0) {
-                    rect(x+5,y+8,4,4,"#70A665");
-                }
-                if((x*y)%7===0) {
-                    rect(x+20,y+22,3,3,"#3F7948");
+            for(let y=0;y<400;y+=32) {
+                for(let x=0;x<640;x+=32) {
+                    if((x+y)%64===0) {
+                        rect(x+5,y+8,4,4,"#70A665");
+                    }
+                    if((x*y)%7===0) {
+                        rect(x+20,y+22,3,3,"#3F7948");
+                    }
                 }
             }
+
+            rect(0,275,640,78,"#C5A878");
+            rect(0,287,640,4,"#DCC79C");
+            rect(0,340,640,4,"#A8895E");
+
+            rect(115,145,70,145,"#C5A878");
+            rect(300,145,65,145,"#C5A878");
+            rect(485,145,65,145,"#C5A878");
+            rect(90,250,460,45,"#D5BC8B");
+            rect(105,258,430,5,"#E7D2A8");
+
+            drawHouse(110,48,"#C87C50","🏛️");
+            drawHouse(295,48,"#D49A55","🍦");
+            drawHouse(480,48,"#B96E55","🚉");
+
+            drawTree(25,50);
+            drawTree(55,175);
+            drawTree(240,175);
+            drawTree(420,175);
+            drawTree(590,175);
+            drawTree(590,310);
+            drawTree(35,335);
+            drawTree(240,335);
+
+            text("☀️",570,38,25);
+            text("🌷",75,260,17);
+            text("🌷",565,260,17);
+
+            if(mode===1) {
+                places.forEach((p,i)=>{
+                    text(
+                        completed[i] ? "✓" : (i<=current ? "!" : "🔒"),
+                        p.x+38,p.y+8,19,
+                        completed[i] ? "#FFE68A" : "#FFFFFF"
+                    );
+                });
+
+                if(current>=3) {
+                    text("🎁",545,325,38);
+                    text("TESORO",545,355,12);
+                }
+
+            } else {
+                npcs.forEach((p,i)=>{
+                    text(["🧑🏻","👨🏻‍🍳","🧳"][i],p.x+12,p.y+5,30);
+                    text(["LUCA","MARCO","SOFIA"][i],p.x+12,p.y+28,11);
+                    text(completed[i] ? "✓" : "!",p.x+12,p.y+43,16,"#FFE68A");
+                });
+            }
+
+            drawPlayer();
         }
 
-        rect(0,275,640,78,"#C5A878");
-        rect(0,287,640,4,"#DCC79C");
-        rect(0,340,640,4,"#A8895E");
+        function draw() {
+            drawMap();
 
-        rect(115,145,70,145,"#C5A878");
-        rect(300,145,65,145,"#C5A878");
-        rect(485,145,65,145,"#C5A878");
-        rect(90,250,460,45,"#D5BC8B");
-        rect(105,258,430,5,"#E7D2A8");
+            let target=null;
 
-        drawHouse(110,48,"#C87C50","🏛️");
-        drawHouse(295,48,"#D49A55","🍦");
-        drawHouse(480,48,"#B96E55","🚉");
+            if(mode===1 && current<3) {
+                target=places[current];
+            }
+            else if(mode===1 && current>=3) {
+                target={x:545,y:325};
+            }
+            else if(mode===2 && current<3) {
+                target=npcs[current];
+            }
 
-        drawTree(25,50);
-        drawTree(55,175);
-        drawTree(240,175);
-        drawTree(420,175);
-        drawTree(590,175);
-        drawTree(590,310);
-        drawTree(35,335);
-        drawTree(240,335);
-
-        text("☀️",570,38,25);
-        text("🌷",75,260,17);
-        text("🌷",565,260,17);
-
-        if(mode===1) {
-            places.forEach((p,i)=>{
-                text(
-                    completed[i] ? "✓" : (i<=current ? "!" : "🔒"),
-                    p.x+38,p.y+8,19,
-                    completed[i] ? "#FFE68A" : "#FFFFFF"
+            if(target) {
+                let distance=Math.hypot(
+                    player.x-target.x,
+                    player.y-target.y
                 );
-            });
 
-            if(current>=3) {
-                text("🎁",545,325,38);
-                text("TESORO",545,355,12);
-            }
-
-        } else {
-            npcs.forEach((p,i)=>{
-                text(["🧑🏻","👨🏻‍🍳","🧳"][i],p.x+12,p.y+5,30);
-                text(["LUCA","MARCO","SOFIA"][i],p.x+12,p.y+28,11);
-                text(completed[i] ? "✓" : "!",p.x+12,p.y+43,16,"#FFE68A");
-            });
-        }
-
-        drawPlayer();
-    }
-
-    function draw() {
-        drawMap();
-
-        let target=null;
-
-        if(mode===1 && current<3) {
-            target=places[current];
-        }
-        else if(mode===1 && current>=3) {
-            target={x:545,y:325};
-        }
-        else if(mode===2 && current<3) {
-            target=npcs[current];
-        }
-
-        if(target) {
-            let distance=Math.hypot(
-                player.x-target.x,
-                player.y-target.y
-            );
-
-            if(distance<48) {
-                nearPlace=current;
-                text("¡PULSA INTERACTUAR!",320,385,15,"#FFF1B7");
+                if(distance<48) {
+                    nearPlace=current;
+                    text("¡PULSA INTERACTUAR!",320,385,15,"#FFF1B7");
+                } else {
+                    nearPlace=-1;
+                }
             } else {
                 nearPlace=-1;
             }
-        } else {
-            nearPlace=-1;
+
+            requestAnimationFrame(draw);
         }
 
-        requestAnimationFrame(draw);
-    }
+        function move() {
+            if(activeQuiz || document.querySelector(".modal.show")) {
+                return;
+            }
 
-    function move() {
-        if(activeQuiz || document.querySelector(".modal.show")) {
-            return;
-        }
+            let dx=0;
+            let dy=0;
 
-        let dx=0;
-        let dy=0;
+            if(keysPressed.left) dx=-1;
+            if(keysPressed.right) dx=1;
+            if(keysPressed.up) dy=-1;
+            if(keysPressed.down) dy=1;
 
-        if(keysPressed.left) dx=-1;
-        if(keysPressed.right) dx=1;
-        if(keysPressed.up) dy=-1;
-        if(keysPressed.down) dy=1;
+            if(dx||dy) {
+                let length=Math.hypot(dx,dy);
 
-        if(dx||dy) {
-            let length=Math.hypot(dx,dy);
+                player.x+=dx/length*player.speed;
+                player.y+=dy/length*player.speed;
 
-            player.x+=dx/length*player.speed;
-            player.y+=dy/length*player.speed;
-
-            player.x=Math.max(15,Math.min(625,player.x));
-            player.y=Math.max(25,Math.min(375,player.y));
-        }
-    }
-
-    function loopMove() {
-        move();
-        setTimeout(loopMove,16);
-    }
-
-    document.addEventListener("keydown",e=>{
-        let k=e.key.toLowerCase();
-
-        if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) {
-            e.preventDefault();
-        }
-
-        if(k==="arrowup"||k==="w") keysPressed.up=true;
-        if(k==="arrowdown"||k==="s") keysPressed.down=true;
-        if(k==="arrowleft"||k==="a") keysPressed.left=true;
-        if(k==="arrowright"||k==="d") keysPressed.right=true;
-
-        if(k===" " && !e.repeat) {
-            interact();
-        }
-
-        if(k==="enter" &&
-            document.getElementById("dialogue").classList.contains("show")) {
-            checkWrittenAnswer();
-        }
-    });
-
-    document.addEventListener("keyup",e=>{
-        let k=e.key.toLowerCase();
-
-        if(k==="arrowup"||k==="w") keysPressed.up=false;
-        if(k==="arrowdown"||k==="s") keysPressed.down=false;
-        if(k==="arrowleft"||k==="a") keysPressed.left=false;
-        if(k==="arrowright"||k==="d") keysPressed.right=false;
-    });
-
-    document.querySelectorAll(".move").forEach(btn=>{
-        const dir=btn.dataset.dir;
-
-        btn.addEventListener("pointerdown",e=>{
-            e.preventDefault();
-            keysPressed[dir]=true;
-            btn.setPointerCapture(e.pointerId);
-        });
-
-        ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
-            btn.addEventListener(ev,()=>{
-                keysPressed[dir]=false;
-            });
-        });
-    });
-
-    document.getElementById("interact").addEventListener("click",interact);
-
-    function interact() {
-        if(document.querySelector(".modal.show")) return;
-
-        if(mode===1 && current>=3 && nearPlace===3) {
-            document.getElementById("gift").classList.add("show");
-            return;
-        }
-
-        if(nearPlace!==current || activeQuiz) return;
-
-        if(mode===1) {
-            openQuiz(current);
-        }
-        else if(mode===2) {
-            openDialogue(current);
-        }
-    }
-
-    // NIVEL 1: PREGUNTAS
-    let qIndex=0;
-
-    function openQuiz(n) {
-        activeQuiz=true;
-
-        let p=places[n];
-
-        document.getElementById("quizIcon").textContent=p.icon;
-        document.getElementById("quizTitle").textContent=p.title;
-        document.getElementById("quizInstruction").textContent=p.intro;
-        document.getElementById("quiz").classList.add("show");
-
-        showQuestion(0);
-    }
-
-    function showQuestion(n) {
-        qIndex=n;
-
-        let q=places[current].questions[n];
-
-        document.getElementById("quizQuestion").textContent=
-            (n+1)+"/3 — "+q.q;
-
-        document.getElementById("feedback").textContent="";
-
-        let container=document.getElementById("answers");
-        container.innerHTML="";
-
-        q.a.forEach((answer,i)=>{
-            let b=document.createElement("button");
-
-            b.className="answer";
-            b.textContent=answer;
-            b.onclick=()=>answerQuestion(i);
-
-            container.appendChild(b);
-        });
-    }
-
-    function answerQuestion(i) {
-        let q=places[current].questions[qIndex];
-        let feedback=document.getElementById("feedback");
-
-        if(i===q.c) {
-            feedback.textContent="✨ Bravissimo! ¡Correcto!";
-
-            document.querySelectorAll(".answer").forEach(b=>{
-                b.disabled=true;
-            });
-
-            setTimeout(()=>{
-                if(qIndex<2) {
-                    showQuestion(qIndex+1);
-                }
-                else {
-                    completed[current]=true;
-                    current++;
-                    score+=100;
-
-                    document.getElementById("keys").textContent=current;
-                    document.getElementById("score").textContent=score;
-
-                    document.getElementById("quiz").classList.remove("show");
-
-                    document.getElementById("hint").textContent=
-                        current<3
-                        ? "¡Conseguiste una llave! Busca el siguiente lugar en el mapa."
-                        : "¡Tienes las tres llaves! Encuentra el cofre y pulsa INTERACTUAR.";
-
-                    activeQuiz=false;
-                }
-            },850);
-
-        } else {
-            feedback.textContent="❌ Non è corretto. ¡Prueba otra vez!";
-        }
-    }
-
-    // REGALO
-    function openGift() {
-        document.getElementById("gift").classList.remove("show");
-        document.getElementById("giftOpen").classList.add("show");
-    }
-
-    function startLevelTwo() {
-        document.getElementById("giftOpen").classList.remove("show");
-
-        mode=2;
-        current=0;
-        completed=[false,false,false];
-
-        player.x=55;
-        player.y=315;
-
-        document.getElementById("hint").textContent=
-            "NIVEL 2: Acércate a cada personaje, habla con él y escribe tu respuesta en italiano.";
-
-        document.getElementById("keys").textContent="0";
-        document.getElementById("score").textContent=score;
-    }
-
-    // NIVEL 2: CONVERSACIONES
-    function openDialogue(n) {
-        activeQuiz=true;
-
-        let npc=npcs[n];
-
-        document.getElementById("npcIcon").textContent=npc.icon;
-        document.getElementById("npcName").textContent=npc.name;
-        document.getElementById("npcItalian").textContent=npc.italian;
-        document.getElementById("npcSpanish").textContent=npc.spanish;
-        document.getElementById("npcTask").textContent=npc.task;
-        document.getElementById("npcHint").textContent=npc.hint;
-
-        document.getElementById("writtenAnswer").value="";
-        document.getElementById("writeFeedback").textContent="";
-
-        document.getElementById("dialogue").classList.add("show");
-
-        setTimeout(()=>{
-            document.getElementById("writtenAnswer").focus();
-        },100);
-    }
-
-    function normalize(value) {
-        return value
-            .toLowerCase()
-            .trim()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g,"")
-            .replace(/[.,!?¿¡]/g,"")
-            .replace(/\s+/g," ");
-    }
-
-    // FORMATEAR AUTOMÁTICAMENTE LAS FRASES
-    const answerInput = document.getElementById("writtenAnswer");
-
-    answerInput.addEventListener("input", function() {
-        let original = this.value;
-        let compact = original.replace(/\s/g,"");
-        let lower = compact.toLowerCase();
-        let formatted = original;
-
-        if(lower.startsWith("michiamo")) {
-            formatted = "Mi chiamo " + compact.slice(8);
-        }
-        else if(lower.startsWith("vorrei")) {
-            formatted = "Vorrei " + compact.slice(6);
-        }
-        else if(lower.startsWith("lastazione")) {
-            formatted = "La stazione " + compact.slice(10);
-        }
-
-        if(formatted !== original) {
-            let cursorAtEnd = this.selectionStart === original.length;
-
-            this.value = formatted;
-
-            if(cursorAtEnd) {
-                this.setSelectionRange(formatted.length,formatted.length);
+                player.x=Math.max(15,Math.min(625,player.x));
+                player.y=Math.max(25,Math.min(375,player.y));
             }
         }
-    });
 
-    function checkWrittenAnswer() {
-        let npc=npcs[current];
-
-        let input=document.getElementById("writtenAnswer");
-        let answer=normalize(input.value);
-        let compact=answer.replace(/\s/g,"");
-
-        let feedback=document.getElementById("writeFeedback");
-
-        if(!answer) {
-            feedback.textContent="✏️ ¡Escribe tu respuesta primero!";
-            return;
+        function loopMove() {
+            move();
+            setTimeout(loopMove,16);
         }
 
-        let correct=false;
+        document.addEventListener("keydown",e=>{
+            let k=e.key.toLowerCase();
 
-        if(npc.type==="name") {
-            correct=compact.startsWith("michiamo") && compact.length>8;
-        }
-        else if(npc.type==="gelato") {
-            correct=compact.startsWith("vorrei") && compact.length>6;
-        }
-        else if(npc.type==="station") {
-            correct=compact.startsWith("lastazione") && compact.length>10;
-        }
+            if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) {
+                e.preventDefault();
+            }
 
-        if(correct) {
-            feedback.textContent="✨ Perfetto! "+npc.success;
+            if(k==="arrowup"||k==="w") keysPressed.up=true;
+            if(k==="arrowdown"||k==="s") keysPressed.down=true;
+            if(k==="arrowleft"||k==="a") keysPressed.left=true;
+            if(k==="arrowright"||k==="d") keysPressed.right=true;
 
-            score+=150;
+            if(k===" " && !e.repeat) {
+                interact();
+            }
 
-            document.getElementById("score").textContent=score;
-
-            setTimeout(()=>{
-                completed[current]=true;
-                current++;
-
-                document.getElementById("dialogue").classList.remove("show");
-
-                document.getElementById("keys").textContent=current;
-
-                activeQuiz=false;
-
-                if(current<3) {
-                    document.getElementById("hint").textContent=
-                        "¡Conversación completada! Busca al siguiente personaje.";
-                }
-                else {
-                    document.getElementById("hint").textContent=
-                        "¡Has hablado con todos! ¡Misión completada!";
-
-                    document.getElementById("final").classList.add("show");
-                }
-
-            },1400);
-
-        } else {
-            feedback.textContent=
-                "❌ ¡Inténtalo otra vez! Recuerda comenzar con la pista.";
-        }
-    }
-
-    // REINICIAR
-    function restart() {
-        current=0;
-        score=0;
-        mode=1;
-
-        completed=[false,false,false];
-
-        player.x=55;
-        player.y=315;
-
-        activeQuiz=false;
-        nearPlace=-1;
-
-        document.getElementById("keys").textContent="0";
-        document.getElementById("score").textContent="0";
-
-        document.querySelectorAll(".modal").forEach(m=>{
-            m.classList.remove("show");
+            if(k==="enter" &&
+                document.getElementById("dialogue").classList.contains("show")) {
+                checkWrittenAnswer();
+            }
         });
 
-        document.getElementById("hint").textContent=
-            "Usa le frecce per muoverti. Acércate a los lugares y pulsa INTERACTUAR.";
-    }
+        document.addEventListener("keyup",e=>{
+            let k=e.key.toLowerCase();
 
-    draw();
-    loopMove();
+            if(k==="arrowup"||k==="w") keysPressed.up=false;
+            if(k==="arrowdown"||k==="s") keysPressed.down=false;
+            if(k==="arrowleft"||k==="a") keysPressed.left=false;
+            if(k==="arrowright"||k==="d") keysPressed.right=false;
+        });
 
-    </script>
-    </body>
-    </html>
-    """
+        document.querySelectorAll(".move").forEach(btn=>{
+            const dir=btn.dataset.dir;
 
-    st.components.v1.html(html_dia9, height=850, scrolling=True)
+            btn.addEventListener("pointerdown",e=>{
+                e.preventDefault();
+                keysPressed[dir]=true;
+                btn.setPointerCapture(e.pointerId);
+            });
+
+            ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
+                btn.addEventListener(ev,()=>{
+                    keysPressed[dir]=false;
+                });
+            });
+        });
+
+        document.getElementById("interact").addEventListener("click",interact);
+
+        function interact() {
+            if(document.querySelector(".modal.show")) return;
+
+            if(mode===1 && current>=3 && nearPlace===3) {
+                document.getElementById("gift").classList.add("show");
+                return;
+            }
+
+            if(nearPlace!==current || activeQuiz) return;
+
+            if(mode===1) {
+                openQuiz(current);
+            }
+            else if(mode===2) {
+                openDialogue(current);
+            }
+        }
+
+        // NIVEL 1: PREGUNTAS
+        let qIndex=0;
+
+        function openQuiz(n) {
+            activeQuiz=true;
+
+            let p=places[n];
+
+            document.getElementById("quizIcon").textContent=p.icon;
+            document.getElementById("quizTitle").textContent=p.title;
+            document.getElementById("quizInstruction").textContent=p.intro;
+            document.getElementById("quiz").classList.add("show");
+
+            showQuestion(0);
+        }
+
+        function showQuestion(n) {
+            qIndex=n;
+
+            let q=places[current].questions[n];
+
+            document.getElementById("quizQuestion").textContent=
+                (n+1)+"/3 — "+q.q;
+
+            document.getElementById("feedback").textContent="";
+
+            let container=document.getElementById("answers");
+            container.innerHTML="";
+
+            q.a.forEach((answer,i)=>{
+                let b=document.createElement("button");
+
+                b.className="answer";
+                b.textContent=answer;
+                b.onclick=()=>answerQuestion(i);
+
+                container.appendChild(b);
+            });
+        }
+
+        function answerQuestion(i) {
+            let q=places[current].questions[qIndex];
+            let feedback=document.getElementById("feedback");
+
+            if(i===q.c) {
+                feedback.textContent="✨ Bravissimo! ¡Correcto!";
+
+                document.querySelectorAll(".answer").forEach(b=>{
+                    b.disabled=true;
+                });
+
+                setTimeout(()=>{
+                    if(qIndex<2) {
+                        showQuestion(qIndex+1);
+                    }
+                    else {
+                        completed[current]=true;
+                        current++;
+                        score+=100;
+
+                        document.getElementById("keys").textContent=current;
+                        document.getElementById("score").textContent=score;
+
+                        document.getElementById("quiz").classList.remove("show");
+
+                        document.getElementById("hint").textContent=
+                            current<3
+                            ? "¡Conseguiste una llave! Busca el siguiente lugar en el mapa."
+                            : "¡Tienes las tres llaves! Encuentra el cofre y pulsa INTERACTUAR.";
+
+                        activeQuiz=false;
+                    }
+                },850);
+
+            } else {
+                feedback.textContent="❌ Non è corretto. ¡Prueba otra vez!";
+            }
+        }
+
+        // REGALO
+        function openGift() {
+            document.getElementById("gift").classList.remove("show");
+            document.getElementById("giftOpen").classList.add("show");
+        }
+
+        function startLevelTwo() {
+            document.getElementById("giftOpen").classList.remove("show");
+
+            mode=2;
+            current=0;
+            completed=[false,false,false];
+
+            player.x=55;
+            player.y=315;
+
+            document.getElementById("hint").textContent=
+                "NIVEL 2: Acércate a cada personaje, habla con él y escribe tu respuesta en italiano.";
+
+            document.getElementById("keys").textContent="0";
+            document.getElementById("score").textContent=score;
+        }
+
+        // NIVEL 2: CONVERSACIONES
+        function openDialogue(n) {
+            activeQuiz=true;
+
+            let npc=npcs[n];
+
+            document.getElementById("npcIcon").textContent=npc.icon;
+            document.getElementById("npcName").textContent=npc.name;
+            document.getElementById("npcItalian").textContent=npc.italian;
+            document.getElementById("npcSpanish").textContent=npc.spanish;
+            document.getElementById("npcTask").textContent=npc.task;
+            document.getElementById("npcHint").textContent=npc.hint;
+
+            document.getElementById("writtenAnswer").value="";
+            document.getElementById("writeFeedback").textContent="";
+
+            document.getElementById("dialogue").classList.add("show");
+
+            setTimeout(()=>{
+                document.getElementById("writtenAnswer").focus();
+            },100);
+        }
+
+        function normalize(value) {
+            return value
+                .toLowerCase()
+                .trim()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g,"")
+                .replace(/[.,!?¿¡]/g,"")
+                .replace(/\s+/g," ");
+        }
+
+        // FORMATEAR AUTOMÁTICAMENTE LAS FRASES
+        const answerInput = document.getElementById("writtenAnswer");
+
+        answerInput.addEventListener("input", function() {
+            let original = this.value;
+            let compact = original.replace(/\s/g,"");
+            let lower = compact.toLowerCase();
+            let formatted = original;
+
+            if(lower.startsWith("michiamo")) {
+                formatted = "Mi chiamo " + compact.slice(8);
+            }
+            else if(lower.startsWith("vorrei")) {
+                formatted = "Vorrei " + compact.slice(6);
+            }
+            else if(lower.startsWith("lastazione")) {
+                formatted = "La stazione " + compact.slice(10);
+            }
+
+            if(formatted !== original) {
+                let cursorAtEnd = this.selectionStart === original.length;
+
+                this.value = formatted;
+
+                if(cursorAtEnd) {
+                    this.setSelectionRange(formatted.length,formatted.length);
+                }
+            }
+        });
+
+        function checkWrittenAnswer() {
+            let npc=npcs[current];
+
+            let input=document.getElementById("writtenAnswer");
+            let answer=normalize(input.value);
+            let compact=answer.replace(/\s/g,"");
+
+            let feedback=document.getElementById("writeFeedback");
+
+            if(!answer) {
+                feedback.textContent="✏️ ¡Escribe tu respuesta primero!";
+                return;
+            }
+
+            let correct=false;
+
+            if(npc.type==="name") {
+                correct=compact.startsWith("michiamo") && compact.length>8;
+            }
+            else if(npc.type==="gelato") {
+                correct=compact.startsWith("vorrei") && compact.length>6;
+            }
+            else if(npc.type==="station") {
+                correct=compact.startsWith("lastazione") && compact.length>10;
+            }
+
+            if(correct) {
+                feedback.textContent="✨ Perfetto! "+npc.success;
+
+                score+=150;
+
+                document.getElementById("score").textContent=score;
+
+                setTimeout(()=>{
+                    completed[current]=true;
+                    current++;
+
+                    document.getElementById("dialogue").classList.remove("show");
+
+                    document.getElementById("keys").textContent=current;
+
+                    activeQuiz=false;
+
+                    if(current<3) {
+                        document.getElementById("hint").textContent=
+                            "¡Conversación completada! Busca al siguiente personaje.";
+                    }
+                    else {
+                        document.getElementById("hint").textContent=
+                            "¡Has hablado con todos! ¡Misión completada!";
+
+                        document.getElementById("final").classList.add("show");
+                    }
+
+                },1400);
+
+            } else {
+                feedback.textContent=
+                    "❌ ¡Inténtalo otra vez! Recuerda comenzar con la pista.";
+            }
+        }
+
+        // REINICIAR
+        function restart() {
+            current=0;
+            score=0;
+            mode=1;
+
+            completed=[false,false,false];
+
+            player.x=55;
+            player.y=315;
+
+            activeQuiz=false;
+            nearPlace=-1;
+
+            document.getElementById("keys").textContent="0";
+            document.getElementById("score").textContent="0";
+
+            document.querySelectorAll(".modal").forEach(m=>{
+                m.classList.remove("show");
+            });
+
+            document.getElementById("hint").textContent=
+                "Usa le frecce per muoverti. Acércate a los lugares y pulsa INTERACTUAR.";
+        }
+
+        draw();
+        loopMove();
+
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia9, height=850, scrolling=True)
 
 
-# =========================
-# RESTO DE LOS DÍAS
-# =========================
+    # =========================
+    # RESTO DE LOS DÍAS
+    # =========================
 
-else:
+    else:
 
-    st.markdown(
-        f"Esta es la sorpresa del día {dia}."
-    )
+        st.markdown(
+            f"Esta es la sorpresa del día {dia}."
+        )
 
 
 # =========================
@@ -4501,4 +4493,4 @@ if regresar:
 
     st.session_state.pantalla = "calendario"
     st.rerun()
-
+```[cite: 1]
