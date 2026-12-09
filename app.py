@@ -3506,17 +3506,20 @@ elif st.session_state.pantalla == "dia":
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
         * { box-sizing:border-box; }
+
         body {
             margin:0;
             background:#142A21;
             color:#F1E8D5;
             font-family:Arial,sans-serif;
         }
+
         .game {
             max-width:720px;
             margin:auto;
             padding:10px;
         }
+
         .top {
             display:flex;
             justify-content:space-between;
@@ -3530,6 +3533,7 @@ elif st.session_state.pantalla == "dia":
             margin-bottom:10px;
             font-weight:bold;
         }
+
         .screen {
             position:relative;
             border:4px solid #C9A96A;
@@ -3537,12 +3541,14 @@ elif st.session_state.pantalla == "dia":
             overflow:hidden;
             background:#31583B;
         }
+
         canvas {
             width:100%;
             display:block;
             image-rendering:pixelated;
             touch-action:none;
         }
+
         .instructions {
             text-align:center;
             color:#E8D5AE;
@@ -3550,6 +3556,7 @@ elif st.session_state.pantalla == "dia":
             margin:9px 0;
             line-height:1.5;
         }
+
         .controls {
             display:flex;
             justify-content:center;
@@ -3557,12 +3564,14 @@ elif st.session_state.pantalla == "dia":
             gap:12px;
             margin:12px auto;
         }
+
         .pad {
             display:grid;
             grid-template-columns:repeat(3,54px);
             grid-template-rows:repeat(2,48px);
             gap:5px;
         }
+
         .move {
             border:2px solid #C9A96A;
             background:#304C3B;
@@ -3573,11 +3582,14 @@ elif st.session_state.pantalla == "dia":
             touch-action:none;
             user-select:none;
         }
+
         .move:active { background:#58734D; }
+
         .up { grid-column:2; }
         .left { grid-column:1; grid-row:2; }
         .down { grid-column:2; grid-row:2; }
         .right { grid-column:3; grid-row:2; }
+
         .action {
             border:2px solid #E8D5AE;
             background:#C9A96A;
@@ -3588,10 +3600,11 @@ elif st.session_state.pantalla == "dia":
             font-size:14px;
             cursor:pointer;
         }
+
         .modal {
             position:absolute;
             inset:0;
-            background:rgba(10,22,16,.91);
+            background:rgba(10,22,16,.93);
             display:none;
             align-items:center;
             justify-content:center;
@@ -3599,7 +3612,9 @@ elif st.session_state.pantalla == "dia":
             z-index:5;
             overflow-y:auto;
         }
+
         .modal.show { display:flex; }
+
         .box {
             width:100%;
             max-width:400px;
@@ -3612,13 +3627,19 @@ elif st.session_state.pantalla == "dia":
             max-height:100%;
             overflow-y:auto;
         }
-        .box h3 { color:#E8D5AE; margin:8px 0; }
+
+        .box h3 {
+            color:#E8D5AE;
+            margin:8px 0;
+        }
+
         .answers {
             display:grid;
             grid-template-columns:1fr 1fr;
             gap:8px;
             margin-top:15px;
         }
+
         .answer {
             padding:12px 6px;
             border:2px solid #C9A96A;
@@ -3629,16 +3650,22 @@ elif st.session_state.pantalla == "dia":
             font-size:14px;
             cursor:pointer;
         }
+
         .answer:disabled { opacity:.55; }
-        #feedback {
+
+        #feedback, #writeFeedback {
             min-height:30px;
             margin-top:12px;
             color:#E8D5AE;
             font-weight:bold;
             font-size:14px;
         }
-        .hidden { display:none !important; }
-        .bigicon { font-size:48px; margin:8px; }
+
+        .bigicon {
+            font-size:48px;
+            margin:8px;
+        }
+
         .dialogue {
             background:#142A21;
             border:1px solid #C9A96A;
@@ -3648,11 +3675,13 @@ elif st.session_state.pantalla == "dia":
             font-size:17px;
             line-height:1.5;
         }
+
         .translation {
             color:#D7C9A8;
             font-size:13px;
             margin-top:6px;
         }
+
         .hint {
             background:#304C3B;
             border-radius:8px;
@@ -3660,39 +3689,50 @@ elif st.session_state.pantalla == "dia":
             font-size:13px;
             margin:10px 0;
             text-align:left;
+            line-height:1.5;
         }
+
         .write {
+            display:block;
             width:100%;
+            min-width:0;
+            box-sizing:border-box;
             padding:13px;
             border:2px solid #C9A96A;
             border-radius:9px;
             background:#F1E8D5;
             color:#142A21;
             font-size:16px;
+            font-family:Arial,sans-serif;
+            text-align:left;
             margin:8px 0;
             outline:none;
+            opacity:1;
+            -webkit-text-fill-color:#142A21;
         }
-        .write:focus { border-color:#E8D5AE; }
-        .progress {
-            height:9px;
-            background:#142A21;
-            border-radius:10px;
-            overflow:hidden;
-            margin:10px 0;
+
+        .write::placeholder {
+            color:#657366;
+            opacity:1;
         }
-        .bar {
-            height:100%;
-            width:0%;
-            background:#C9A96A;
-            transition:width .3s;
+
+        .write:focus {
+            border-color:#E8D5AE;
         }
+
         @media(max-width:420px) {
             .controls { gap:7px; }
+
             .pad {
                 grid-template-columns:repeat(3,46px);
                 grid-template-rows:repeat(2,43px);
             }
-            .action { padding:12px 9px; font-size:12px; }
+
+            .action {
+                padding:12px 9px;
+                font-size:12px;
+            }
+
             .box { padding:12px; }
         }
         </style>
@@ -3708,9 +3748,10 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="screen">
+
                 <canvas id="game" width="640" height="400"></canvas>
 
-                <!-- MISIONES DEL NIVEL 1 -->
+                <!-- PREGUNTAS DEL NIVEL 1 -->
                 <div class="modal" id="quiz">
                     <div class="box">
                         <div class="bigicon" id="quizIcon">🏛️</div>
@@ -3722,7 +3763,7 @@ elif st.session_state.pantalla == "dia":
                     </div>
                 </div>
 
-                <!-- REGALO -->
+                <!-- COFRE -->
                 <div class="modal" id="gift">
                     <div class="box">
                         <div class="bigicon">🎁✨</div>
@@ -3731,7 +3772,9 @@ elif st.session_state.pantalla == "dia":
                         <div style="font-size:50px">🔓💛</div>
                         <h3>Il tuo regalo</h3>
                         <p>¡La primera misión ha terminado! Pero tu aventura todavía no...</p>
-                        <button class="action" onclick="openGift()">🎁 Abrir regalo</button>
+                        <button class="action" onclick="openGift()">
+                            🎁 ABRIR REGALO
+                        </button>
                     </div>
                 </div>
 
@@ -3741,39 +3784,50 @@ elif st.session_state.pantalla == "dia":
                         <div class="bigicon">💛🎉</div>
                         <h2>COMPLIMENTI!</h2>
                         <p>Has completado tu primera aventura por Italia.</p>
-                        <p>Pero espera...</p>
+
                         <div class="dialogue">
                             <b>«Aspetta! La tua avventura non è finita...»</b>
-                            <div class="translation">¡Espera! Tu aventura no ha terminado...</div>
+                            <div class="translation">
+                                ¡Espera! Tu aventura no ha terminado...
+                            </div>
                         </div>
+
                         <p>Ahora comienza el verdadero desafío.</p>
+
                         <button class="action" onclick="startLevelTwo()">
                             ⚔️ COMENZAR NIVEL 2
                         </button>
                     </div>
                 </div>
 
-                <!-- DIALOGOS DEL NIVEL 2 -->
+                <!-- CONVERSACIONES NIVEL 2 -->
                 <div class="modal" id="dialogue">
                     <div class="box">
                         <div class="bigicon" id="npcIcon">🧑🏻</div>
                         <h3 id="npcName">Luca</h3>
+
                         <div class="dialogue">
                             <b id="npcItalian"></b>
                             <div class="translation" id="npcSpanish"></div>
                         </div>
+
                         <p id="npcTask"></p>
+
                         <div class="hint" id="npcHint"></div>
+
                         <input
                             id="writtenAnswer"
                             class="write"
                             type="text"
                             placeholder="Scrivi qui la tua risposta..."
                             autocomplete="off"
+                            autocapitalize="sentences"
                         >
+
                         <button class="action" onclick="checkWrittenAnswer()">
                             INVIA RISPOSTA ✦
                         </button>
+
                         <div id="writeFeedback"></div>
                     </div>
                 </div>
@@ -3788,9 +3842,12 @@ elif st.session_state.pantalla == "dia":
                         <div style="font-size:48px">⭐🗝️🎉</div>
                         <p><b>Sei stato bravissimo!</b></p>
                         <p>¡Eres increíble!</p>
-                        <button class="action" onclick="restart()">↻ JUGAR OTRA VEZ</button>
+                        <button class="action" onclick="restart()">
+                            ↻ JUGAR OTRA VEZ
+                        </button>
                     </div>
                 </div>
+
             </div>
 
             <div class="instructions" id="hint">
@@ -3798,18 +3855,25 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="controls">
+
                 <div class="pad">
                     <button class="move up" data-dir="up">▲</button>
                     <button class="move left" data-dir="left">◀</button>
                     <button class="move down" data-dir="down">▼</button>
                     <button class="move right" data-dir="right">▶</button>
                 </div>
-                <button class="action" id="interact">✦ INTERACTUAR</button>
+
+                <button class="action" id="interact">
+                    ✦ INTERACTUAR
+                </button>
+
             </div>
 
             <div class="instructions">
-                💡 Usa las flechas del teclado o los controles táctiles. Para hablar con alguien, acércate y pulsa INTERACTUAR.
+                💡 Usa las flechas del teclado o los controles táctiles.
+                Para hablar con alguien, acércate y pulsa INTERACTUAR.
             </div>
+
         </div>
 
         <script>
@@ -3818,43 +3882,82 @@ elif st.session_state.pantalla == "dia":
 
         const player = {x:55,y:315,speed:3};
         const keysPressed = {};
+
         let completed = [false,false,false];
         let current = 0;
         let score = 0;
         let activeQuiz = false;
         let nearPlace = -1;
         let mode = 1;
-        let frame = 0;
 
         const places = [
             {
-                x:145,y:115,icon:"🏛️",name:"La piazza",
+                x:145,y:115,
+                icon:"🏛️",
                 title:"Livello 1 — La piazza",
                 intro:"Un habitante quiere saludarte. ¡Ayúdalo!",
                 questions:[
-                    {q:"¿Qué significa CIAO?",a:["Hola","Gracias","Agua","Tren"],c:0},
-                    {q:"¿Cómo se dice GRACIAS?",a:["Prego","Grazie","Ciao","Pane"],c:1},
-                    {q:"¿Qué significa BUONGIORNO?",a:["Buenas noches","Adiós","Buenos días","Por favor"],c:2}
+                    {
+                        q:"¿Qué significa CIAO?",
+                        a:["Hola","Gracias","Agua","Tren"],
+                        c:0
+                    },
+                    {
+                        q:"¿Cómo se dice GRACIAS?",
+                        a:["Prego","Grazie","Ciao","Pane"],
+                        c:1
+                    },
+                    {
+                        q:"¿Qué significa BUONGIORNO?",
+                        a:["Buenas noches","Adiós","Buenos días","Por favor"],
+                        c:2
+                    }
                 ]
             },
             {
-                x:330,y:115,icon:"🍦",name:"La gelateria",
+                x:330,y:115,
+                icon:"🍦",
                 title:"Livello 2 — La gelateria",
                 intro:"¡El gelatero necesita ayuda con los pedidos!",
                 questions:[
-                    {q:"¿Qué significa GELATO?",a:["Pan","Helado","Leche","Agua"],c:1},
-                    {q:"¿Cómo se dice FRESA?",a:["Fragola","Limone","Mela","Pane"],c:0},
-                    {q:"¿Qué significa PER FAVORE?",a:["De nada","Gracias","Por favor","Hola"],c:2}
+                    {
+                        q:"¿Qué significa GELATO?",
+                        a:["Pan","Helado","Leche","Agua"],
+                        c:1
+                    },
+                    {
+                        q:"¿Cómo se dice FRESA?",
+                        a:["Fragola","Limone","Mela","Pane"],
+                        c:0
+                    },
+                    {
+                        q:"¿Qué significa PER FAVORE?",
+                        a:["De nada","Gracias","Por favor","Hola"],
+                        c:2
+                    }
                 ]
             },
             {
-                x:515,y:115,icon:"🚉",name:"La stazione",
+                x:515,y:115,
+                icon:"🚉",
                 title:"Livello 3 — La stazione",
                 intro:"¡Última parada! Encuentra el destino correcto.",
                 questions:[
-                    {q:"¿Qué significa TRENO?",a:["Avión","Tren","Barco","Coche"],c:1},
-                    {q:"¿Cómo se dice AGUA?",a:["Latte","Pane","Acqua","Gelato"],c:2},
-                    {q:"¿Qué significa DOVE?",a:["Dónde","Cuándo","Quién","Cómo"],c:0}
+                    {
+                        q:"¿Qué significa TRENO?",
+                        a:["Avión","Tren","Barco","Coche"],
+                        c:1
+                    },
+                    {
+                        q:"¿Cómo se dice AGUA?",
+                        a:["Latte","Pane","Acqua","Gelato"],
+                        c:2
+                    },
+                    {
+                        q:"¿Qué significa DOVE?",
+                        a:["Dónde","Cuándo","Quién","Cómo"],
+                        c:0
+                    }
                 ]
             }
         ];
@@ -3868,7 +3971,6 @@ elif st.session_state.pantalla == "dia":
                 spanish:"¡Hola! ¿Cómo te llamas?",
                 task:"Responde escribiendo tu nombre en italiano.",
                 hint:"💡 Pista: empieza con «Mi chiamo...»",
-                accepted:["mi chiamo"],
                 type:"name",
                 success:"«Piacere di conoscerti!» — ¡Encantado de conocerte!"
             },
@@ -3878,11 +3980,10 @@ elif st.session_state.pantalla == "dia":
                 name:"Marco — Il gelataio",
                 italian:"«Cosa desideri?»",
                 spanish:"¿Qué deseas?",
-                task:"Pide un helado, por favor.",
-                hint:"💡 Pista: «Vorrei un gelato, per favore.»",
-                accepted:["vorrei un gelato per favore","vorrei un gelato","un gelato per favore"],
-                type:"exact",
-                success:"«Ecco il tuo gelato!» — ¡Aquí tienes tu helado!"
+                task:"Pide algo que quieras en italiano.",
+                hint:"💡 Pista: empieza con «Vorrei...» (Quisiera...)",
+                type:"gelato",
+                success:"«Ecco il tuo ordine!» — ¡Aquí tienes tu pedido!"
             },
             {
                 x:515,y:190,
@@ -3891,9 +3992,8 @@ elif st.session_state.pantalla == "dia":
                 italian:"«Scusa, dove si trova la stazione?»",
                 spanish:"Disculpa, ¿dónde está la estación?",
                 task:"Responde indicando dónde está la estación.",
-                hint:"💡 Pista: escribe «La stazione è lì.»",
-                accepted:["la stazione e li","la stazione e li!","e li","la stazione e li."],
-                type:"exact",
+                hint:"💡 Pista: empieza con «La stazione...»",
+                type:"station",
                 success:"«Grazie mille!» — ¡Muchas gracias!"
             }
         ];
@@ -3951,8 +4051,12 @@ elif st.session_state.pantalla == "dia":
 
             for(let y=0;y<400;y+=32) {
                 for(let x=0;x<640;x+=32) {
-                    if((x+y)%64===0) rect(x+5,y+8,4,4,"#70A665");
-                    if((x*y)%7===0) rect(x+20,y+22,3,3,"#3F7948");
+                    if((x+y)%64===0) {
+                        rect(x+5,y+8,4,4,"#70A665");
+                    }
+                    if((x*y)%7===0) {
+                        rect(x+20,y+22,3,3,"#3F7948");
+                    }
                 }
             }
 
@@ -3985,14 +4089,18 @@ elif st.session_state.pantalla == "dia":
 
             if(mode===1) {
                 places.forEach((p,i)=>{
-                    text(completed[i] ? "✓" : (i<=current ? "!" : "🔒"),
+                    text(
+                        completed[i] ? "✓" : (i<=current ? "!" : "🔒"),
                         p.x+38,p.y+8,19,
-                        completed[i] ? "#FFE68A" : "#FFFFFF");
+                        completed[i] ? "#FFE68A" : "#FFFFFF"
+                    );
                 });
+
                 if(current>=3) {
                     text("🎁",545,325,38);
                     text("TESORO",545,355,12);
                 }
+
             } else {
                 npcs.forEach((p,i)=>{
                     text(["🧑🏻","👨🏻‍🍳","🧳"][i],p.x+12,p.y+5,30);
@@ -4005,16 +4113,26 @@ elif st.session_state.pantalla == "dia":
         }
 
         function draw() {
-            frame++;
             drawMap();
 
-            let target = null;
-            if(mode===1 && current<3) target=places[current];
-            else if(mode===1 && current>=3) target={x:545,y:325};
-            else if(mode===2 && current<3) target=npcs[current];
+            let target=null;
+
+            if(mode===1 && current<3) {
+                target=places[current];
+            }
+            else if(mode===1 && current>=3) {
+                target={x:545,y:325};
+            }
+            else if(mode===2 && current<3) {
+                target=npcs[current];
+            }
 
             if(target) {
-                let distance=Math.hypot(player.x-target.x,player.y-target.y);
+                let distance=Math.hypot(
+                    player.x-target.x,
+                    player.y-target.y
+                );
+
                 if(distance<48) {
                     nearPlace=current;
                     text("¡PULSA INTERACTUAR!",320,385,15,"#FFF1B7");
@@ -4029,9 +4147,13 @@ elif st.session_state.pantalla == "dia":
         }
 
         function move() {
-            if(activeQuiz || document.querySelector(".modal.show")) return;
+            if(activeQuiz || document.querySelector(".modal.show")) {
+                return;
+            }
 
-            let dx=0,dy=0;
+            let dx=0;
+            let dy=0;
+
             if(keysPressed.left) dx=-1;
             if(keysPressed.right) dx=1;
             if(keysPressed.up) dy=-1;
@@ -4039,8 +4161,10 @@ elif st.session_state.pantalla == "dia":
 
             if(dx||dy) {
                 let length=Math.hypot(dx,dy);
+
                 player.x+=dx/length*player.speed;
                 player.y+=dy/length*player.speed;
+
                 player.x=Math.max(15,Math.min(625,player.x));
                 player.y=Math.max(25,Math.min(375,player.y));
             }
@@ -4063,15 +4187,19 @@ elif st.session_state.pantalla == "dia":
             if(k==="arrowleft"||k==="a") keysPressed.left=true;
             if(k==="arrowright"||k==="d") keysPressed.right=true;
 
-            if(k===" " && !e.repeat) interact();
+            if(k===" " && !e.repeat) {
+                interact();
+            }
 
-            if(k==="enter" && document.getElementById("dialogue").classList.contains("show")) {
+            if(k==="enter" &&
+                document.getElementById("dialogue").classList.contains("show")) {
                 checkWrittenAnswer();
             }
         });
 
         document.addEventListener("keyup",e=>{
             let k=e.key.toLowerCase();
+
             if(k==="arrowup"||k==="w") keysPressed.up=false;
             if(k==="arrowdown"||k==="s") keysPressed.down=false;
             if(k==="arrowleft"||k==="a") keysPressed.left=false;
@@ -4088,7 +4216,9 @@ elif st.session_state.pantalla == "dia":
             });
 
             ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
-                btn.addEventListener(ev,()=>keysPressed[dir]=false);
+                btn.addEventListener(ev,()=>{
+                    keysPressed[dir]=false;
+                });
             });
         });
 
@@ -4104,13 +4234,20 @@ elif st.session_state.pantalla == "dia":
 
             if(nearPlace!==current || activeQuiz) return;
 
-            if(mode===1) openQuiz(current);
-            else if(mode===2) openDialogue(current);
+            if(mode===1) {
+                openQuiz(current);
+            }
+            else if(mode===2) {
+                openDialogue(current);
+            }
         }
 
-        // NIVEL 1
+        // NIVEL 1: PREGUNTAS
+        let qIndex=0;
+
         function openQuiz(n) {
             activeQuiz=true;
+
             let p=places[n];
 
             document.getElementById("quizIcon").textContent=p.icon;
@@ -4121,10 +4258,9 @@ elif st.session_state.pantalla == "dia":
             showQuestion(0);
         }
 
-        let qIndex=0;
-
         function showQuestion(n) {
             qIndex=n;
+
             let q=places[current].questions[n];
 
             document.getElementById("quizQuestion").textContent=
@@ -4137,9 +4273,11 @@ elif st.session_state.pantalla == "dia":
 
             q.a.forEach((answer,i)=>{
                 let b=document.createElement("button");
+
                 b.className="answer";
                 b.textContent=answer;
                 b.onclick=()=>answerQuestion(i);
+
                 container.appendChild(b);
             });
         }
@@ -4150,18 +4288,23 @@ elif st.session_state.pantalla == "dia":
 
             if(i===q.c) {
                 feedback.textContent="✨ Bravissimo! ¡Correcto!";
-                document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+
+                document.querySelectorAll(".answer").forEach(b=>{
+                    b.disabled=true;
+                });
 
                 setTimeout(()=>{
                     if(qIndex<2) {
                         showQuestion(qIndex+1);
-                    } else {
+                    }
+                    else {
                         completed[current]=true;
                         current++;
                         score+=100;
 
                         document.getElementById("keys").textContent=current;
                         document.getElementById("score").textContent=score;
+
                         document.getElementById("quiz").classList.remove("show");
 
                         document.getElementById("hint").textContent=
@@ -4172,12 +4315,13 @@ elif st.session_state.pantalla == "dia":
                         activeQuiz=false;
                     }
                 },850);
+
             } else {
                 feedback.textContent="❌ Non è corretto. ¡Prueba otra vez!";
             }
         }
 
-        // REGALO Y CAMBIO DE NIVEL
+        // REGALO
         function openGift() {
             document.getElementById("gift").classList.remove("show");
             document.getElementById("giftOpen").classList.add("show");
@@ -4215,6 +4359,7 @@ elif st.session_state.pantalla == "dia":
 
             document.getElementById("writtenAnswer").value="";
             document.getElementById("writeFeedback").textContent="";
+
             document.getElementById("dialogue").classList.add("show");
 
             setTimeout(()=>{
@@ -4234,8 +4379,10 @@ elif st.session_state.pantalla == "dia":
 
         function checkWrittenAnswer() {
             let npc=npcs[current];
+
             let input=document.getElementById("writtenAnswer");
             let answer=normalize(input.value);
+
             let feedback=document.getElementById("writeFeedback");
 
             if(!answer) {
@@ -4246,14 +4393,22 @@ elif st.session_state.pantalla == "dia":
             let correct=false;
 
             if(npc.type==="name") {
-                correct=answer.startsWith("mi chiamo") && answer.length>9;
-            } else {
-                correct=npc.accepted.some(a=>answer===normalize(a));
+                correct=/^mi chiamo\s+\S+/.test(answer);
+            }
+
+            else if(npc.type==="gelato") {
+                correct=/^vorrei\s+\S+/.test(answer);
+            }
+
+            else if(npc.type==="station") {
+                correct=/^la stazione\s+/.test(answer);
             }
 
             if(correct) {
                 feedback.textContent="✨ Perfetto! "+npc.success;
+
                 score+=150;
+
                 document.getElementById("score").textContent=score;
 
                 setTimeout(()=>{
@@ -4261,6 +4416,7 @@ elif st.session_state.pantalla == "dia":
                     current++;
 
                     document.getElementById("dialogue").classList.remove("show");
+
                     document.getElementById("keys").textContent=current;
 
                     activeQuiz=false;
@@ -4268,32 +4424,42 @@ elif st.session_state.pantalla == "dia":
                     if(current<3) {
                         document.getElementById("hint").textContent=
                             "¡Conversación completada! Busca al siguiente personaje.";
-                    } else {
+                    }
+                    else {
                         document.getElementById("hint").textContent=
                             "¡Has hablado con todos! ¡Misión completada!";
+
                         document.getElementById("final").classList.add("show");
                     }
+
                 },1400);
+
             } else {
-                feedback.textContent="❌ Quasi! Casi... Revisa la pista e inténtalo de nuevo.";
+                feedback.textContent=
+                    "❌ ¡Inténtalo otra vez! Recuerda comenzar con la pista.";
             }
         }
 
+        // REINICIAR
         function restart() {
             current=0;
             score=0;
             mode=1;
+
             completed=[false,false,false];
 
             player.x=55;
             player.y=315;
 
             activeQuiz=false;
+            nearPlace=-1;
 
             document.getElementById("keys").textContent="0";
             document.getElementById("score").textContent="0";
 
-            document.querySelectorAll(".modal").forEach(m=>m.classList.remove("show"));
+            document.querySelectorAll(".modal").forEach(m=>{
+                m.classList.remove("show");
+            });
 
             document.getElementById("hint").textContent=
                 "Usa le frecce per muoverti. Acércate a los lugares y pulsa INTERACTUAR.";
@@ -4301,13 +4467,13 @@ elif st.session_state.pantalla == "dia":
 
         draw();
         loopMove();
+
         </script>
         </body>
         </html>
         """
 
         st.components.v1.html(html_dia9, height=850, scrolling=True)
-
 
         
     # =========================
