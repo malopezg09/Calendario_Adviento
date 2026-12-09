@@ -3821,7 +3821,8 @@ elif st.session_state.pantalla == "dia":
                             type="text"
                             placeholder="Scrivi qui la tua risposta..."
                             autocomplete="off"
-                            autocapitalize="sentences"
+                            autocorrect="off"
+                            spellcheck="false"
                         >
 
                         <button class="action" onclick="checkWrittenAnswer()">
