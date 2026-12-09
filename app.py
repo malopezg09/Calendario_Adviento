@@ -4477,28 +4477,28 @@ elif dia == 9:
     # RESTO DE LOS DÍAS
     # =========================
 
-    else:
+else:
 
-        st.markdown(
-            f"Esta es la sorpresa del día {dia}."
-        )
+    st.markdown(
+        f"Esta es la sorpresa del día {dia}."
+    )
 
 
-    st.write("")
-    st.write("")
+st.write("")
+st.write("")
 
     # REGRESAR AL CALENDARIO
 
-    columna1, columna2, columna3 = st.columns([1.5, 1, 1.5])
+columna1, columna2, columna3 = st.columns([1.5, 1, 1.5])
 
-    with columna2:
+with columna2:
 
-        regresar = st.button(
-            "Volver al calendario",
-            use_container_width=True
-        )
+    regresar = st.button(
+        "Volver al calendario",
+        use_container_width=True
+    )
 
-    if regresar:
+if regresar:
 
-        st.session_state.pantalla = "calendario"
-        st.rerun()
+    st.session_state.pantalla = "calendario"
+    st.rerun()
