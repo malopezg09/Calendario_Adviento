@@ -3493,7 +3493,7 @@ elif st.session_state.pantalla == "dia":
 
 
     #Dia 9 
-    
+            
 elif dia == 9:
 
     st.markdown("## 🇮🇹 MISSIONE ITALIA")
@@ -4342,7 +4342,7 @@ elif dia == 9:
             .replace(/\s+/g," ");
     }
 
-    // CORRECCIÓN: FORMATEAR LOS ESPACIOS AUTOMÁTICAMENTE
+    // FORMATEAR AUTOMÁTICAMENTE LAS FRASES
     const answerInput = document.getElementById("writtenAnswer");
 
     answerInput.addEventListener("input", function() {
@@ -4363,6 +4363,7 @@ elif dia == 9:
 
         if(formatted !== original) {
             let cursorAtEnd = this.selectionStart === original.length;
+
             this.value = formatted;
 
             if(cursorAtEnd) {
@@ -4468,14 +4469,10 @@ elif dia == 9:
 
     st.components.v1.html(html_dia9, height=850, scrolling=True)
 
-  
 
-
-
-        
-    # =========================
-    # RESTO DE LOS DÍAS
-    # =========================
+# =========================
+# RESTO DE LOS DÍAS
+# =========================
 
 else:
 
@@ -4484,10 +4481,12 @@ else:
     )
 
 
-st.write("")
-st.write("")
+# =========================
+# ESPACIO Y BOTÓN PARA REGRESAR
+# =========================
 
-    # REGRESAR AL CALENDARIO
+st.write("")
+st.write("")
 
 columna1, columna2, columna3 = st.columns([1.5, 1, 1.5])
 
@@ -4502,3 +4501,4 @@ if regresar:
 
     st.session_state.pantalla = "calendario"
     st.rerun()
+
