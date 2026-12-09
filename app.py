@@ -3134,6 +3134,315 @@ elif st.session_state.pantalla == "dia":
             referencia_base64
         ), height=1050, scrolling=True)
 
+    #Dia 9 
+    
+    elif dia == 9:
+
+        st.markdown("## 🇮🇹 MISSIONE ITALIA")
+        st.markdown(
+            "Una aventura por Italia. ¡Completa las misiones, "
+            "consigue las llaves y descubre el tesoro!"
+        )
+
+        st.components.v1.html(r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #142A21;
+            color: #F1E8D5;
+            font-family: Arial, sans-serif;
+        }
+        .game {
+            max-width: 650px;
+            margin: auto;
+            padding: 15px;
+            text-align: center;
+        }
+        .panel {
+            background: #20392D;
+            border: 3px solid #C9A96A;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 14px;
+        }
+        h2 { color: #E8D5AE; }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .map {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin: 15px 0;
+        }
+        .place {
+            min-height: 105px;
+            border: 2px solid #C9A96A;
+            border-radius: 12px;
+            background: #304C3B;
+            color: #F1E8D5;
+            font-size: 14px;
+            padding: 10px 4px;
+            cursor: pointer;
+        }
+        .place:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+        .place span {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 7px;
+        }
+        .question {
+            font-size: 18px;
+            margin: 15px 0;
+        }
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+        button {
+            font-family: inherit;
+        }
+        .answer {
+            background: #F1E8D5;
+            color: #142A21;
+            border: 0;
+            border-radius: 10px;
+            padding: 13px 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .answer:active, .place:active {
+            transform: scale(.97);
+        }
+        .message {
+            min-height: 40px;
+            margin-top: 12px;
+            color: #E8D5AE;
+            font-weight: bold;
+        }
+        .character {
+            font-size: 48px;
+            margin: 8px;
+        }
+        .hidden { display: none; }
+        .restart {
+            background: #C9A96A;
+            color: #142A21;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        @media(max-width:420px) {
+            .place { font-size: 12px; min-height: 90px; }
+            .place span { font-size: 25px; }
+        }
+        </style>
+        </head>
+        <body>
+        <div class="game">
+
+            <div class="panel">
+                <div style="font-size:35px">🇮🇹</div>
+                <h2>MISSIONE ITALIA</h2>
+                <p>La tua avventura comincia qui...</p>
+                <div class="stats">
+                    <div>🗝️ Llaves: <b id="keys">0/3</b></div>
+                    <div>⭐ Puntos: <b id="points">0</b></div>
+                </div>
+            </div>
+
+            <div class="panel" id="world">
+                <div class="character">🧑🏻‍🎮</div>
+                <h3>Elige tu destino</h3>
+                <p>Completa cada misión para conseguir una llave.</p>
+                <div class="map">
+                    <button class="place" onclick="startLevel(0)">
+                        <span>🏛️</span>La piazza
+                    </button>
+                    <button class="place" id="place1" disabled>
+                        <span>🍦</span>La gelateria
+                    </button>
+                    <button class="place" id="place2" disabled>
+                        <span>🚉</span>La stazione
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel hidden" id="challenge">
+                <div class="character" id="scene">🏛️</div>
+                <h3 id="levelTitle"></h3>
+                <p id="instruction"></p>
+                <div class="question" id="question"></div>
+                <div class="answers" id="answers"></div>
+                <div class="message" id="message"></div>
+            </div>
+
+            <div class="panel hidden" id="treasure">
+                <div class="character">🏆🎁</div>
+                <h2>MISSIONE COMPLETATA!</h2>
+                <p>Hai visitato l'Italia y conseguido las tres llaves.</p>
+                <p>La tua avventura è finita...</p>
+                <div style="font-size:48px">🔓💛</div>
+                <h3>Hai trovato il tesoro!</h3>
+                <p>¡Has desbloqueado la sorpresa!</p>
+            </div>
+
+            <button class="restart" onclick="resetGame()">↻ Reiniciar aventura</button>
+        </div>
+
+        <script>
+        const levels = [
+            {
+                title: "Livello 1 — La piazza",
+                scene: "🏛️",
+                instruction: "¡Aprende a saludar en italiano!",
+                questions: [
+                    {q:"¿Qué significa CIAO?", a:["Hola","Gracias","Adiós"], correct:0},
+                    {q:"¿Cómo se dice GRACIAS?", a:["Prego","Grazie","Buongiorno"], correct:1},
+                    {q:"¿Qué significa BUONGIORNO?", a:["Buenas noches","Por favor","Buenos días"], correct:2}
+                ]
+            },
+            {
+                title: "Livello 2 — La gelateria",
+                scene: "🍦",
+                instruction: "¡Es hora de pedir un helado!",
+                questions: [
+                    {q:"¿Qué significa GELATO?", a:["Helado","Pastel","Pan"], correct:0},
+                    {q:"¿Cómo se dice FRESA?", a:["Limone","Fragola","Cioccolato"], correct:1},
+                    {q:"¿Qué significa PER FAVORE?", a:["De nada","Hasta luego","Por favor"], correct:2}
+                ]
+            },
+            {
+                title: "Livello 3 — La stazione",
+                scene: "🚉",
+                instruction: "¡Descubre cómo llegar a tu destino!",
+                questions: [
+                    {q:"¿Qué significa TRENO?", a:["Avión","Tren","Barco"], correct:1},
+                    {q:"¿Cómo se dice AGUA?", a:["Acqua","Latte","Pane"], correct:0},
+                    {q:"¿Qué significa DOVE?", a:["Cuándo","Quién","Dónde"], correct:2}
+                ]
+            }
+        ];
+
+        let currentLevel = 0;
+        let currentQuestion = 0;
+        let keys = 0;
+        let points = 0;
+        let locked = false;
+
+        function startLevel(n) {
+            currentLevel = n;
+            currentQuestion = 0;
+            locked = false;
+            document.getElementById("world").classList.add("hidden");
+            document.getElementById("treasure").classList.add("hidden");
+            document.getElementById("challenge").classList.remove("hidden");
+            showQuestion();
+        }
+
+        function showQuestion() {
+            let level = levels[currentLevel];
+            let q = level.questions[currentQuestion];
+
+            document.getElementById("scene").textContent = level.scene;
+            document.getElementById("levelTitle").textContent = level.title;
+            document.getElementById("instruction").textContent = level.instruction;
+            document.getElementById("question").textContent =
+                (currentQuestion+1) + "/3 — " + q.q;
+            document.getElementById("message").textContent = "";
+
+            let container = document.getElementById("answers");
+            container.innerHTML = "";
+
+            q.a.forEach((answer, i) => {
+                let button = document.createElement("button");
+                button.className = "answer";
+                button.textContent = answer;
+                button.onclick = () => checkAnswer(i);
+                container.appendChild(button);
+            });
+        }
+
+        function checkAnswer(i) {
+            if (locked) return;
+            let q = levels[currentLevel].questions[currentQuestion];
+            let buttons = document.querySelectorAll(".answer");
+
+            if (i === q.correct) {
+                locked = true;
+                points += 10;
+                document.getElementById("points").textContent = points;
+                document.getElementById("message").textContent =
+                    "¡Perfetto! ⭐ ¡Respuesta correcta!";
+                buttons.forEach(b => b.disabled = true);
+
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion < 3) {
+                        locked = false;
+                        showQuestion();
+                    } else {
+                        completeLevel();
+                    }
+                }, 1000);
+            } else {
+                document.getElementById("message").textContent =
+                    "❌ ¡Inténtalo otra vez! Puedes hacerlo.";
+            }
+        }
+
+        function completeLevel() {
+            keys++;
+            document.getElementById("keys").textContent = keys + "/3";
+            document.getElementById("challenge").classList.add("hidden");
+
+            if (keys < 3) {
+                document.getElementById("world").classList.remove("hidden");
+                document.getElementById("message").textContent = "";
+                document.getElementById("place"+keys).disabled = false;
+                document.getElementById("world").scrollIntoView({behavior:"smooth"});
+            } else {
+                document.getElementById("treasure").classList.remove("hidden");
+                document.getElementById("treasure").scrollIntoView({behavior:"smooth"});
+            }
+        }
+
+        function resetGame() {
+            currentLevel = 0;
+            currentQuestion = 0;
+            keys = 0;
+            points = 0;
+            locked = false;
+            document.getElementById("keys").textContent = "0/3";
+            document.getElementById("points").textContent = "0";
+            document.getElementById("place1").disabled = true;
+            document.getElementById("place2").disabled = true;
+            document.getElementById("challenge").classList.add("hidden");
+            document.getElementById("treasure").classList.add("hidden");
+            document.getElementById("world").classList.remove("hidden");
+        }
+        </script>
+        </body>
+        </html>
+        """, height=900, scrolling=True)
+
+        if st.button("⬅️ Volver al calendario", key="volver_dia9"):
+            st.session_state.dia = None
+            st.rerun()
 
     # =========================
     # RESTO DE LOS DÍAS
