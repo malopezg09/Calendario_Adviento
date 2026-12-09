@@ -2754,8 +2754,8 @@ elif st.session_state.pantalla == "dia":
                 <div class="guide-text">
                     <b>🦊 Modelo de referencia</b>
                     <br>
-                    Este es el zorrito que vas a colorear.
-                    Puedes guiarte por sus colores o inventar los tuyos.
+                    Esta es una imagen parecida a la del zorrito que pintarás.
+                    Puedes guiarte por sus colores.
                 </div>
 
                 <img
