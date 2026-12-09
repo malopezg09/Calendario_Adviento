@@ -2500,112 +2500,483 @@ elif st.session_state.pantalla == "dia":
         </html>
         """, height=1180, scrolling=True)
 
-
+    #DIA 8 
+    #--------------------------------
     elif dia == 8:
 
-        st.components.v1.html(r"""
+        import base64
+        from pathlib import Path
+
+        st.markdown("## 🦊 Un pequeño zorrito")
+        st.markdown(
+            "Hoy toca darle color a un pequeño amigo. "
+            "Elige tus colores y crea tu propia versión."
+        )
+
+        ruta_referencia = Path(__file__).parent / "Referencia_zorrito.jpg"
+
+        if ruta_referencia.exists():
+            imagen_bytes = ruta_referencia.read_bytes()
+            imagen_base64 = base64.b64encode(imagen_bytes).decode("utf-8")
+            imagen_referencia = f"data:image/jpeg;base64,{imagen_base64}"
+        else:
+            imagen_referencia = ""
+
+        html_dia8 = r"""
         <!DOCTYPE html>
-        <html lang="es">
+        <html>
         <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
-          *{box-sizing:border-box}
-          html,body{margin:0;padding:0;width:100%;background:transparent}
-          body{font-family:Georgia,serif;color:#F1E8D5}
-          .wrap{max-width:660px;margin:0 auto;padding:8px 5px 16px}
-          .topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 12px}
-          .intro{text-align:left;flex:1;padding-top:8px}
-          .intro h2{margin:0 0 7px;color:#E8D5AE;font-size:23px}
-          .intro p{margin:0;color:#D6C9AD;font-size:14px;line-height:1.5}
-          .reference{width:142px;flex:0 0 142px;background:#E8DCC6;border:2px solid #C9A96A;border-radius:12px;padding:7px;color:#24382C;text-align:center;box-shadow:0 4px 12px #0005}
-          .reference strong{display:block;font-size:12px;letter-spacing:1px;margin-bottom:4px}
-          #referenceCanvas{display:block;width:100%;height:auto;background:#F7F0E2;border-radius:5px;image-rendering:pixelated}
-          .tools{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px 0}
-          .palette{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:100%}
-          .swatch{width:31px;height:31px;min-width:31px;border:2px solid #E8D5AE;border-radius:7px;padding:0;cursor:pointer;box-shadow:0 2px 5px #0005}
-          .swatch.selected{outline:3px solid #C9A96A;outline-offset:2px}
-          .tool{min-width:72px;height:37px;padding:0 10px;border:1px solid #C9A96A;border-radius:9px;background:#641E28;color:#FFF4E2;font: bold 13px Arial,sans-serif;cursor:pointer}
-          .tool.active{background:#D8C18A;color:#142A21;border:2px solid #F1E8D5}
-          .board{width:100%;padding:8px;background:#142A21;border:2px solid #C9A96A;border-radius:13px;box-shadow:0 6px 16px #0005}
-          #drawing{display:block;width:100%;height:auto;touch-action:none;image-rendering:pixelated;background:#F7F0E2;border-radius:4px}
-          .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:13px 0 4px}
-          .action{min-height:44px;padding:10px 16px;border:1px solid #E8D5AE;border-radius:10px;background:#641E28;color:#FFF4E2;font: bold 14px Georgia,serif;cursor:pointer;box-shadow:0 3px 8px #0004}
-          .action.primary{background:#C9A96A;color:#142A21;border-color:#F1E8D5}
-          .action:active,.tool:active{transform:scale(.97)}
-          .framed{display:none;margin:12px auto 0;padding:12px;background:linear-gradient(135deg,#C9A96A,#806039,#E8D5AE,#806039);border-radius:5px;box-shadow:0 8px 22px #0006}
-          .framed .inner{padding:8px;background:#142A21;border:1px solid #E8D5AE}
-          #finished{display:block;width:100%;height:auto;background:#F7F0E2;image-rendering:pixelated}
-          @media(max-width:480px){.wrap{padding-left:1px;padding-right:1px}.topline{gap:7px}.intro h2{font-size:19px}.intro p{font-size:12px}.reference{width:112px;flex-basis:112px;padding:5px}.swatch{width:27px;height:27px;min-width:27px}.tools{gap:7px}.tool{min-width:64px;font-size:12px}.board{padding:5px}.action{flex:1 1 42%;padding:9px 7px;font-size:13px}}
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                padding: 12px;
+                background: #F1E8D5;
+                font-family: Georgia, serif;
+                color: #263F32;
+            }
+
+            .contenedor {
+                max-width: 700px;
+                margin: auto;
+                text-align: center;
+            }
+
+            .titulo {
+                font-size: 23px;
+                color: #263F32;
+                margin: 5px 0;
+                font-weight: bold;
+            }
+
+            .subtitulo {
+                font-size: 13px;
+                color: #766B58;
+                margin-bottom: 15px;
+            }
+
+            .modelos {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 14px;
+                flex-wrap: wrap;
+                margin-bottom: 16px;
+            }
+
+            .modelo {
+                background: #FFF9ED;
+                border: 2px solid #C9A96A;
+                border-radius: 14px;
+                padding: 10px;
+                width: 155px;
+            }
+
+            .modelo p {
+                font-size: 12px;
+                margin: 2px 0 7px;
+                color: #52634F;
+                font-weight: bold;
+            }
+
+            #referencia {
+                width: 125px;
+                height: 125px;
+                object-fit: contain;
+                display: block;
+                margin: auto;
+                image-rendering: pixelated;
+            }
+
+            .tablero {
+                background: #FFF9ED;
+                border: 2px solid #C9A96A;
+                border-radius: 15px;
+                padding: 10px;
+                margin: auto;
+                width: 100%;
+            }
+
+            #lienzo {
+                display: block;
+                width: 100%;
+                max-width: 540px;
+                height: auto;
+                margin: auto;
+                touch-action: none;
+                image-rendering: pixelated;
+            }
+
+            .instruccion {
+                font-size: 13px;
+                color: #766B58;
+                margin: 10px 0;
+            }
+
+            .paleta {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 9px;
+                margin: 13px auto;
+                max-width: 500px;
+            }
+
+            .color {
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                border: 3px solid #FFF9ED;
+                box-shadow: 0 0 0 1px #B7A98D;
+                cursor: pointer;
+            }
+
+            .color.activo {
+                outline: 3px solid #263F32;
+                outline-offset: 2px;
+            }
+
+            .herramientas {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 9px;
+                margin: 16px auto 8px;
+            }
+
+            .boton {
+                border: none;
+                border-radius: 9px;
+                padding: 12px 15px;
+                min-height: 44px;
+                background: #263F32;
+                color: #FFF9ED;
+                font-family: Georgia, serif;
+                font-size: 13px;
+                cursor: pointer;
+            }
+
+            .boton.secundario {
+                background: #C9A96A;
+                color: #263F32;
+            }
+
+            .estado {
+                min-height: 22px;
+                font-size: 12px;
+                color: #766B58;
+                margin: 10px 0 3px;
+            }
+
+            .marco {
+                background: #C9A96A;
+                padding: 12px;
+                border-radius: 10px;
+                box-shadow: 0 3px 9px #0002;
+            }
+
+            .marco #lienzo {
+                background: #FFF9ED;
+                border: 5px solid #FFF9ED;
+            }
+
+            @media (max-width: 420px) {
+                body { padding: 7px; }
+                .titulo { font-size: 20px; }
+                .modelo { width: 135px; }
+                #referencia {
+                    width: 108px;
+                    height: 108px;
+                }
+                .boton {
+                    flex: 1 1 42%;
+                    padding: 11px 8px;
+                    font-size: 12px;
+                }
+                .color {
+                    width: 34px;
+                    height: 34px;
+                }
+            }
         </style>
         </head>
+
         <body>
-        <div class="wrap">
-          <div class="topline">
-            <div class="intro"><h2>Un pequeño zorrito</h2><p>Colorea los cuadritos y usa el modelo de la esquina como referencia.</p></div>
-            <div class="reference"><strong>MODELO</strong><canvas id="referenceCanvas" width="320" height="320"></canvas></div>
-          </div>
-          <div class="tools"><div class="palette" id="palette"></div><button class="tool active" id="paint">✎ Pintar</button><button class="tool" id="erase">⌫ Borrar</button></div>
-          <div class="board" id="board"><canvas id="drawing" width="480" height="480"></canvas></div>
-          <div class="actions" id="editActions"><button class="action" id="clear">↺ Borrar todo</button><button class="action primary" id="frame">▣ Enmarcar dibujo</button></div>
-          <div class="framed" id="framed"><div class="inner"><canvas id="finished" width="480" height="480"></canvas></div></div>
-          <div class="actions" id="frameActions" style="display:none"><button class="action" id="back">← Seguir coloreando</button><button class="action primary" id="download">↓ Descargar PNG</button></div>
+        <div class="contenedor">
+
+            <div class="titulo">🎨 Colorea a tu zorrito</div>
+            <div class="subtitulo">
+                Un pequeño dibujo hecho con mucho cariño.
+            </div>
+
+            <div class="modelos">
+                <div class="modelo">
+                    <p>Así puede quedar</p>
+                    <img id="referencia" src="__IMAGEN_REFERENCIA__"
+                         alt="Zorrito terminado">
+                </div>
+
+                <div class="modelo">
+                    <p>Tu creación</p>
+                    <div style="font-size:38px; padding:28px 0;">🖌️</div>
+                    <div style="font-size:11px;color:#766B58;">
+                        ¡Dale tu toque!
+                    </div>
+                </div>
+            </div>
+
+            <div class="tablero" id="tablero">
+                <canvas id="lienzo" width="540" height="540"></canvas>
+            </div>
+
+            <div class="instruccion">
+                Toca un color y después una casilla para pintarla.
+            </div>
+
+            <div class="paleta" id="paleta"></div>
+
+            <div class="herramientas">
+                <button class="boton secundario" onclick="borrarTodo()">
+                    ↺ Borrar todo
+                </button>
+
+                <button class="boton" onclick="alternarMarco()">
+                    🖼️ Enmarcar
+                </button>
+
+                <button class="boton secundario" onclick="quitarMarco()">
+                    ✏️ Seguir coloreando
+                </button>
+
+                <button class="boton" onclick="descargar()">
+                    ↓ Descargar PNG
+                </button>
+            </div>
+
+            <div class="estado" id="estado">
+                ¡Tu zorrito está esperando sus colores!
+            </div>
+
         </div>
+
         <script>
-          const pattern=[
-          "....D...D.......",
-          "...DOO.DOO......",
-          "..DOOOODOOO.....",
-          ".DOOOOOOOOOOD...",
-          ".DOOOOOOOOOOOD..",
-          ".DOOCDOOOCDOOD..",
-          ".DOOCDOOOCDOOD..",
-          ".DOOOOOOOOOOOD..",
-          "..DOOCCCCCCOOD..",
-          "...DOCCCCCCOD...",
-          "....DOOOOOOD....",
-          "....DGGGGGD.....",
-          "...DGGGGGGGD..DD",
-          "..DBBOOOOBBDD.DD",
-          "..DBB...BBDD..D.",
-          "...DD...DD......"
-          ];
-          const fixed={};
-          const cells={};
-          const colors={D:'#30251F',O:'#E88735',C:'#F7E8C9',G:'#315B43',B:'#76503A',P:'#D99A91'};
-          const rows=16,cols=16,size=30;
-          const paletteColors=['#E88735','#F7E8C9','#30251F','#315B43','#76503A','#D99A91','#C9A96A','#F1E8D5'];
-          let selected=paletteColors[0],erasing=false,painting={};
-          pattern.forEach((line,y)=>[...line].forEach((ch,x)=>{if(ch!=='.')cells[x+','+y]=ch;}));
-          // Rasgos fijos: ojos, nariz y hocico.
-          fixed['5,6']='#30251F';fixed['9,6']='#30251F';fixed['7,8']='#30251F';fixed['8,8']='#30251F';
-          fixed['5,8']='#D99A91';fixed['10,8']='#D99A91';
-          function draw(target,small=false,framed=false){
-            const c=target.getContext('2d'),s=target.width/16;
-            c.clearRect(0,0,target.width,target.height);c.fillStyle='#F7F0E2';c.fillRect(0,0,target.width,target.height);
-            for(let y=0;y<16;y++)for(let x=0;x<16;x++){
-              const k=x+','+y,ch=cells[k];if(!ch)continue;
-              c.fillStyle=fixed[k]|| (small?colors[ch]:(painting[k]||'#F7E8C9'));
-              c.fillRect(x*s,y*s,s,s);
-              if(!small){c.strokeStyle='#9C927E';c.lineWidth=.7;c.strokeRect(x*s+.35,y*s+.35,s-.7,s-.7);}
+        const lienzo = document.getElementById("lienzo");
+        const ctx = lienzo.getContext("2d");
+
+        const tam = 30;
+        const n = 18;
+
+        const dibujo = [
+            "....DD......DD....",
+            "...DXXD....DXXD...",
+            "..DXXXXD..DXXXXD..",
+            ".DXXXXXXDDXXXXXXD.",
+            "DXXXXXXXXXXXXXXXXD",
+            "DXXDDXXXXXXDDXXXD.",
+            "DXXDDXXXXXXDDXXXD.",
+            "DXXXXXXXXXXXXXXXD.",
+            "DXXXXCXXXXCXXXXXD.",
+            "DXXXXCXXXXCXXXXXD.",
+            ".DXXXXXXOXXXXXXD..",
+            "..DXXXXXXXXXXXXD..",
+            "...DXXPPPPXXD.....",
+            "....DSSSSSSD.......",
+            "...DSSSSSSSSD......",
+            "..DXXXXXXXXXXD.....",
+            ".DXXXXXXXXXXXXD....",
+            "DXXXXXXXDDXXXXXXD.."
+        ];
+
+        const colores = {
+            D: "#493329",
+            X: "#E58A43",
+            C: "#F8E4C5",
+            S: "#35634A",
+            P: "#E99A9A",
+            O: "#493329"
+        };
+
+        const paleta = [
+            "#E58A43", "#F2B66D", "#F8E4C5",
+            "#493329", "#35634A", "#78966B",
+            "#E99A9A", "#F2D58A", "#A9B9C2",
+            "#FFFFFF"
+        ];
+
+        let seleccionado = paleta[0];
+        let pintado = {};
+        let conMarco = false;
+
+        function clave(f, c) {
+            return f + "," + c;
+        }
+
+        function dibujar(ctx2, esModelo) {
+            ctx2.clearRect(0, 0, 540, 540);
+            ctx2.fillStyle = "#FFF9ED";
+            ctx2.fillRect(0, 0, 540, 540);
+
+            const lado = 540 / n;
+
+            for (let f = 0; f < n; f++) {
+                for (let c = 0; c < n; c++) {
+                    const simbolo = dibujo[f][c] || ".";
+                    if (simbolo === ".") continue;
+
+                    let color;
+
+                    if (esModelo) {
+                        color = colores[simbolo];
+                    } else {
+                        color = pintado[clave(f,c)] || "#FFF9ED";
+
+                        if (simbolo === "D" || simbolo === "O") {
+                            color = colores[simbolo];
+                        }
+                    }
+
+                    ctx2.fillStyle = color;
+                    ctx2.fillRect(c * lado, f * lado, lado, lado);
+
+                    ctx2.strokeStyle = "#D8CBB5";
+                    ctx2.lineWidth = 1;
+                    ctx2.strokeRect(c * lado, f * lado, lado, lado);
+                }
             }
-            if(framed){c.strokeStyle='#C9A96A';c.lineWidth=6;c.strokeRect(3,3,target.width-6,target.height-6);}
-          }
-          const ref=document.getElementById('referenceCanvas');draw(ref,true);
-          const canvas=document.getElementById('drawing');draw(canvas);
-          const pal=document.getElementById('palette');
-          paletteColors.forEach(col=>{const b=document.createElement('button');b.className='swatch'+(col===selected?' selected':'');b.style.background=col;b.title=col;b.onclick=()=>{selected=col;erasing=false;setTool(false);document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');};pal.appendChild(b);});
-          function setTool(erase){erasing=erase;document.getElementById('paint').classList.toggle('active',!erase);document.getElementById('erase').classList.toggle('active',erase);}
-          document.getElementById('paint').onclick=()=>setTool(false);document.getElementById('erase').onclick=()=>setTool(true);
-          function paintAt(e){const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*16),y=Math.floor((e.clientY-r.top)/r.height*16),k=x+','+y;if(!cells[k]||fixed[k])return;if(erasing)delete painting[k];else painting[k]=selected;draw(canvas);}
-          let down=false;canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);paintAt(e);});canvas.addEventListener('pointermove',e=>{if(down)paintAt(e);});canvas.addEventListener('pointerup',()=>down=false);canvas.addEventListener('pointercancel',()=>down=false);
-          document.getElementById('clear').onclick=()=>{painting={};draw(canvas);};
-          document.getElementById('frame').onclick=()=>{draw(document.getElementById('finished'),false,true);document.getElementById('board').style.display='none';document.querySelector('.tools').style.display='none';document.getElementById('editActions').style.display='none';document.getElementById('framed').style.display='block';document.getElementById('frameActions').style.display='flex';};
-          document.getElementById('back').onclick=()=>{document.getElementById('board').style.display='block';document.querySelector('.tools').style.display='flex';document.getElementById('editActions').style.display='flex';document.getElementById('framed').style.display='none';document.getElementById('frameActions').style.display='none';};
-          document.getElementById('download').onclick=()=>{const a=document.createElement('a');a.download='zorrito_pixel_art.png';a.href=document.getElementById('finished').toDataURL('image/png');a.click();};
+        }
+
+        function dibujarTodo() {
+            dibujar(ctx, false);
+        }
+
+        function crearPaleta() {
+            const contenedor = document.getElementById("paleta");
+
+            paleta.forEach(color => {
+                const boton = document.createElement("button");
+                boton.className = "color";
+                boton.style.background = color;
+                boton.setAttribute("aria-label", "Elegir color");
+
+                if (color === seleccionado) {
+                    boton.classList.add("activo");
+                }
+
+                boton.onclick = () => {
+                    seleccionado = color;
+                    document.querySelectorAll(".color").forEach(b => {
+                        b.classList.remove("activo");
+                    });
+                    boton.classList.add("activo");
+                    quitarMarco();
+                    document.getElementById("estado").textContent =
+                        "Color seleccionado. ¡A pintar!";
+                };
+
+                contenedor.appendChild(boton);
+            });
+        }
+
+        function pintar(x, y) {
+            if (conMarco) return;
+
+            const rect = lienzo.getBoundingClientRect();
+            const c = Math.floor((x - rect.left) / rect.width * n);
+            const f = Math.floor((y - rect.top) / rect.height * n);
+
+            if (f < 0 || f >= n || c < 0 || c >= n) return;
+
+            const simbolo = dibujo[f][c] || ".";
+
+            if (simbolo === "." || simbolo === "D" || simbolo === "O") {
+                return;
+            }
+
+            pintado[clave(f,c)] = seleccionado;
+            dibujar(ctx, false);
+        }
+
+        lienzo.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            pintar(e.clientX, e.clientY);
+        });
+
+        function borrarTodo() {
+            pintado = {};
+            quitarMarco();
+            dibujar(ctx, false);
+            document.getElementById("estado").textContent =
+                "¡Listo! Puedes empezar de nuevo.";
+        }
+
+        function alternarMarco() {
+            conMarco = true;
+            document.getElementById("tablero").classList.add("marco");
+            document.getElementById("estado").textContent =
+                "¡Tu obra ya tiene su marco!";
+        }
+
+        function quitarMarco() {
+            conMarco = false;
+            document.getElementById("tablero").classList.remove("marco");
+        }
+
+        function descargar() {
+            const salida = document.createElement("canvas");
+            salida.width = 700;
+            salida.height = 780;
+
+            const s = salida.getContext("2d");
+
+            s.fillStyle = "#F1E8D5";
+            s.fillRect(0, 0, 700, 780);
+
+            s.fillStyle = "#C9A96A";
+            s.fillRect(55, 55, 590, 590);
+
+            s.fillStyle = "#FFF9ED";
+            s.fillRect(75, 75, 550, 550);
+
+            s.drawImage(lienzo, 90, 90, 520, 520);
+
+            s.fillStyle = "#263F32";
+            s.font = "bold 25px Georgia";
+            s.textAlign = "center";
+            s.fillText("Mi pequeño zorrito", 350, 700);
+
+            s.font = "17px Georgia";
+            s.fillStyle = "#766B58";
+            s.fillText("Una creación especial", 350, 730);
+
+            const enlace = document.createElement("a");
+            enlace.download = "mi_zorrito.png";
+            enlace.href = salida.toDataURL("image/png");
+            enlace.click();
+
+            document.getElementById("estado").textContent =
+                "¡Tu dibujo está listo para guardar!";
+        }
+
+        crearPaleta();
+        dibujarTodo();
         </script>
         </body>
         </html>
-        """, height=850, scrolling=False)
+        """
+
+        html_dia8 = html_dia8.replace(
+            "__IMAGEN_REFERENCIA__",
+            imagen_referencia
+        )
+
+        st.components.v1.html(
+            html_dia8,
+            height=1050,
+            scrolling=True
+        )
+
 
 
     # =========================
