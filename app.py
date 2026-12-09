@@ -1903,7 +1903,6 @@ elif st.session_state.pantalla == "dia":
         });
 
         // Controles para computadora: haz clic en el tablero y usa las flechas
-        const canvas = document.getElementById("board");
         canvas.addEventListener("pointerdown", () => canvas.focus());
 
         window.addEventListener("keydown", e => {
@@ -1949,8 +1948,7 @@ elif st.session_state.pantalla == "dia":
             height=780,
             scrolling=False
         )
-
-
+    
     # =========================
     # DÍA 5 - 
     # =========================
@@ -3700,7 +3698,7 @@ elif st.session_state.pantalla == "dia":
             word-spacing:normal !important;
             text-align:left;
             direction:ltr;
-            white-space:pre;
+            white-space:normal;
             margin:8px 0;
             outline:none;
             opacity:1;
@@ -4334,42 +4332,14 @@ elif st.session_state.pantalla == "dia":
                 .replace(/\s+/g," ");
         }
 
-        // FORMATEAR AUTOMÁTICAMENTE LAS FRASES
         const answerInput = document.getElementById("writtenAnswer");
-
-        answerInput.addEventListener("input", function() {
-            let original = this.value;
-            let compact = original.replace(/\s/g,"");
-            let lower = compact.toLowerCase();
-            let formatted = original;
-
-            if(lower.startsWith("michiamo")) {
-                formatted = "Mi chiamo " + compact.slice(8);
-            }
-            else if(lower.startsWith("vorrei")) {
-                formatted = "Vorrei " + compact.slice(6);
-            }
-            else if(lower.startsWith("lastazione")) {
-                formatted = "La stazione " + compact.slice(10);
-            }
-
-            if(formatted !== original) {
-                let cursorAtEnd = this.selectionStart === original.length;
-
-                this.value = formatted;
-
-                if(cursorAtEnd) {
-                    this.setSelectionRange(formatted.length,formatted.length);
-                }
-            }
-        });
 
         function checkWrittenAnswer() {
             let npc=npcs[current];
 
             let input=document.getElementById("writtenAnswer");
             let answer=normalize(input.value);
-            let compact=answer.replace(/\s/g,"");
+            let compact=answer.replace(/\s+/g,"");
 
             let feedback=document.getElementById("writeFeedback");
 
@@ -4460,8 +4430,6 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia9, height=850, scrolling=True)
-
-
     # =========================
     # RESTO DE LOS DÍAS
     # =========================
