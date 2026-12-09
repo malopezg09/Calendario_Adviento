@@ -2504,6 +2504,11 @@ elif st.session_state.pantalla == "dia":
     #--------------------------------
     elif dia == 8:
 
+        referencia_path = Path(__file__).parent / "Referencia_zorrito.jpg"
+        referencia_base64 = base64.b64encode(
+            referencia_path.read_bytes()
+        ).decode("utf-8")
+
         st.components.v1.html(r"""
         <!DOCTYPE html>
         <html lang="es">
@@ -2755,7 +2760,7 @@ elif st.session_state.pantalla == "dia":
 
                 <img
                     alt="Zorrito sentado con bufanda verde"
-                    src="data:image/jpeg;base64,Referencia_zorrito.jpg"
+                    src="data:image/jpeg;base64,BASE64_REFERENCIA"
                 >
             </div>
 
@@ -2850,9 +2855,6 @@ elif st.session_state.pantalla == "dia":
         let erasing = false;
         let painted = {};
 
-        // Silueta del zorrito pixel art.
-        // Cada letra representa una parte del dibujo.
-
         const sprite = [
             "........................",
             "........................",
@@ -2889,12 +2891,10 @@ elif st.session_state.pantalla == "dia":
                     const key = x + "," + y;
                     mask.add(key);
 
-                    // Contorno, ojos y detalles oscuros fijos.
                     if (letter === "B") {
                         fixed[key] = colors.B;
                     }
 
-                    // Brillitos de los ojos.
                     if (letter === "W") {
                         fixed[key] = colors.W;
                     }
@@ -2902,7 +2902,6 @@ elif st.session_state.pantalla == "dia":
             });
         });
 
-        // Crear la paleta.
         const palette = document.getElementById("palette");
 
         paletteColors.forEach(color => {
@@ -2935,7 +2934,6 @@ elif st.session_state.pantalla == "dia":
             palette.appendChild(button);
         });
 
-        // Dibujar cuadrícula.
         function drawGrid(target, framedMode = false) {
             const c = target.getContext("2d");
 
@@ -2988,7 +2986,6 @@ elif st.session_state.pantalla == "dia":
             }
         }
 
-        // Pintar con mouse o pantalla táctil.
         function paintAt(e) {
             const rect = canvas.getBoundingClientRect();
 
@@ -3037,7 +3034,6 @@ elif st.session_state.pantalla == "dia":
             drawing = false;
         });
 
-        // Herramienta de pintura.
         document.getElementById("paintTool").onclick = () => {
             erasing = false;
 
@@ -3048,7 +3044,6 @@ elif st.session_state.pantalla == "dia":
                 .classList.remove("active");
         };
 
-        // Herramienta de borrado.
         document.getElementById("eraseTool").onclick = () => {
             erasing = true;
 
@@ -3059,13 +3054,11 @@ elif st.session_state.pantalla == "dia":
                 .classList.remove("active");
         };
 
-        // Borrar todo.
         document.getElementById("clearButton").onclick = () => {
             painted = {};
             drawGrid(canvas);
         };
 
-        // Mostrar dibujo enmarcado.
         document.getElementById("frameButton").onclick = () => {
             drawGrid(framed, true);
 
@@ -3094,7 +3087,6 @@ elif st.session_state.pantalla == "dia":
                 .style.display = "flex";
         };
 
-        // Volver a colorear.
         document.getElementById("backButton").onclick = () => {
             document.getElementById("frameView")
                 .classList.remove("visible");
@@ -3121,7 +3113,6 @@ elif st.session_state.pantalla == "dia":
                 .style.display = "none";
         };
 
-        // Descargar imagen.
         document.getElementById("downloadButton").onclick = () => {
             const link = document.createElement("a");
 
@@ -3140,9 +3131,8 @@ elif st.session_state.pantalla == "dia":
         </html>
         """.replace(
             "BASE64_REFERENCIA",
-            "PEGA_AQUI_LA_IMAGEN_BASE64"
+            referencia_base64
         ), height=1050, scrolling=True)
-
 
 
     # =========================
