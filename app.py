@@ -4493,4 +4493,3 @@ if regresar:
 
     st.session_state.pantalla = "calendario"
     st.rerun()
-```[cite: 1]
