@@ -1343,7 +1343,6 @@ elif st.session_state.pantalla == "dia":
     # =========================
     # DÍA 4 - MINI QUIZ
     # =========================
-
     elif dia == 4:
 
         st.markdown("""
@@ -1945,8 +1944,8 @@ elif st.session_state.pantalla == "dia":
 
         st.components.v1.html(
             juego,
-            height=780,
-            scrolling=False
+            height=940,
+            scrolling=True
         )
     
     # =========================
