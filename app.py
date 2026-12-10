@@ -3583,10 +3583,21 @@ elif st.session_state.pantalla == "dia":
             border:2px solid #E8D5AE;
             background:#C9A96A;
             color:#142A21;
-            padding:14px;
+            padding:12px 16px;
             border-radius:10px;
             font-weight:bold;
             font-size:14px;
+            cursor:pointer;
+        }
+
+        .secondary-btn {
+            border:2px solid #C9A96A;
+            background:#304C3B;
+            color:#F1E8D5;
+            padding:10px 14px;
+            border-radius:10px;
+            font-weight:bold;
+            font-size:13px;
             cursor:pointer;
         }
 
@@ -3606,7 +3617,7 @@ elif st.session_state.pantalla == "dia":
 
         .box {
             width:100%;
-            max-width:400px;
+            max-width:420px;
             background:#20392D;
             border:3px solid #C9A96A;
             border-radius:14px;
@@ -3641,6 +3652,66 @@ elif st.session_state.pantalla == "dia":
         }
 
         .answer:disabled { opacity:.55; }
+
+        .phrase-box {
+            min-height:48px;
+            background:#F1E8D5;
+            color:#142A21;
+            border:2px solid #C9A96A;
+            border-radius:9px;
+            padding:10px 12px;
+            margin:10px 0;
+            font-size:16px;
+            font-weight:bold;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            flex-wrap:wrap;
+            gap:6px;
+            text-align:center;
+        }
+
+        .placeholder-text {
+            color:#657366;
+            font-size:14px;
+            font-weight:normal;
+        }
+
+        .word-bank {
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:8px;
+            margin:12px 0;
+        }
+
+        .word-btn {
+            padding:9px 12px;
+            border:2px solid #C9A96A;
+            border-radius:8px;
+            background:#304C3B;
+            color:#F1E8D5;
+            font-weight:bold;
+            font-size:14px;
+            cursor:pointer;
+        }
+
+        .word-btn:hover:not(:disabled) {
+            background:#486A54;
+        }
+
+        .word-btn:disabled {
+            opacity:0.35;
+            cursor:default;
+        }
+
+        .dialogue-actions {
+            display:flex;
+            justify-content:center;
+            gap:8px;
+            flex-wrap:wrap;
+            margin-top:10px;
+        }
 
         #feedback, #writeFeedback {
             min-height:30px;
@@ -3679,39 +3750,6 @@ elif st.session_state.pantalla == "dia":
             margin:10px 0;
             text-align:left;
             line-height:1.5;
-        }
-
-        .write {
-            display:block;
-            width:100%;
-            min-width:0;
-            box-sizing:border-box;
-            padding:13px;
-            border:2px solid #C9A96A;
-            border-radius:9px;
-            background:#F1E8D5;
-            color:#142A21 !important;
-            font-size:18px !important;
-            font-family:Arial,sans-serif !important;
-            font-weight:normal !important;
-            letter-spacing:normal !important;
-            word-spacing:normal !important;
-            text-align:left;
-            direction:ltr;
-            white-space:normal;
-            margin:8px 0;
-            outline:none;
-            opacity:1;
-            -webkit-text-fill-color:#142A21;
-        }
-
-        .write::placeholder {
-            color:#657366;
-            opacity:1;
-        }
-
-        .write:focus {
-            border-color:#E8D5AE;
         }
 
         @media(max-width:420px) {
@@ -3805,20 +3843,21 @@ elif st.session_state.pantalla == "dia":
 
                         <div class="hint" id="npcHint"></div>
 
-                        <input
-                            id="writtenAnswer"
-                            class="write"
-                            type="text"
-                            placeholder="Scrivi qui la tua risposta..."
-                            autocomplete="off"
-                            autocorrect="off"
-                            spellcheck="false"
-                            autocapitalize="off"
-                        >
+                        <div class="phrase-box" id="builtPhrase"></div>
 
-                        <button class="action" onclick="checkWrittenAnswer()">
-                            INVIA RISPOSTA ✦
-                        </button>
+                        <div class="word-bank" id="wordBank"></div>
+
+                        <div class="dialogue-actions">
+                            <button class="secondary-btn" type="button" onclick="undoLastWord()">
+                                ↩ Quitar última
+                            </button>
+                            <button class="secondary-btn" type="button" onclick="clearBuiltPhrase()">
+                                ⌫ Borrar
+                            </button>
+                            <button class="action" type="button" onclick="checkBuiltPhrase()">
+                                INVIA RISPOSTA ✦
+                            </button>
+                        </div>
 
                         <div id="writeFeedback"></div>
                     </div>
@@ -3880,6 +3919,7 @@ elif st.session_state.pantalla == "dia":
         let activeQuiz = false;
         let nearPlace = -1;
         let mode = 1;
+        let selectedWords = [];
 
         const places = [
             {
@@ -3924,9 +3964,11 @@ elif st.session_state.pantalla == "dia":
                 name:"Luca",
                 italian:"«Ciao! Come ti chiami?»",
                 spanish:"¡Hola! ¿Cómo te llamas?",
-                task:"Responde escribiendo tu nombre en italiano.",
+                task:"Arma tu respuesta en italiano tocando las palabras.",
                 hint:"💡 Pista: empieza con «Mi chiamo...»",
-                type:"name",
+                words:["Mi", "chiamo", "Antonio", "Vorrei", "un", "gelato"],
+                correctPrefix:"mi chiamo",
+                minWords:3,
                 success:"«Piacere di conoscerti!» — ¡Encantado de conocerte!"
             },
             {
@@ -3935,9 +3977,11 @@ elif st.session_state.pantalla == "dia":
                 name:"Marco — Il gelataio",
                 italian:"«Cosa desideri?»",
                 spanish:"¿Qué deseas?",
-                task:"Pide algo que quieras en italiano.",
+                task:"Pide un helado en italiano tocando las palabras.",
                 hint:"💡 Pista: empieza con «Vorrei...» (Quisiera...)",
-                type:"gelato",
+                words:["Vorrei", "un", "gelato", "Mi", "chiamo", "stazione"],
+                correctPrefix:"vorrei",
+                minWords:2,
                 success:"«Ecco il tuo ordine!» — ¡Aquí tienes tu pedido!"
             },
             {
@@ -3946,9 +3990,11 @@ elif st.session_state.pantalla == "dia":
                 name:"Sofia — La viaggiatrice",
                 italian:"«Scusa, dove si trova la stazione?»",
                 spanish:"Disculpa, ¿dónde está la estación?",
-                task:"Responde indicando dónde está la estación.",
+                task:"Indica dónde está la estación tocando las palabras.",
                 hint:"💡 Pista: empieza con «La stazione...»",
-                type:"station",
+                words:["La", "stazione", "è", "qui", "Vorrei", "ciao"],
+                correctPrefix:"la stazione",
+                minWords:2,
                 success:"«Grazie mille!» — ¡Muchas gracias!"
             }
         ];
@@ -4148,7 +4194,7 @@ elif st.session_state.pantalla == "dia":
 
             if(k==="enter" &&
                 document.getElementById("dialogue").classList.contains("show")) {
-                checkWrittenAnswer();
+                checkBuiltPhrase();
             }
         });
 
@@ -4293,106 +4339,115 @@ elif st.session_state.pantalla == "dia":
             player.y=315;
 
             document.getElementById("hint").textContent=
-                "NIVEL 2: Acércate a cada personaje, habla con él y escribe tu respuesta en italiano.";
+                "NIVEL 2: Acércate a cada personaje y arma tu respuesta en italiano tocando las palabras.";
 
             document.getElementById("keys").textContent="0";
             document.getElementById("score").textContent=score;
         }
 
-        // NIVEL 2: CONVERSACIONES
+        // NIVEL 2: ARMAR FRASES TOCANDO PALABRAS
+        function renderWordBank(npc) {
+            const bank = document.getElementById("wordBank");
+            bank.innerHTML = "";
+
+            npc.words.forEach((word, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "word-btn";
+                btn.textContent = word;
+                btn.disabled = selectedWords.some(item => item.index === idx);
+                btn.onclick = () => {
+                    selectedWords.push({ index: idx, word: word });
+                    renderBuiltPhrase();
+                    renderWordBank(npc);
+                };
+                bank.appendChild(btn);
+            });
+        }
+
+        function renderBuiltPhrase() {
+            const box = document.getElementById("builtPhrase");
+            if (selectedWords.length === 0) {
+                box.innerHTML = '<span class="placeholder-text">Toca las palabras para formar tu respuesta...</span>';
+                return;
+            }
+            box.textContent = selectedWords.map(item => item.word).join(" ");
+        }
+
+        function undoLastWord() {
+            if (selectedWords.length === 0) return;
+            selectedWords.pop();
+            renderBuiltPhrase();
+            renderWordBank(npcs[current]);
+        }
+
+        function clearBuiltPhrase() {
+            selectedWords = [];
+            renderBuiltPhrase();
+            renderWordBank(npcs[current]);
+            document.getElementById("writeFeedback").textContent = "";
+        }
+
         function openDialogue(n) {
-            activeQuiz=true;
+            activeQuiz = true;
+            selectedWords = [];
 
-            let npc=npcs[n];
+            let npc = npcs[n];
 
-            document.getElementById("npcIcon").textContent=npc.icon;
-            document.getElementById("npcName").textContent=npc.name;
-            document.getElementById("npcItalian").textContent=npc.italian;
-            document.getElementById("npcSpanish").textContent=npc.spanish;
-            document.getElementById("npcTask").textContent=npc.task;
-            document.getElementById("npcHint").textContent=npc.hint;
+            document.getElementById("npcIcon").textContent = npc.icon;
+            document.getElementById("npcName").textContent = npc.name;
+            document.getElementById("npcItalian").textContent = npc.italian;
+            document.getElementById("npcSpanish").textContent = npc.spanish;
+            document.getElementById("npcTask").textContent = npc.task;
+            document.getElementById("npcHint").textContent = npc.hint;
+            document.getElementById("writeFeedback").textContent = "";
 
-            document.getElementById("writtenAnswer").value="";
-            document.getElementById("writeFeedback").textContent="";
+            renderBuiltPhrase();
+            renderWordBank(npc);
 
             document.getElementById("dialogue").classList.add("show");
-
-            setTimeout(()=>{
-                document.getElementById("writtenAnswer").focus();
-            },100);
         }
 
-        function normalize(value) {
-            return value
-                .toLowerCase()
-                .trim()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g,"")
-                .replace(/[.,!?¿¡]/g,"")
-                .replace(/\s+/g," ");
-        }
+        function checkBuiltPhrase() {
+            let npc = npcs[current];
+            let feedback = document.getElementById("writeFeedback");
 
-        const answerInput = document.getElementById("writtenAnswer");
-
-        function checkWrittenAnswer() {
-            let npc=npcs[current];
-
-            let input=document.getElementById("writtenAnswer");
-            let answer=normalize(input.value);
-            let compact=answer.replace(/\s+/g,"");
-
-            let feedback=document.getElementById("writeFeedback");
-
-            if(!answer) {
-                feedback.textContent="✏️ ¡Escribe tu respuesta primero!";
+            if (selectedWords.length === 0) {
+                feedback.textContent = "✏️ ¡Toca las palabras para armar tu respuesta primero!";
                 return;
             }
 
-            let correct=false;
+            let built = selectedWords.map(item => item.word).join(" ").toLowerCase().trim();
+            let validStart = built.startsWith(npc.correctPrefix);
+            let enoughWords = selectedWords.length >= npc.minWords;
 
-            if(npc.type==="name") {
-                correct=compact.startsWith("michiamo") && compact.length>8;
-            }
-            else if(npc.type==="gelato") {
-                correct=compact.startsWith("vorrei") && compact.length>6;
-            }
-            else if(npc.type==="station") {
-                correct=compact.startsWith("lastazione") && compact.length>10;
-            }
+            if (validStart && enoughWords) {
+                feedback.textContent = "✨ Perfetto! " + npc.success;
 
-            if(correct) {
-                feedback.textContent="✨ Perfetto! "+npc.success;
+                score += 150;
+                document.getElementById("score").textContent = score;
 
-                score+=150;
-
-                document.getElementById("score").textContent=score;
-
-                setTimeout(()=>{
-                    completed[current]=true;
+                setTimeout(() => {
+                    completed[current] = true;
                     current++;
 
                     document.getElementById("dialogue").classList.remove("show");
+                    document.getElementById("keys").textContent = current;
+                    selectedWords = [];
+                    activeQuiz = false;
 
-                    document.getElementById("keys").textContent=current;
-
-                    activeQuiz=false;
-
-                    if(current<3) {
-                        document.getElementById("hint").textContent=
+                    if (current < 3) {
+                        document.getElementById("hint").textContent =
                             "¡Conversación completada! Busca al siguiente personaje.";
-                    }
-                    else {
-                        document.getElementById("hint").textContent=
+                    } else {
+                        document.getElementById("hint").textContent =
                             "¡Has hablado con todos! ¡Misión completada!";
-
                         document.getElementById("final").classList.add("show");
                     }
-
-                },1400);
-
+                }, 1400);
             } else {
-                feedback.textContent=
-                    "❌ ¡Inténtalo otra vez! Recuerda comenzar con la pista.";
+                feedback.textContent =
+                    "❌ ¡Inténtalo otra vez! Revisa la pista y completa la frase.";
             }
         }
 
@@ -4401,6 +4456,7 @@ elif st.session_state.pantalla == "dia":
             current=0;
             score=0;
             mode=1;
+            selectedWords=[];
 
             completed=[false,false,false];
 
@@ -4430,6 +4486,7 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia9, height=850, scrolling=True)
+        
     # =========================
     # RESTO DE LOS DÍAS
     # =========================
