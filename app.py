@@ -5014,9 +5014,7 @@ elif st.session_state.pantalla == "dia":
 
     #---------------------
     # =========================
-    # DÍA 11 - DESACTIVA LA BOMBA
-    # =========================
-    # DÍA 11 - DESACTIVA LA BOMBA (1 MIN / DIFÍCIL)
+    # DÍA 11 - DESACTIVA LA BOMBA (1 MIN / MUY DIFÍCIL)
     # =========================
     elif dia == 11:
 
@@ -5025,8 +5023,8 @@ elif st.session_state.pantalla == "dia":
             OPERACIÓN: DESACTIVAR LA BOMBA
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Solo tienes <b>1 minuto</b> y <b>5 pruebas</b> sin pistas fáciles.<br>
-            Un fallo o que se acabe el tiempo hará que explote y tumbe al búho.
+            Tienes <b>1 minuto</b> y <b>5 pruebas difíciles</b> con apenas un indicio.<br>
+            Un error o que el reloj llegue a cero hará que explote y tumbe al búho.
         </p>
         """, unsafe_allow_html=True)
 
@@ -5121,12 +5119,12 @@ elif st.session_state.pantalla == "dia":
             .bomb-icon {
                 font-size: 48px;
                 display: inline-block;
-                animation: bombPulse 1.1s infinite ease-in-out;
+                animation: bombPulse 1.05s infinite ease-in-out;
                 filter: drop-shadow(0 0 10px rgba(241, 212, 119, 0.35));
             }
 
             .bomb-icon.urgent {
-                animation: bombUrgent 0.3s infinite alternate;
+                animation: bombUrgent 0.28s infinite alternate;
                 filter: drop-shadow(0 0 15px rgba(224, 108, 117, 0.85));
             }
 
@@ -5186,7 +5184,14 @@ elif st.session_state.pantalla == "dia":
             .puzzle-title {
                 color: #E8D5AE;
                 font-size: 19px;
-                margin: 6px 0 8px;
+                margin: 6px 0 6px;
+            }
+
+            .subtle-clue {
+                color: #C9A96A;
+                font-size: 12px;
+                font-style: italic;
+                margin-bottom: 10px;
             }
 
             .puzzle-desc {
@@ -5696,7 +5701,7 @@ elif st.session_state.pantalla == "dia":
 
         function handleSeqClick(val, btn) {
             if (finished) return;
-            const expectedOrder = ["4", "1", "3", "2"];
+            const expectedOrder = ["3", "1", "4", "2"];
             const nextExpected = expectedOrder[seqClicks.length];
 
             if (val === nextExpected) {
@@ -5724,18 +5729,20 @@ elif st.session_state.pantalla == "dia":
             if (currentStep === 0) {
                 area.innerHTML = `
                     <div class="puzzle-title">Prueba 1: Cable de corte</div>
-                    <p class="puzzle-desc">Elige el cable correcto sin equivocarte:</p>
+                    <div class="subtle-clue">Indicio: no es el color del peligro ni del fuego</div>
+                    <p class="puzzle-desc">Corta el cable correcto:</p>
                     <div class="grid-2">
                         <button class="choice-btn" type="button" onclick="triggerExplosion()">🔴 Cable Carmesí</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">🟢 Cable Esmeralda</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟡 Cable Ámbar</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔵 Cable Zafiro</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟠 Cable Ámbar</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">🔵 Cable Zafiro</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟡 Cable Oro</button>
                     </div>
                 `;
             } else if (currentStep === 1) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 2: Secuencia exacta</div>
-                    <p class="puzzle-desc">Presiona en orden: <b>4 → 1 → 3 → 2</b></p>
+                    <div class="puzzle-title">Prueba 2: Secuencia de pulso</div>
+                    <div class="subtle-clue">Indicio: impar, primer nodo, mayor, segundo nodo</div>
+                    <p class="puzzle-desc">Activa los 4 nodos en orden: <b>3 → 1 → 4 → 2</b></p>
                     <div class="seq-status" id="seqStatus">Pulso registrado: 0 / 4</div>
                     <div class="grid-2">
                         <button class="choice-btn" type="button" onclick="handleSeqClick('1', this)">Nodo ①</button>
@@ -5746,35 +5753,38 @@ elif st.session_state.pantalla == "dia":
                 `;
             } else if (currentStep === 2) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 3: Cálculo rápido</div>
-                    <p class="puzzle-desc">¿Cuánto es <b>(7 × 4) − 9</b>?</p>
+                    <div class="puzzle-title">Prueba 3: Cálculo de precisión</div>
+                    <div class="subtle-clue">Indicio: resuelve el paréntesis antes que todo</div>
+                    <p class="puzzle-desc">¿Cuál es el resultado de <b>(9 − 4) × 6 + 3</b>?</p>
                     <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">17</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">19</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">21</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">23</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">30</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">33</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">36</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">42</button>
                     </div>
                 `;
             } else if (currentStep === 3) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 4: Siguiente en la serie</div>
-                    <p class="puzzle-desc">Completa la serie: <b>2, 6, 12, 20, ?</b></p>
+                    <div class="puzzle-title">Prueba 4: Patrón numérico</div>
+                    <div class="subtle-clue">Indicio: cada salto suma 3 más que el anterior</div>
+                    <p class="puzzle-desc">¿Qué número sigue en <b>1, 4, 10, 19, ?</b>?</p>
                     <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">26</button>
                         <button class="choice-btn" type="button" onclick="triggerExplosion()">28</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">30</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">31</button>
                         <button class="choice-btn" type="button" onclick="triggerExplosion()">32</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">34</button>
                     </div>
                 `;
             } else if (currentStep === 4) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 5: Cierre del detonador</div>
-                    <p class="puzzle-desc">Elige la acción correcta para cortar el circuito:</p>
+                    <div class="puzzle-title">Prueba 5: Corte final</div>
+                    <div class="subtle-clue">Indicio: corta lo que bloquea, no lo que inyecta</div>
+                    <p class="puzzle-desc">Elige la acción que detiene el detonador:</p>
                     <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">⚡ Puente directo</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔥 Sobrevoltaje</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">✂️ Aislar núcleo</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">💥 Descarga total</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">⚡ Inyectar pulso</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">✂️ Cortar línea</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔥 Elevar tensión</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">💥 Forzar carga</button>
                     </div>
                 `;
             }
@@ -5807,7 +5817,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia11, height=790, scrolling=True)
+        st.components.v1.html(html_dia11, height=800, scrolling=True)
         
     # =========================
     # RESTO DE LOS DÍAS
