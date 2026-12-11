@@ -6008,7 +6008,7 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia11, height=760, scrolling=True)
 
    # =========================
-    # DÍA 12 - COCINA TRANQUILA (ZORRITO + BUHITO SVG + MORDISCOS)
+    # DÍA 12 - COCINA TRANQUILA (BATIDORA CON INGREDIENTES + HORNO VISIBLE + MORDISCOS)
     # =========================
     elif dia == 12:
 
@@ -6017,7 +6017,7 @@ elif st.session_state.pantalla == "dia":
             DÍA 12: COCINA TRANQUILA PARA DOS
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Elige un postre, mézclalo en la batidora, hornalo con calma y compártelo con el buhito.
+            Elige un postre, mete los ingredientes en la batidora, hornéalo con calma y compártelo con el buhito.
         </p>
         """, unsafe_allow_html=True)
 
@@ -6040,7 +6040,7 @@ elif st.session_state.pantalla == "dia":
             }
 
             .game-wrap {
-                max-width: 720px;
+                max-width: 740px;
                 margin: auto;
                 padding: 8px;
             }
@@ -6095,11 +6095,11 @@ elif st.session_state.pantalla == "dia":
 
             .play-area {
                 display: grid;
-                grid-template-columns: 1fr 1.15fr;
+                grid-template-columns: 1fr 1.2fr;
                 gap: 12px;
             }
 
-            @media (max-width: 620px) {
+            @media (max-width: 640px) {
                 .play-area {
                     grid-template-columns: 1fr;
                 }
@@ -6196,7 +6196,7 @@ elif st.session_state.pantalla == "dia":
                 background: #0E1D17;
                 border: 1.5px solid #806039;
                 border-radius: 12px;
-                padding: 10px;
+                padding: 10px 8px;
             }
 
             .machine-title {
@@ -6206,28 +6206,53 @@ elif st.session_state.pantalla == "dia":
                 margin-bottom: 4px;
             }
 
-            .m-icon {
-                font-size: 34px;
-                display: inline-block;
-                line-height: 1.1;
+            .svg-station {
+                width: 118px;
+                height: 92px;
+                margin: 0 auto;
+                display: flex;
+                align-items: center;
+                justify-content: center;
             }
 
-            .spin-anim {
-                animation: spinBeat 0.45s infinite ease-in-out;
+            .mixer-whip-spin {
+                transform-origin: 60px 32px;
+                animation: whipSpin 0.42s linear infinite;
             }
 
-            @keyframes spinBeat {
-                0%, 100% { transform: rotate(-10deg) scale(1.05); }
-                50% { transform: rotate(10deg) scale(1.1); }
+            @keyframes whipSpin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
             }
 
-            .glow-anim {
-                animation: bakePulse 0.55s infinite alternate;
+            .bowl-wobble {
+                transform-origin: 60px 64px;
+                animation: bowlShake 0.45s ease-in-out infinite;
             }
 
-            @keyframes bakePulse {
-                from { transform: scale(1); filter: drop-shadow(0 0 3px #FF9E2C); }
-                to { transform: scale(1.08); filter: drop-shadow(0 0 12px #FF6A3D); }
+            @keyframes bowlShake {
+                0%, 100% { transform: rotate(0deg); }
+                25% { transform: rotate(-3deg); }
+                75% { transform: rotate(3deg); }
+            }
+
+            .tray-slide-in {
+                animation: slideIntoOven 0.85s ease forwards;
+            }
+
+            @keyframes slideIntoOven {
+                0% { transform: translate(-45px, 14px); opacity: 0.5; }
+                70% { transform: translate(0px, 0px); opacity: 1; }
+                100% { transform: translate(0px, 0px); opacity: 1; }
+            }
+
+            .oven-heat-glow {
+                animation: heatPulse 0.6s alternate infinite;
+            }
+
+            @keyframes heatPulse {
+                from { opacity: 0.35; }
+                to { opacity: 0.9; }
             }
 
             .prog-wrap {
@@ -6237,7 +6262,7 @@ elif st.session_state.pantalla == "dia":
                 border: 1px solid #6E532F;
                 border-radius: 999px;
                 overflow: hidden;
-                margin: 7px 0;
+                margin: 6px 0;
             }
 
             .prog-bar {
@@ -6252,7 +6277,7 @@ elif st.session_state.pantalla == "dia":
                 color: #F5E8D3;
                 border: 1.5px solid #C9A96A;
                 border-radius: 9px;
-                padding: 7px 11px;
+                padding: 7px 10px;
                 font-family: Georgia, serif;
                 font-size: 12px;
                 font-weight: bold;
@@ -6357,9 +6382,10 @@ elif st.session_state.pantalla == "dia":
                 <!-- Derecha: batidora, horno y mesa con zorrito + buhito -->
                 <div class="box">
                     <div class="appliances">
+                        <!-- Batidora SVG con ingredientes dentro -->
                         <div class="machine">
                             <div class="machine-title">BATIDORA</div>
-                            <div class="m-icon" id="mixerIcon">🥣</div>
+                            <div class="svg-station" id="mixerVisual"></div>
                             <div class="prog-wrap">
                                 <div class="prog-bar" id="mixBar"></div>
                             </div>
@@ -6368,9 +6394,10 @@ elif st.session_state.pantalla == "dia":
                             <button class="btn-ui" type="button" onclick="resetStation()">↺ Limpiar</button>
                         </div>
 
+                        <!-- Horno SVG donde entra la comida -->
                         <div class="machine">
                             <div class="machine-title">HORNO</div>
-                            <div class="m-icon" id="ovenIcon">🔥</div>
+                            <div class="svg-station" id="ovenVisual"></div>
                             <div class="prog-wrap">
                                 <div class="prog-bar" id="bakeBar"></div>
                             </div>
@@ -6384,26 +6411,20 @@ elif st.session_state.pantalla == "dia":
                             <!-- Zorrito bonito en SVG -->
                             <div class="char-slot" id="foxSlot">
                                 <svg width="86" height="86" viewBox="0 0 100 100" aria-label="Zorrito">
-                                    <!-- Orejas -->
                                     <polygon points="18,42 12,10 42,26" fill="#E87A3E" stroke="#5A2812" stroke-width="3" stroke-linejoin="round"/>
                                     <polygon points="21,36 17,17 36,27" fill="#FFF3E2"/>
                                     <polygon points="82,42 88,10 58,26" fill="#E87A3E" stroke="#5A2812" stroke-width="3" stroke-linejoin="round"/>
                                     <polygon points="79,36 83,17 64,27" fill="#FFF3E2"/>
-                                    <!-- Cabeza -->
                                     <ellipse cx="50" cy="54" rx="34" ry="28" fill="#F28544" stroke="#5A2812" stroke-width="3"/>
-                                    <!-- Mejillas blancas -->
                                     <ellipse cx="33" cy="63" rx="14" ry="10" fill="#FFF8EE"/>
                                     <ellipse cx="67" cy="63" rx="14" ry="10" fill="#FFF8EE"/>
                                     <path d="M22,62 Q50,76 78,62 Q66,81 50,82 Q34,81 22,62 Z" fill="#FFF8EE"/>
-                                    <!-- Rubor -->
                                     <ellipse cx="27" cy="57" rx="5" ry="3" fill="#FF9AA2" opacity="0.7"/>
                                     <ellipse cx="73" cy="57" rx="5" ry="3" fill="#FF9AA2" opacity="0.7"/>
-                                    <!-- Ojos -->
                                     <circle cx="37" cy="49" r="4.5" fill="#2B1810"/>
                                     <circle cx="38.5" cy="47.5" r="1.5" fill="#FFFFFF"/>
                                     <circle cx="63" cy="49" r="4.5" fill="#2B1810"/>
                                     <circle cx="64.5" cy="47.5" r="1.5" fill="#FFFFFF"/>
-                                    <!-- Nariz y boca -->
                                     <ellipse cx="50" cy="59" rx="4.5" ry="3.2" fill="#2B1810"/>
                                     <path d="M44,65 Q50,70 56,65" fill="none" stroke="#5A2812" stroke-width="2.5" stroke-linecap="round"/>
                                 </svg>
@@ -6421,21 +6442,16 @@ elif st.session_state.pantalla == "dia":
                             <!-- Buhito tierno en SVG -->
                             <div class="char-slot" id="owlSlot">
                                 <svg width="82" height="86" viewBox="0 0 100 100" aria-label="Buhito">
-                                    <!-- Copetes -->
                                     <path d="M24,32 L18,16 L36,26" fill="#9B7EBD" stroke="#3A284C" stroke-width="3" stroke-linejoin="round"/>
                                     <path d="M76,32 L82,16 L64,26" fill="#9B7EBD" stroke="#3A284C" stroke-width="3" stroke-linejoin="round"/>
-                                    <!-- Cuerpo -->
                                     <ellipse cx="50" cy="55" rx="30" ry="32" fill="#A98BCD" stroke="#3A284C" stroke-width="3"/>
-                                    <!-- Barriguita crema -->
                                     <ellipse cx="50" cy="65" rx="19" ry="18" fill="#F6EFE2"/>
-                                    <!-- Ojos grandes -->
                                     <circle cx="38" cy="46" r="10.5" fill="#FFFDF7" stroke="#3A284C" stroke-width="2.5"/>
                                     <circle cx="62" cy="46" r="10.5" fill="#FFFDF7" stroke="#3A284C" stroke-width="2.5"/>
                                     <circle cx="39" cy="46" r="5" fill="#271A33"/>
                                     <circle cx="61" cy="46" r="5" fill="#271A33"/>
                                     <circle cx="40.5" cy="44.2" r="1.8" fill="#FFFFFF"/>
                                     <circle cx="62.5" cy="44.2" r="1.8" fill="#FFFFFF"/>
-                                    <!-- Piquito -->
                                     <polygon points="50,51 45,58 55,58" fill="#F4A236" stroke="#5A3410" stroke-width="2" stroke-linejoin="round"/>
                                 </svg>
                                 <span class="char-label">Buhito</span>
@@ -6455,7 +6471,7 @@ elif st.session_state.pantalla == "dia":
                         </div>
 
                         <div class="caption-line" id="captionLine">
-                            Elige una receta, agrega ingredientes y usa la batidora.
+                            Elige una receta, mete ingredientes en la batidora y luego hornéalo.
                         </div>
                     </div>
                 </div>
@@ -6487,14 +6503,14 @@ elif st.session_state.pantalla == "dia":
         };
 
         const ITEMS = [
-            { id: "huevos", label: "🥚 Huevos" },
-            { id: "harina", label: "🌾 Harina" },
-            { id: "leche", label: "🥛 Leche" },
-            { id: "mantequilla", label: "🧈 Mantequilla" },
-            { id: "queso_crema", label: "🧀 Queso crema" },
-            { id: "cafe", label: "☕ Café" },
-            { id: "limon", label: "🍋 Limón" },
-            { id: "arandanos", label: "🫐 Arándanos" }
+            { id: "huevos", label: "🥚 Huevos", color: "#FFE885" },
+            { id: "harina", label: "🌾 Harina", color: "#F7EED7" },
+            { id: "leche", label: "🥛 Leche", color: "#FFFFFF" },
+            { id: "mantequilla", label: "🧈 Mantequilla", color: "#F5C84C" },
+            { id: "queso_crema", label: "🧀 Queso crema", color: "#FFF6D6" },
+            { id: "cafe", label: "☕ Café", color: "#7A4928" },
+            { id: "limon", label: "🍋 Limón", color: "#E8D948" },
+            { id: "arandanos", label: "🫐 Arándanos", color: "#5D4E8C" }
         ];
 
         let currentKey = "limon";
@@ -6502,12 +6518,14 @@ elif st.session_state.pantalla == "dia":
         let mixPct = 0;
         let bakePct = 0;
         let readyToEat = false;
-        let bitesTaken = 0; // 0 a 4 mordiscos visuales
+        let bitesTaken = 0;
         let busy = false;
+        let isMixingNow = false;
+        let isBakingNow = false;
+        let batterInOven = false;
 
-        function getLabel(id) {
-            const it = ITEMS.find(x => x.id === id);
-            return it ? it.label : id;
+        function getItemMeta(id) {
+            return ITEMS.find(x => x.id === id) || { id, label: id, color: "#F1D477" };
         }
 
         function renderTabs() {
@@ -6541,6 +6559,89 @@ elif st.session_state.pantalla == "dia":
             });
         }
 
+        function renderMixerSvg() {
+            const wrap = document.getElementById("mixerVisual");
+            const slots = [
+                { x: 42, y: 58 },
+                { x: 60, y: 59 },
+                { x: 78, y: 58 },
+                { x: 48, y: 49 },
+                { x: 68, y: 49 },
+                { x: 58, y: 42 }
+            ];
+
+            let ingShapes = "";
+            const shown = addedItems.slice(-6);
+            shown.forEach((id, idx) => {
+                const pos = slots[idx] || { x: 60, y: 55 };
+                const meta = getItemMeta(id);
+                if (id === "arandanos") {
+                    ingShapes += `<circle cx="${pos.x}" cy="${pos.y}" r="4.5" fill="#5D4E8C" stroke="#2A1E47" stroke-width="1.2"/>`;
+                } else if (id === "limon") {
+                    ingShapes += `<circle cx="${pos.x}" cy="${pos.y}" r="5" fill="#F2E34B" stroke="#8C7B14" stroke-width="1.2"/>`;
+                } else if (id === "mantequilla" || id === "queso_crema") {
+                    ingShapes += `<rect x="${pos.x - 5}" y="${pos.y - 4}" width="10" height="7" rx="2" fill="${meta.color}" stroke="#7A5A28" stroke-width="1.1"/>`;
+                } else {
+                    ingShapes += `<circle cx="${pos.x}" cy="${pos.y}" r="5" fill="${meta.color}" stroke="#7A6542" stroke-width="1.1"/>`;
+                }
+            });
+
+            const mixLevelColor = mixPct >= 50 ? "#F4DC8B" : (addedItems.length > 0 ? "#EFE4C8" : "transparent");
+            const bowlClass = isMixingNow ? "bowl-wobble" : "";
+            const whipClass = isMixingNow ? "mixer-whip-spin" : "";
+
+            wrap.innerHTML = `
+                <svg width="118" height="90" viewBox="0 0 120 92">
+                    <!-- Brazo de la batidora -->
+                    <path d="M88,78 L88,20 L54,20 L54,32" fill="none" stroke="#C9A96A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="76" y="74" width="26" height="8" rx="3" fill="#8C6D46"/>
+
+                    <!-- Batidor giratorio -->
+                    <g class="${whipClass}">
+                        <line x1="60" y1="22" x2="60" y2="42" stroke="#E8D5AE" stroke-width="2.5"/>
+                        <path d="M52,32 Q60,46 68,32" fill="none" stroke="#FFF8E7" stroke-width="2"/>
+                    </g>
+
+                    <!-- Tazón con ingredientes entrando -->
+                    <g class="${bowlClass}">
+                        <path d="M28,46 Q60,82 92,46 Z" fill="#2A473A" stroke="#C9A96A" stroke-width="2.5" stroke-linejoin="round"/>
+                        ${addedItems.length > 0 ? `<path d="M33,54 Q60,76 87,54 L84,60 Q60,78 36,60 Z" fill="${mixLevelColor}" opacity="0.85"/>` : ""}
+                        ${ingShapes}
+                    </g>
+                </svg>
+            `;
+        }
+
+        function renderOvenSvg() {
+            const wrap = document.getElementById("ovenVisual");
+            const trayClass = batterInOven ? "tray-slide-in" : "";
+            const heatClass = isBakingNow ? "oven-heat-glow" : "";
+
+            wrap.innerHTML = `
+                <svg width="118" height="90" viewBox="0 0 120 92">
+                    <!-- Cuerpo del horno -->
+                    <rect x="20" y="14" width="80" height="68" rx="8" fill="#23382E" stroke="#C9A96A" stroke-width="2.5"/>
+                    <!-- Panel superior -->
+                    <rect x="26" y="20" width="68" height="10" rx="3" fill="#12211A"/>
+                    <circle cx="84" cy="25" r="3" fill="${isBakingNow ? '#FF6B35' : '#806039'}"/>
+
+                    <!-- Ventana interior -->
+                    <rect x="28" y="35" width="64" height="38" rx="5" fill="#101C16" stroke="#806039" stroke-width="2"/>
+
+                    <!-- Resplandor de calor al hornear -->
+                    <rect x="30" y="37" width="60" height="34" rx="4" fill="#FF7B29" opacity="${isBakingNow ? '0.28' : '0'}" class="${heatClass}"/>
+
+                    <!-- Mezcla / bandeja entrando al horno -->
+                    ${batterInOven ? `
+                        <g class="${trayClass}">
+                            <rect x="40" y="61" width="40" height="5" rx="2" fill="#C9A96A"/>
+                            <path d="M43,61 Q60,51 77,61 Z" fill="${bakePct >= 80 ? '#E8B86D' : '#F6E39C'}"/>
+                        </g>
+                    ` : ""}
+                </svg>
+            `;
+        }
+
         function renderRecipeNeeds() {
             const rec = RECIPES[currentKey];
             document.getElementById("recipeTitle").textContent = rec.name;
@@ -6550,7 +6651,7 @@ elif st.session_state.pantalla == "dia":
                 const has = addedItems.includes(id);
                 const span = document.createElement("span");
                 span.className = "need-pill" + (has ? " ready" : "");
-                span.textContent = (has ? "✓ " : "") + getLabel(id);
+                span.textContent = (has ? "✓ " : "") + getItemMeta(id).label;
                 pills.appendChild(span);
             });
             document.getElementById("bakeBtn").disabled = !(mixPct >= 100 && !readyToEat && !busy);
@@ -6562,31 +6663,34 @@ elif st.session_state.pantalla == "dia":
             mixPct = Math.max(0, mixPct - 15);
             document.getElementById("mixBar").style.width = mixPct + "%";
             document.getElementById("mixStatus").textContent = `${mixPct}% mezclada`;
+            renderMixerSvg();
             renderRecipeNeeds();
-            document.getElementById("captionLine").textContent = `Agregaste ${getLabel(id)}.`;
+            document.getElementById("captionLine").textContent = `Metiste ${getItemMeta(id).label} en la batidora.`;
         }
 
         function startMixing() {
             if (busy || readyToEat) return;
             if (addedItems.length === 0) {
-                document.getElementById("captionLine").textContent = "Pon al menos un ingrediente antes de batir.";
+                document.getElementById("captionLine").textContent = "Mete algún ingrediente en la batidora primero.";
                 return;
             }
             busy = true;
-            const icon = document.getElementById("mixerIcon");
-            icon.classList.add("spin-anim");
-            document.getElementById("captionLine").textContent = "Mezclando suavemente...";
+            isMixingNow = true;
+            renderMixerSvg();
+            document.getElementById("captionLine").textContent = "Batiendo suavemente...";
 
             const iv = setInterval(() => {
                 mixPct = Math.min(100, mixPct + 25);
                 document.getElementById("mixBar").style.width = mixPct + "%";
                 document.getElementById("mixStatus").textContent = `${mixPct}% mezclada`;
+                renderMixerSvg();
                 if (mixPct >= 100) {
                     clearInterval(iv);
-                    icon.classList.remove("spin-anim");
+                    isMixingNow = false;
                     busy = false;
+                    renderMixerSvg();
                     renderRecipeNeeds();
-                    document.getElementById("captionLine").textContent = "¡Listo para hornear!";
+                    document.getElementById("captionLine").textContent = "¡Mezcla lista! Ahora hornéalo.";
                 }
             }, 220);
         }
@@ -6594,29 +6698,33 @@ elif st.session_state.pantalla == "dia":
         function startBaking() {
             if (busy || mixPct < 100 || readyToEat) return;
             busy = true;
+            isBakingNow = true;
+            batterInOven = true;
             bakePct = 0;
             document.getElementById("bakeBtn").disabled = true;
-            const icon = document.getElementById("ovenIcon");
-            icon.classList.add("glow-anim");
-            document.getElementById("captionLine").textContent = "Horneando con calma...";
+            renderOvenSvg();
+            document.getElementById("captionLine").textContent = `Metiendo ${RECIPES[currentKey].name} al horno...`;
 
             const iv = setInterval(() => {
                 bakePct = Math.min(100, bakePct + 20);
                 document.getElementById("bakeBar").style.width = bakePct + "%";
                 document.getElementById("bakeStatus").textContent = `Horneando ${bakePct}%`;
+                renderOvenSvg();
                 if (bakePct >= 100) {
                     clearInterval(iv);
-                    icon.classList.remove("glow-anim");
+                    isBakingNow = false;
+                    batterInOven = false;
                     busy = false;
                     readyToEat = true;
                     bitesTaken = 0;
-                    document.getElementById("bakeStatus").textContent = "¡Horneado!";
+                    document.getElementById("bakeStatus").textContent = "¡Listo!";
                     document.getElementById("eatTogetherBtn").disabled = false;
                     document.getElementById("eatSoloBtn").disabled = false;
+                    renderOvenSvg();
                     renderDessertSvg();
-                    document.getElementById("captionLine").textContent = `¡${RECIPES[currentKey].name} listo! Hora de darle mordiscos.`;
+                    document.getElementById("captionLine").textContent = `¡${RECIPES[currentKey].name} horneado! Ya pueden darle mordiscos.`;
                 }
-            }, 250);
+            }, 260);
         }
 
         function renderDessertSvg() {
@@ -6625,7 +6733,7 @@ elif st.session_state.pantalla == "dia":
                 slot.innerHTML = `
                     <svg width="110" height="90" viewBox="0 0 120 100">
                         <ellipse cx="60" cy="78" rx="46" ry="11" fill="#E6DFD1" stroke="#8C7A5B" stroke-width="2.5"/>
-                        <text x="60" y="52" text-anchor="middle" fill="#C9A96A" font-size="11" font-family="Georgia,serif">En cocina</text>
+                        <text x="60" y="52" text-anchor="middle" fill="#C9A96A" font-size="11" font-family="Georgia,serif">Plato listo</text>
                     </svg>
                 `;
                 return;
@@ -6667,20 +6775,11 @@ elif st.session_state.pantalla == "dia":
                 `;
             }
 
-            // Mordiscos progresivos sobre el postre
             let biteMask = "";
-            if (bitesTaken >= 1) {
-                biteMask += `<circle cx="34" cy="52" r="11" fill="#0E1D17"/>`;
-            }
-            if (bitesTaken >= 2) {
-                biteMask += `<circle cx="85" cy="53" r="11" fill="#0E1D17"/>`;
-            }
-            if (bitesTaken >= 3) {
-                biteMask += `<circle cx="52" cy="46" r="12" fill="#0E1D17"/>`;
-            }
-            if (bitesTaken >= 4) {
-                biteMask += `<circle cx="68" cy="60" r="13" fill="#0E1D17"/>`;
-            }
+            if (bitesTaken >= 1) biteMask += `<circle cx="34" cy="52" r="11" fill="#0E1D17"/>`;
+            if (bitesTaken >= 2) biteMask += `<circle cx="85" cy="53" r="11" fill="#0E1D17"/>`;
+            if (bitesTaken >= 3) biteMask += `<circle cx="52" cy="46" r="12" fill="#0E1D17"/>`;
+            if (bitesTaken >= 4) biteMask += `<circle cx="68" cy="60" r="13" fill="#0E1D17"/>`;
 
             slot.innerHTML = `
                 <svg width="114" height="96" viewBox="0 0 120 100">
@@ -6737,6 +6836,9 @@ elif st.session_state.pantalla == "dia":
             readyToEat = false;
             bitesTaken = 0;
             busy = false;
+            isMixingNow = false;
+            isBakingNow = false;
+            batterInOven = false;
             document.getElementById("mixBar").style.width = "0%";
             document.getElementById("mixStatus").textContent = "0% mezclada";
             document.getElementById("bakeBar").style.width = "0%";
@@ -6744,9 +6846,11 @@ elif st.session_state.pantalla == "dia":
             document.getElementById("bakeBtn").disabled = true;
             document.getElementById("eatTogetherBtn").disabled = true;
             document.getElementById("eatSoloBtn").disabled = true;
+            renderMixerSvg();
+            renderOvenSvg();
             renderDessertSvg();
             renderRecipeNeeds();
-            document.getElementById("captionLine").textContent = "Agrega ingredientes a la batidora para empezar.";
+            document.getElementById("captionLine").textContent = "Mete ingredientes en la batidora para empezar.";
         }
 
         function cookNewBatch() {
@@ -6762,7 +6866,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia12, height=780, scrolling=True)
+        st.components.v1.html(html_dia12, height=790, scrolling=True)
    
     # =========================
     # RESTO DE LOS DÍAS
