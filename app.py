@@ -309,7 +309,7 @@ elif st.session_state.pantalla == "calendario":
 
             fecha_dia = date(2026, 12, dia)
 
-            disponible = True
+            disponible = fecha_actual >= fecha_dia
 
             with columnas[columna]:
 
