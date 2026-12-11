@@ -4485,6 +4485,543 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia9, height=850, scrolling=True)
+
+    #DIAAAAAAAAAAA 10
+    #--------------------------------------------------
+    elif dia == 10:
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:3px;">
+            CAZA DE ESTRELLAS
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Las estrellas rebotan por el cielo nocturno.<br>
+            Atrapa <b>20 estrellas</b> para desbloquear el mensaje secreto del Día 11.
+        </p>
+        """, unsafe_allow_html=True)
+
+        html_dia10 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            .wrap {
+                max-width: 560px;
+                margin: auto;
+                padding: 6px;
+            }
+
+            .hud {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                background: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                padding: 10px 14px;
+                margin-bottom: 10px;
+                font-size: 14px;
+                color: #E8D5AE;
+            }
+
+            .progress-track {
+                flex: 1;
+                height: 10px;
+                background: #142A21;
+                border: 1px solid #806039;
+                border-radius: 999px;
+                overflow: hidden;
+            }
+
+            .progress-fill {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, #C9A96A, #F1D477);
+                transition: width 0.25s ease;
+            }
+
+            canvas {
+                display: block;
+                width: 100%;
+                height: auto;
+                background: radial-gradient(circle at top, #1B3A2E 0%, #0E1D17 100%);
+                border: 2px solid #C9A96A;
+                border-radius: 14px;
+                box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+                cursor: pointer;
+                touch-action: none;
+            }
+
+            .phrase-banner {
+                min-height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #20392D;
+                border: 1px solid #C9A96A;
+                border-radius: 12px;
+                padding: 10px 14px;
+                margin-top: 10px;
+                color: #F1E8D5;
+                font-size: 15px;
+                line-height: 1.45;
+            }
+
+            .surprise-card {
+                display: none;
+                margin-top: 14px;
+                background: linear-gradient(145deg, #FFF9EC, #F4E6C8);
+                color: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 16px;
+                padding: 22px 18px;
+                box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+                animation: aparecerSorpresa 0.45s ease;
+            }
+
+            .surprise-card.show {
+                display: block;
+            }
+
+            @keyframes aparecerSorpresa {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            .surprise-card h3 {
+                margin: 8px 0 8px;
+                color: #641E28;
+                font-size: 22px;
+            }
+
+            .surprise-card p {
+                margin: 0 0 12px;
+                color: #20392D;
+                font-size: 15px;
+                line-height: 1.6;
+            }
+
+            .cipher-box {
+                background: #142A21;
+                color: #F1D477;
+                border: 1px dashed #C9A96A;
+                border-radius: 10px;
+                padding: 12px;
+                margin: 12px 0;
+                font-family: monospace;
+                font-size: 16px;
+                font-weight: bold;
+                letter-spacing: 1px;
+                word-break: break-word;
+            }
+
+            .decode-input {
+                width: 100%;
+                max-width: 360px;
+                padding: 10px 12px;
+                border: 2px solid #806039;
+                border-radius: 10px;
+                background: #FFFFFF;
+                color: #142A21;
+                font-family: Georgia, serif;
+                font-size: 15px;
+                text-align: center;
+                margin: 6px auto 10px;
+                display: block;
+            }
+
+            .btn-gold {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 10px;
+                padding: 9px 15px;
+                font-family: Georgia, serif;
+                font-size: 14px;
+                cursor: pointer;
+                margin: 4px;
+            }
+
+            .btn-gold:hover {
+                background: #842D38;
+            }
+
+            .btn-hint {
+                background: #20392D;
+                color: #E8D5AE;
+                border: 1px solid #806039;
+                border-radius: 10px;
+                padding: 9px 14px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+                cursor: pointer;
+                margin: 4px;
+            }
+
+            .feedback-msg {
+                min-height: 24px;
+                margin-top: 8px;
+                font-size: 14px;
+                font-weight: bold;
+                color: #641E28;
+            }
+
+            .unlocked-box {
+                display: none;
+                margin-top: 12px;
+                background: #20392D;
+                color: #F1E8D5;
+                border-radius: 12px;
+                padding: 14px;
+                border: 1px solid #C9A96A;
+            }
+
+            .unlocked-box.show {
+                display: block;
+            }
+
+            .unlocked-box p {
+                color: #F1E8D5;
+                margin: 0;
+            }
+
+            .btn-restart {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 10px;
+                padding: 10px 18px;
+                font-family: Georgia, serif;
+                font-size: 14px;
+                cursor: pointer;
+                margin-top: 12px;
+            }
+
+            .btn-restart:hover {
+                background: #842D38;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="hud">
+                <span>✦ <b id="caughtCount">0</b> / 20</span>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+                <span id="statusText">¡Atrápala!</span>
+            </div>
+
+            <canvas id="sky" width="560" height="420"></canvas>
+
+            <div class="phrase-banner" id="phraseBox">
+                Toca o haz clic sobre las estrellas que rebotan...
+            </div>
+
+            <div class="surprise-card" id="surpriseBox">
+                <div style="font-size:32px;">🔐✨</div>
+                <h3>Mensaje Secreto del Día 11</h3>
+                <p>
+                    Atrapaste las 20 estrellas. Descifra este mensaje para saber qué te espera mañana:
+                </p>
+
+                <div class="cipher-box" id="cipherText"></div>
+
+                <input
+                    type="text"
+                    id="secretInput"
+                    class="decode-input"
+                    placeholder="Escribe aquí el mensaje descifrado..."
+                    autocomplete="off"
+                >
+
+                <div>
+                    <button class="btn-gold" type="button" onclick="checkSecret()">
+                        Comprobar mensaje
+                    </button>
+                    <button class="btn-hint" type="button" onclick="showHint()">
+                        💡 Pista
+                    </button>
+                </div>
+
+                <div class="feedback-msg" id="decodeFeedback"></div>
+
+                <div class="unlocked-box" id="unlockedBox">
+                    <p>
+                        🎁 <b>¡Descifrado!</b> Mañana en el Día 11 te espera una sorpresa especial. ¡No te lo pierdas, mi amor! ♥
+                    </p>
+                </div>
+            </div>
+
+            <button class="btn-restart" type="button" onclick="resetGame()">
+                ↻ Jugar de nuevo
+            </button>
+        </div>
+
+        <script>
+        const canvas = document.getElementById("sky");
+        const ctx = canvas.getContext("2d");
+
+        const META = 20;
+        const NUM_ESTRELLAS = 7;
+
+        // Cada palabra está escrita al revés; cambia este texto y RESPUESTA_SECRETA a tu gusto
+        const MENSAJE_CIFRADO = "ET ARAPSE ANAÑAM NU OLAGER LAICEPSE";
+        const RESPUESTA_SECRETA = "te espera manana un regalo especial";
+        const PISTA_TEXTO = "Pista: cada palabra está escrita al revés (lee de derecha a izquierda palabra por palabra).";
+
+        const frases = [
+            "Cada momento contigo ilumina mis días.",
+            "Tu sonrisa siempre es mi favorita.",
+            "Qué bonito es coincidir contigo.",
+            "Me encanta cómo haces todo especial.",
+            "Un recuerdo más guardado en el corazón.",
+            "Gracias por estar y ser como eres.",
+            "Siempre encuentro paz cuando pienso en ti.",
+            "Cada detalle tuyo me enamora un poco más.",
+            "Seguimos sumando días bonitos.",
+            "La mitad del camino estelar completada.",
+            "Contigo hasta los días simples son mágicos.",
+            "Eres una de las mejores cosas que me han pasado.",
+            "Un abrazo tuyo lo arregla casi todo.",
+            "Qué suerte la mía de compartir esto contigo.",
+            "Ya casi llegamos a las 20 estrellas.",
+            "Cada risa tuya es un regalo.",
+            "Vamos por las últimas estrellas.",
+            "Casi listo... ¡solo faltan unas cuantas!",
+            "¡Penúltima estrella atrapada!",
+            "¡Veinte estrellas! Tu mensaje secreto está listo."
+        ];
+
+        const bgStars = Array.from({ length: 45 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.6 + 0.5,
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        let stars = [];
+        let caught = 0;
+        let finished = false;
+        let bursts = [];
+
+        document.getElementById("cipherText").textContent = MENSAJE_CIFRADO;
+
+        function normalizeText(str) {
+            return str
+                .toLowerCase()
+                .trim()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9\s]/g, "")
+                .replace(/\s+/g, " ");
+        }
+
+        function showHint() {
+            document.getElementById("decodeFeedback").textContent = PISTA_TEXTO;
+        }
+
+        function checkSecret() {
+            const val = normalizeText(document.getElementById("secretInput").value);
+            const expected = normalizeText(RESPUESTA_SECRETA);
+            const fb = document.getElementById("decodeFeedback");
+
+            if (!val) {
+                fb.textContent = "Escribe primero lo que descifraste.";
+                return;
+            }
+
+            if (val === expected) {
+                fb.textContent = "¡Correcto!";
+                document.getElementById("unlockedBox").classList.add("show");
+            } else {
+                fb.textContent = "Aún no coincide del todo. ¡Inténtalo de nuevo o usa la pista!";
+            }
+        }
+
+        function randomSpeed() {
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            return dir * (1.4 + Math.random() * 1.4);
+        }
+
+        function createBouncingStar() {
+            const radius = 20;
+            return {
+                x: radius + Math.random() * (canvas.width - radius * 2),
+                y: radius + Math.random() * (canvas.height - radius * 2),
+                vx: randomSpeed(),
+                vy: randomSpeed(),
+                r: radius,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.03,
+                trail: []
+            };
+        }
+
+        function updateHud() {
+            document.getElementById("caughtCount").textContent = caught;
+            document.getElementById("progressBar").style.width = ((caught / META) * 100) + "%";
+            document.getElementById("statusText").textContent = finished ? "¡Completado!" : "¡Atrápala!";
+        }
+
+        function resetGame() {
+            caught = 0;
+            finished = false;
+            bursts = [];
+            stars = Array.from({ length: NUM_ESTRELLAS }, createBouncingStar);
+            document.getElementById("phraseBox").textContent = "Toca o haz clic sobre las estrellas que rebotan...";
+            document.getElementById("surpriseBox").classList.remove("show");
+            document.getElementById("unlockedBox").classList.remove("show");
+            document.getElementById("decodeFeedback").textContent = "";
+            document.getElementById("secretInput").value = "";
+            updateHud();
+        }
+
+        function drawStarShape(cx, cy, spikes, outerR, innerR, rotation, color) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+            ctx.beginPath();
+            for (let i = 0; i < spikes * 2; i++) {
+                const r = i % 2 === 0 ? outerR : innerR;
+                const a = (i * Math.PI) / spikes;
+                const px = Math.cos(a) * r;
+                const py = Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.shadowColor = "#F1D477";
+            ctx.shadowBlur = 12;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+            if (finished) return;
+            const pos = getCanvasCoords(e);
+
+            for (let i = stars.length - 1; i >= 0; i--) {
+                const s = stars[i];
+                const dist = Math.hypot(pos.x - s.x, pos.y - s.y);
+                if (dist <= s.r + 10) {
+                    bursts.push({ x: s.x, y: s.y, alpha: 1, r: 8 });
+                    stars.splice(i, 1);
+                    if (!finished && caught + stars.length < META) {
+                        stars.push(createBouncingStar());
+                    }
+
+                    const fraseActual = frases[Math.min(caught, frases.length - 1)];
+                    caught++;
+                    updateHud();
+                    document.getElementById("phraseBox").textContent = "✦ " + fraseActual;
+
+                    if (caught >= META) {
+                        finished = true;
+                        stars = [];
+                        updateHud();
+                        document.getElementById("surpriseBox").classList.add("show");
+                    }
+                    break;
+                }
+            }
+        });
+
+        function step() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const now = Date.now() * 0.003;
+            for (const b of bgStars) {
+                const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(now + b.phase));
+                ctx.fillStyle = `rgba(241, 226, 185, ${twinkle.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            for (const s of stars) {
+                s.trail.push({ x: s.x, y: s.y });
+                if (s.trail.length > 7) s.trail.shift();
+
+                s.x += s.vx;
+                s.y += s.vy;
+                s.angle += s.spin;
+
+                if (s.x - s.r < 0) {
+                    s.x = s.r;
+                    s.vx = Math.abs(s.vx);
+                } else if (s.x + s.r > canvas.width) {
+                    s.x = canvas.width - s.r;
+                    s.vx = -Math.abs(s.vx);
+                }
+
+                if (s.y - s.r < 0) {
+                    s.y = s.r;
+                    s.vy = Math.abs(s.vy);
+                } else if (s.y + s.r > canvas.height) {
+                    s.y = canvas.height - s.r;
+                    s.vy = -Math.abs(s.vy);
+                }
+
+                s.trail.forEach((pt, idx) => {
+                    const alpha = ((idx + 1) / s.trail.length) * 0.25;
+                    ctx.fillStyle = `rgba(241, 212, 119, ${alpha.toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, (s.r * 0.45) * ((idx + 1) / s.trail.length), 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                drawStarShape(s.x, s.y, 5, s.r, s.r * 0.46, s.angle, "#F1D477");
+            }
+
+            for (let i = bursts.length - 1; i >= 0; i--) {
+                const sp = bursts[i];
+                ctx.strokeStyle = `rgba(241, 212, 119, ${sp.alpha.toFixed(2)})`;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                ctx.stroke();
+                sp.r += 2.2;
+                sp.alpha -= 0.06;
+                if (sp.alpha <= 0) bursts.splice(i, 1);
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        resetGame();
+        step();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia10, height=960, scrolling=True)
         
     # =========================
     # RESTO DE LOS DÍAS
