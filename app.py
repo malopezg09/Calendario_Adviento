@@ -5016,8 +5016,7 @@ elif st.session_state.pantalla == "dia":
     # =========================
     # DÍA 11 - DESACTIVA LA BOMBA
     # =========================
-     # =========================
-    # DÍA 11 - DESACTIVA LA BOMBA
+    # DÍA 11 - DESACTIVA LA BOMBA (1 MIN / DIFÍCIL)
     # =========================
     elif dia == 11:
 
@@ -5026,8 +5025,8 @@ elif st.session_state.pantalla == "dia":
             OPERACIÓN: DESACTIVAR LA BOMBA
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Tienes <b>2 minutos</b> y <b>5 pruebas</b> para desactivarla.<br>
-            Si se acaba el tiempo o fallas, explota y el búho saldrá volando.
+            Solo tienes <b>1 minuto</b> y <b>5 pruebas</b> sin pistas fáciles.<br>
+            Un fallo o que se acabe el tiempo hará que explote y tumbe al búho.
         </p>
         """, unsafe_allow_html=True)
 
@@ -5127,8 +5126,8 @@ elif st.session_state.pantalla == "dia":
             }
 
             .bomb-icon.urgent {
-                animation: bombUrgent 0.35s infinite alternate;
-                filter: drop-shadow(0 0 14px rgba(224, 108, 117, 0.75));
+                animation: bombUrgent 0.3s infinite alternate;
+                filter: drop-shadow(0 0 15px rgba(224, 108, 117, 0.85));
             }
 
             @keyframes bombPulse {
@@ -5137,8 +5136,8 @@ elif st.session_state.pantalla == "dia":
             }
 
             @keyframes bombUrgent {
-                from { transform: scale(1) rotate(-5deg); }
-                to { transform: scale(1.12) rotate(5deg); }
+                from { transform: scale(1) rotate(-6deg); }
+                to { transform: scale(1.14) rotate(6deg); }
             }
 
             .timer-box {
@@ -5156,12 +5155,12 @@ elif st.session_state.pantalla == "dia":
             .timer-box.urgent {
                 color: #FF8A93;
                 border-color: #E06C75;
-                animation: blinkTimer 0.6s infinite alternate;
+                animation: blinkTimer 0.5s infinite alternate;
             }
 
             @keyframes blinkTimer {
                 from { opacity: 1; }
-                to { opacity: 0.55; }
+                to { opacity: 0.5; }
             }
 
             .led-dot {
@@ -5170,13 +5169,13 @@ elif st.session_state.pantalla == "dia":
                 border-radius: 50%;
                 background: #F1D477;
                 box-shadow: 0 0 10px #F1D477;
-                animation: ledBlink 1s infinite;
+                animation: ledBlink 0.9s infinite;
             }
 
             .led-dot.urgent {
                 background: #E06C75;
                 box-shadow: 0 0 12px #E06C75;
-                animation: ledBlink 0.3s infinite;
+                animation: ledBlink 0.25s infinite;
             }
 
             @keyframes ledBlink {
@@ -5194,31 +5193,20 @@ elif st.session_state.pantalla == "dia":
                 color: #F1E8D5;
                 font-size: 14px;
                 line-height: 1.55;
-                margin: 0 0 14px;
+                margin: 0 0 12px;
             }
 
-            .clue-pill {
-                display: inline-block;
-                background: #2B4A3B;
-                border: 1px dashed #C9A96A;
-                color: #F1D477;
-                border-radius: 999px;
-                padding: 6px 14px;
-                font-size: 13px;
-                margin-bottom: 14px;
+            .seq-status {
+                font-family: monospace;
+                font-size: 12px;
+                color: #E8D5AE;
+                margin-bottom: 10px;
             }
 
             .grid-2 {
                 display: grid;
                 grid-template-columns: repeat(2, 1fr);
                 gap: 10px;
-                margin: 10px 0;
-            }
-
-            .grid-3 {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 8px;
                 margin: 10px 0;
             }
 
@@ -5497,7 +5485,7 @@ elif st.session_state.pantalla == "dia":
                     </div>
                     <div class="bomb-core">
                         <span class="bomb-icon" id="bombIcon">💣</span>
-                        <div class="timer-box" id="timerBox">02:00</div>
+                        <div class="timer-box" id="timerBox">01:00</div>
                     </div>
                 </div>
 
@@ -5565,7 +5553,7 @@ elif st.session_state.pantalla == "dia":
         </div>
 
         <script>
-        const TIEMPO_TOTAL = 120; // 2 minutos en segundos
+        const TIEMPO_TOTAL = 60; // 1 minuto en segundos
         const TOTAL_PRUEBAS = 5;
 
         const FRAGMENTOS_SECRETOS = ["CADA", "DÍA", "CONTIGO", "ES", "BONITO"];
@@ -5592,7 +5580,7 @@ elif st.session_state.pantalla == "dia":
 
             timerEl.textContent = formatTime(timeLeft);
 
-            if (timeLeft <= 20 && !finished) {
+            if (timeLeft <= 15 && !finished) {
                 timerEl.classList.add("urgent");
                 bombEl.classList.add("urgent");
                 ledEl.classList.add("urgent");
@@ -5615,7 +5603,7 @@ elif st.session_state.pantalla == "dia":
                 updateTimerUI();
                 if (timeLeft <= 0) {
                     clearInterval(countdownInterval);
-                    triggerExplosion("¡SE ACABÓ EL TIEMPO!", "Los 2 minutos llegaron a cero y la bomba explotó. ¡El búho salió volando!");
+                    triggerExplosion("¡SE ACABÓ EL TIEMPO!", "El minuto llegó a cero y la bomba explotó. ¡El búho salió volando!");
                 }
             }, 1000);
         }
@@ -5650,7 +5638,7 @@ elif st.session_state.pantalla == "dia":
                 return;
             }
 
-            if (val === expected || expected.includes(val) && val.length >= 4) {
+            if (val === expected || (expected.includes(val) && val.length >= 4)) {
                 unlockFinalBox();
             } else {
                 fb.textContent = "Inténtalo de nuevo o toca 'Confirmar mensaje'.";
@@ -5708,18 +5696,20 @@ elif st.session_state.pantalla == "dia":
 
         function handleSeqClick(val, btn) {
             if (finished) return;
-            const expectedOrder = ["1", "2", "3"];
+            const expectedOrder = ["4", "1", "3", "2"];
             const nextExpected = expectedOrder[seqClicks.length];
 
             if (val === nextExpected) {
                 seqClicks.push(val);
                 btn.classList.add("picked");
                 btn.disabled = true;
+                document.getElementById("seqStatus").textContent =
+                    `Pulso registrado: ${seqClicks.length} / ${expectedOrder.length}`;
                 if (seqClicks.length === expectedOrder.length) {
                     passStep();
                 }
             } else {
-                triggerExplosion();
+                triggerExplosion("¡ORDEN FALLIDO!", "Te equivocaste de pulso y la bomba estalló. ¡El búho salió volando!");
             }
         }
 
@@ -5733,59 +5723,58 @@ elif st.session_state.pantalla == "dia":
 
             if (currentStep === 0) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 1: El cable correcto</div>
-                    <div class="clue-pill">Pista: el color dorado del calendario</div>
-                    <p class="puzzle-desc">Elige el cable que corta la corriente sin activar la alarma:</p>
+                    <div class="puzzle-title">Prueba 1: Cable de corte</div>
+                    <p class="puzzle-desc">Elige el cable correcto sin equivocarte:</p>
                     <div class="grid-2">
                         <button class="choice-btn" type="button" onclick="triggerExplosion()">🔴 Cable Carmesí</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">🟡 Cable Dorado</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔵 Cable Azul</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟣 Cable Morado</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">🟢 Cable Esmeralda</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟡 Cable Ámbar</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔵 Cable Zafiro</button>
                     </div>
                 `;
             } else if (currentStep === 1) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 2: Secuencia de pulso</div>
-                    <div class="clue-pill">Pista: toca en orden 1 → 2 → 3</div>
-                    <p class="puzzle-desc">Presiona los botones en orden del 1 al 3:</p>
-                    <div class="grid-3">
-                        <button class="choice-btn" type="button" onclick="handleSeqClick('3', this)">Pulso ③</button>
-                        <button class="choice-btn" type="button" onclick="handleSeqClick('1', this)">Pulso ①</button>
-                        <button class="choice-btn" type="button" onclick="handleSeqClick('2', this)">Pulso ②</button>
+                    <div class="puzzle-title">Prueba 2: Secuencia exacta</div>
+                    <p class="puzzle-desc">Presiona en orden: <b>4 → 1 → 3 → 2</b></p>
+                    <div class="seq-status" id="seqStatus">Pulso registrado: 0 / 4</div>
+                    <div class="grid-2">
+                        <button class="choice-btn" type="button" onclick="handleSeqClick('1', this)">Nodo ①</button>
+                        <button class="choice-btn" type="button" onclick="handleSeqClick('2', this)">Nodo ②</button>
+                        <button class="choice-btn" type="button" onclick="handleSeqClick('3', this)">Nodo ③</button>
+                        <button class="choice-btn" type="button" onclick="handleSeqClick('4', this)">Nodo ④</button>
                     </div>
                 `;
             } else if (currentStep === 2) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 3: Código numérico</div>
-                    <div class="clue-pill">Pista: 5 + 4</div>
-                    <p class="puzzle-desc">Elige el número correcto:</p>
+                    <div class="puzzle-title">Prueba 3: Cálculo rápido</div>
+                    <p class="puzzle-desc">¿Cuánto es <b>(7 × 4) − 9</b>?</p>
                     <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">7</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">8</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">9</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">10</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">17</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">19</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">21</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">23</button>
                     </div>
                 `;
             } else if (currentStep === 3) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 4: Símbolo seguro</div>
-                    <div class="clue-pill">Pista: el símbolo de amor</div>
-                    <p class="puzzle-desc">Selecciona el símbolo correcto:</p>
+                    <div class="puzzle-title">Prueba 4: Siguiente en la serie</div>
+                    <p class="puzzle-desc">Completa la serie: <b>2, 6, 12, 20, ?</b></p>
                     <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔥 Llama</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">♥ Corazón</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">⚡ Rayo</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🌑 Luna</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">26</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">28</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">30</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">32</button>
                     </div>
                 `;
             } else if (currentStep === 4) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 5: Interruptor final</div>
-                    <div class="clue-pill">Última prueba: apaga el detonador</div>
-                    <p class="puzzle-desc">Elige desactivar para terminar:</p>
+                    <div class="puzzle-title">Prueba 5: Cierre del detonador</div>
+                    <p class="puzzle-desc">Elige la acción correcta para cortar el circuito:</p>
                     <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">💥 Detonar</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">🕊️ Desactivar</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">⚡ Puente directo</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔥 Sobrevoltaje</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">✂️ Aislar núcleo</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">💥 Descarga total</button>
                     </div>
                 `;
             }
@@ -5819,6 +5808,7 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia11, height=790, scrolling=True)
+        
     # =========================
     # RESTO DE LOS DÍAS
     # =========================
