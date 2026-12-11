@@ -5561,8 +5561,8 @@ elif st.session_state.pantalla == "dia":
         const TIEMPO_TOTAL = 60; // 1 minuto en segundos
         const TOTAL_PRUEBAS = 5;
 
-        const FRAGMENTOS_SECRETOS = ["C4%A", "D14", "c0ÑT1G0", "3S", "B0N1T0"];
-        const MENSAJE_FACIL = "CADA DÍA CONTIGO ES BONITO";
+        const FRAGMENTOS_SECRETOS = ["CADA", "DÍA", "CONTIGO", "ES", "BONITO"];
+        const MENSAJE_FACIL = "ADAC AID OGITNOC SE OTINOB";
         const RESPUESTA_SECRETA = "cada dia contigo es bonito";
 
         let timeLeft = TIEMPO_TOTAL;
