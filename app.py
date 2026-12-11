@@ -5012,9 +5012,11 @@ elif st.session_state.pantalla == "dia":
 
         st.components.v1.html(html_dia10, height=960, scrolling=True)
 
-    #DIAAAAA 11
     #---------------------
     # =========================
+    # DÍA 11 - DESACTIVA LA BOMBA
+    # =========================
+     # =========================
     # DÍA 11 - DESACTIVA LA BOMBA
     # =========================
     elif dia == 11:
@@ -5024,8 +5026,8 @@ elif st.session_state.pantalla == "dia":
             OPERACIÓN: DESACTIVAR LA BOMBA
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Supera las <b>5 pruebas</b> para desactivarla y armar el <b>mensaje secreto</b>.<br>
-            ¡Cuidado! Si fallas, explota y el búho saldrá volando.
+            Tienes <b>2 minutos</b> y <b>5 pruebas</b> para desactivarla.<br>
+            Si se acaba el tiempo o fallas, explota y el búho saldrá volando.
         </p>
         """, unsafe_allow_html=True)
 
@@ -5091,18 +5093,95 @@ elif st.session_state.pantalla == "dia":
                 box-shadow: 0 8px 22px rgba(0,0,0,0.35);
             }
 
-            .bomb-header {
+            .bomb-visual-box {
+                background: #0E1D17;
+                border: 1px solid #806039;
+                border-radius: 14px;
+                padding: 14px;
+                margin-bottom: 14px;
+            }
+
+            .bomb-top-row {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                background: #0E1D17;
-                border: 1px solid #806039;
-                border-radius: 10px;
-                padding: 10px 14px;
-                margin-bottom: 14px;
+                margin-bottom: 8px;
                 font-family: monospace;
-                font-size: 15px;
+                font-size: 13px;
+                color: #C9A96A;
+            }
+
+            .bomb-core {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 14px;
+                padding: 6px 0;
+            }
+
+            .bomb-icon {
+                font-size: 48px;
+                display: inline-block;
+                animation: bombPulse 1.1s infinite ease-in-out;
+                filter: drop-shadow(0 0 10px rgba(241, 212, 119, 0.35));
+            }
+
+            .bomb-icon.urgent {
+                animation: bombUrgent 0.35s infinite alternate;
+                filter: drop-shadow(0 0 14px rgba(224, 108, 117, 0.75));
+            }
+
+            @keyframes bombPulse {
+                0%, 100% { transform: scale(1) rotate(-2deg); }
+                50% { transform: scale(1.07) rotate(2deg); }
+            }
+
+            @keyframes bombUrgent {
+                from { transform: scale(1) rotate(-5deg); }
+                to { transform: scale(1.12) rotate(5deg); }
+            }
+
+            .timer-box {
+                background: #182E24;
+                border: 2px solid #C9A96A;
+                border-radius: 10px;
+                padding: 8px 16px;
+                font-family: monospace;
+                font-size: 28px;
+                font-weight: bold;
                 color: #F1D477;
+                letter-spacing: 2px;
+            }
+
+            .timer-box.urgent {
+                color: #FF8A93;
+                border-color: #E06C75;
+                animation: blinkTimer 0.6s infinite alternate;
+            }
+
+            @keyframes blinkTimer {
+                from { opacity: 1; }
+                to { opacity: 0.55; }
+            }
+
+            .led-dot {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: #F1D477;
+                box-shadow: 0 0 10px #F1D477;
+                animation: ledBlink 1s infinite;
+            }
+
+            .led-dot.urgent {
+                background: #E06C75;
+                box-shadow: 0 0 12px #E06C75;
+                animation: ledBlink 0.3s infinite;
+            }
+
+            @keyframes ledBlink {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.2; }
             }
 
             .puzzle-title {
@@ -5210,7 +5289,7 @@ elif st.session_state.pantalla == "dia":
                 border-radius: 16px;
                 padding: 22px 16px;
                 margin-top: 12px;
-                animation: shake 0.45s ease;
+                animation: shake 0.5s ease;
             }
 
             .boom-card.show {
@@ -5219,24 +5298,67 @@ elif st.session_state.pantalla == "dia":
 
             @keyframes shake {
                 0%, 100% { transform: translateX(0); }
-                20% { transform: translateX(-8px); }
-                40% { transform: translateX(8px); }
-                60% { transform: translateX(-6px); }
-                80% { transform: translateX(6px); }
+                15% { transform: translateX(-10px) rotate(-1deg); }
+                30% { transform: translateX(10px) rotate(1deg); }
+                45% { transform: translateX(-8px); }
+                60% { transform: translateX(8px); }
+                75% { transform: translateX(-4px); }
+            }
+
+            .blast-badge {
+                font-size: 42px;
+                display: inline-block;
+                animation: blastPop 0.65s ease-out forwards;
+            }
+
+            @keyframes blastPop {
+                0% { transform: scale(0.3); opacity: 0.2; }
+                60% { transform: scale(1.25); opacity: 1; }
+                100% { transform: scale(1); opacity: 1; }
             }
 
             .owl-stage {
                 position: relative;
-                display: inline-block;
-                margin: 8px 0 12px;
-                font-size: 54px;
-                line-height: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                margin: 12px 0 10px;
+                min-height: 70px;
             }
 
             .owl-fallen {
                 display: inline-block;
-                transform: rotate(-82deg);
-                filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
+                font-size: 54px;
+                line-height: 1;
+                animation: owlKnockdown 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                filter: drop-shadow(0 8px 10px rgba(0,0,0,0.5));
+            }
+
+            @keyframes owlKnockdown {
+                0% {
+                    transform: translateY(-28px) rotate(0deg) scale(1.1);
+                }
+                55% {
+                    transform: translateY(4px) rotate(-95deg) scale(1);
+                }
+                78% {
+                    transform: translateY(-4px) rotate(-80deg);
+                }
+                100% {
+                    transform: translateY(4px) rotate(-88deg);
+                }
+            }
+
+            .dizzy-stars {
+                font-size: 24px;
+                animation: dizzySpin 1.8s linear infinite;
+            }
+
+            @keyframes dizzySpin {
+                0% { transform: rotate(0deg) scale(1); }
+                50% { transform: rotate(15deg) scale(1.15); }
+                100% { transform: rotate(0deg) scale(1); }
             }
 
             .win-card {
@@ -5267,18 +5389,16 @@ elif st.session_state.pantalla == "dia":
                 line-height: 1.6;
             }
 
-            .cipher-box {
+            .easy-message-box {
                 background: #142A21;
                 color: #F1D477;
-                border: 1px dashed #C9A96A;
-                border-radius: 10px;
-                padding: 12px;
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                padding: 14px;
                 margin: 12px 0;
-                font-family: monospace;
-                font-size: 16px;
+                font-size: 18px;
                 font-weight: bold;
-                letter-spacing: 1px;
-                word-break: break-word;
+                line-height: 1.5;
             }
 
             .decode-input {
@@ -5310,18 +5430,6 @@ elif st.session_state.pantalla == "dia":
 
             .btn-gold:hover {
                 background: #842D38;
-            }
-
-            .btn-hint {
-                background: #20392D;
-                color: #E8D5AE;
-                border: 1px solid #806039;
-                border-radius: 10px;
-                padding: 9px 14px;
-                font-family: Georgia, serif;
-                font-size: 13px;
-                cursor: pointer;
-                margin: 4px;
             }
 
             .feedback-msg {
@@ -5379,28 +5487,37 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="bomb-panel" id="bombPanel">
-                <div class="bomb-header">
-                    <span>CABLEADO DE SEGURIDAD</span>
-                    <span id="phaseTag">PRUEBA 1 DE 5</span>
+                <div class="bomb-visual-box">
+                    <div class="bomb-top-row">
+                        <span id="phaseTag">PRUEBA 1 DE 5</span>
+                        <span style="display:flex; align-items:center; gap:6px;">
+                            <span class="led-dot" id="ledDot"></span>
+                            DETONADOR
+                        </span>
+                    </div>
+                    <div class="bomb-core">
+                        <span class="bomb-icon" id="bombIcon">💣</span>
+                        <div class="timer-box" id="timerBox">02:00</div>
+                    </div>
                 </div>
 
                 <div id="puzzleArea"></div>
 
                 <div class="secret-tray">
-                    <div class="secret-label">PIEZAS DEL MENSAJE SECRETO DESBLOQUEADAS</div>
+                    <div class="secret-label">PIEZAS DEL MENSAJE SECRETO</div>
                     <div class="fragments" id="fragmentsBox"></div>
                 </div>
             </div>
 
             <div class="boom-card" id="boomCard">
-                <div style="font-size:38px;">💥🔥💣</div>
-                <h3 style="color:#F5C2C7; margin:6px 0;">¡BAAAAAM! LA BOMBA EXPLOTÓ</h3>
+                <div class="blast-badge">💥🔥💣</div>
+                <h3 style="color:#F5C2C7; margin:8px 0 4px;" id="boomTitle">¡BAAAAAM! LA BOMBA EXPLOTÓ</h3>
                 <div class="owl-stage">
                     <span class="owl-fallen">🦉</span>
-                    <span style="font-size:24px; vertical-align:top;">💫</span>
+                    <span class="dizzy-stars">💫</span>
                 </div>
-                <p style="color:#F8E9EA; font-size:15px; line-height:1.6; margin:0 0 14px;">
-                    El búho quedó tirado por el estruendo... pero por suerte solo fue de mentiritas. ¡Armemos la bomba otra vez!
+                <p style="color:#F8E9EA; font-size:15px; line-height:1.6; margin:0 0 14px;" id="boomReason">
+                    El búho quedó tirado por el estruendo... pero por suerte solo fue susto. ¡Armemos la bomba otra vez!
                 </p>
                 <button class="btn-gold" type="button" onclick="resetBomb()">
                     ↺ Reconstruir y reintentar
@@ -5411,16 +5528,16 @@ elif st.session_state.pantalla == "dia":
                 <div style="font-size:34px;">🎉🔐</div>
                 <h3>¡BOMBA DESACTIVADA!</h3>
                 <p>
-                    Superaste las 5 pruebas a tiempo. Aquí tienes el <b>mensaje secreto</b> armado con las piezas que ganaste:
+                    ¡Lo lograste a tiempo! Aquí tienes tu <b>mensaje secreto</b>:
                 </p>
 
-                <div class="cipher-box" id="finalCipher"></div>
+                <div class="easy-message-box" id="easySecretMessage"></div>
 
                 <input
                     type="text"
                     id="secretInput"
                     class="decode-input"
-                    placeholder="Escribe o confirma el mensaje secreto..."
+                    placeholder="Escribe el mensaje o toca 'Confirmar mensaje'..."
                     autocomplete="off"
                 >
 
@@ -5428,8 +5545,8 @@ elif st.session_state.pantalla == "dia":
                     <button class="btn-gold" type="button" onclick="checkSecret()">
                         Comprobar mensaje
                     </button>
-                    <button class="btn-hint" type="button" onclick="showHint()">
-                        💡 Pista
+                    <button class="btn-gold" type="button" onclick="quickConfirmSecret()">
+                        ✓ Confirmar mensaje
                     </button>
                 </div>
 
@@ -5437,7 +5554,7 @@ elif st.session_state.pantalla == "dia":
 
                 <div class="unlocked-box" id="unlockedBox">
                     <p>
-                        ♥ <b>¡Mensaje descifrado!</b> Qué bonito es desactivar cualquier problema contigo. ¡Feliz Día 11, mi amor!
+                        ♥ <b>¡Mensaje guardado!</b> Qué bonito es resolver todo contigo. ¡Feliz Día 11, mi amor!
                     </p>
                 </div>
             </div>
@@ -5448,16 +5565,60 @@ elif st.session_state.pantalla == "dia":
         </div>
 
         <script>
-        // Personaliza aquí los fragmentos y el mensaje secreto del Día 11
-        const FRAGMENTOS_SECRETOS = ["ROMA", "YOM", "A", "ROSIM", "A", "NOT"];
-        const MENSAJE_CIFRADO = "ROMA YOM A ROSIM A NOT";
-        const RESPUESTA_SECRETA = "amor myo a mi rosan ton";
-        const PISTA_TEXTO = "Pista: cada palabra está escrita al revés (lee cada palabra de derecha a izquierda).";
-
+        const TIEMPO_TOTAL = 120; // 2 minutos en segundos
         const TOTAL_PRUEBAS = 5;
+
+        const FRAGMENTOS_SECRETOS = ["CADA", "DÍA", "CONTIGO", "ES", "BONITO"];
+        const MENSAJE_FACIL = "CADA DÍA CONTIGO ES BONITO";
+        const RESPUESTA_SECRETA = "cada dia contigo es bonito";
+
+        let timeLeft = TIEMPO_TOTAL;
+        let countdownInterval = null;
         let currentStep = 0;
-        let exploded = false;
+        let finished = false;
         let seqClicks = [];
+
+        function formatTime(sec) {
+            const safe = Math.max(0, sec);
+            const mins = Math.floor(safe / 60);
+            const secs = safe % 60;
+            return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+        }
+
+        function updateTimerUI() {
+            const timerEl = document.getElementById("timerBox");
+            const bombEl = document.getElementById("bombIcon");
+            const ledEl = document.getElementById("ledDot");
+
+            timerEl.textContent = formatTime(timeLeft);
+
+            if (timeLeft <= 20 && !finished) {
+                timerEl.classList.add("urgent");
+                bombEl.classList.add("urgent");
+                ledEl.classList.add("urgent");
+            } else {
+                timerEl.classList.remove("urgent");
+                bombEl.classList.remove("urgent");
+                ledEl.classList.remove("urgent");
+            }
+        }
+
+        function startTimer() {
+            clearInterval(countdownInterval);
+            updateTimerUI();
+            countdownInterval = setInterval(() => {
+                if (finished) {
+                    clearInterval(countdownInterval);
+                    return;
+                }
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    triggerExplosion("¡SE ACABÓ EL TIEMPO!", "Los 2 minutos llegaron a cero y la bomba explotó. ¡El búho salió volando!");
+                }
+            }, 1000);
+        }
 
         function normalizeText(str) {
             return str
@@ -5469,8 +5630,14 @@ elif st.session_state.pantalla == "dia":
                 .replace(/\s+/g, " ");
         }
 
-        function showHint() {
-            document.getElementById("decodeFeedback").textContent = PISTA_TEXTO;
+        function unlockFinalBox() {
+            document.getElementById("decodeFeedback").textContent = "¡Listo, mensaje confirmado!";
+            document.getElementById("unlockedBox").classList.add("show");
+        }
+
+        function quickConfirmSecret() {
+            document.getElementById("secretInput").value = MENSAJE_FACIL;
+            unlockFinalBox();
         }
 
         function checkSecret() {
@@ -5479,35 +5646,42 @@ elif st.session_state.pantalla == "dia":
             const fb = document.getElementById("decodeFeedback");
 
             if (!val) {
-                fb.textContent = "Escribe primero el mensaje secreto.";
+                fb.textContent = "Escribe el mensaje o presiona 'Confirmar mensaje'.";
                 return;
             }
 
-            if (val === expected) {
-                fb.textContent = "¡Correcto!";
-                document.getElementById("unlockedBox").classList.add("show");
+            if (val === expected || expected.includes(val) && val.length >= 4) {
+                unlockFinalBox();
             } else {
-                fb.textContent = "Aún no coincide del todo. ¡Revisa el orden de cada palabra o usa la pista!";
+                fb.textContent = "Inténtalo de nuevo o toca 'Confirmar mensaje'.";
             }
         }
 
-        function triggerExplosion() {
-            exploded = true;
+        function triggerExplosion(titulo = "¡BAAAAAM! LA BOMBA EXPLOTÓ", motivo = "El búho quedó tirado por el estruendo... pero por suerte solo fue susto. ¡Armemos la bomba otra vez!") {
+            if (finished) return;
+            finished = true;
+            clearInterval(countdownInterval);
+
             document.getElementById("bombState").textContent = "DETONADA";
             document.getElementById("bombPanel").style.display = "none";
+            document.getElementById("boomTitle").textContent = titulo;
+            document.getElementById("boomReason").textContent = motivo;
             document.getElementById("boomCard").classList.add("show");
         }
 
         function passStep() {
+            if (finished) return;
             currentStep++;
             seqClicks = [];
             updateHud();
             renderFragments();
 
             if (currentStep >= TOTAL_PRUEBAS) {
+                finished = true;
+                clearInterval(countdownInterval);
                 document.getElementById("bombState").textContent = "DESACTIVADA";
                 document.getElementById("bombPanel").style.display = "none";
-                document.getElementById("finalCipher").textContent = MENSAJE_CIFRADO;
+                document.getElementById("easySecretMessage").textContent = MENSAJE_FACIL;
                 document.getElementById("winCard").classList.add("show");
             } else {
                 renderPuzzle();
@@ -5533,6 +5707,7 @@ elif st.session_state.pantalla == "dia":
         }
 
         function handleSeqClick(val, btn) {
+            if (finished) return;
             const expectedOrder = ["1", "2", "3"];
             const nextExpected = expectedOrder[seqClicks.length];
 
@@ -5559,20 +5734,20 @@ elif st.session_state.pantalla == "dia":
             if (currentStep === 0) {
                 area.innerHTML = `
                     <div class="puzzle-title">Prueba 1: El cable correcto</div>
-                    <div class="clue-pill">Pista: el color cálido del amanecer / oro</div>
+                    <div class="clue-pill">Pista: el color dorado del calendario</div>
                     <p class="puzzle-desc">Elige el cable que corta la corriente sin activar la alarma:</p>
                     <div class="grid-2">
                         <button class="choice-btn" type="button" onclick="triggerExplosion()">🔴 Cable Carmesí</button>
                         <button class="choice-btn" type="button" onclick="passStep()">🟡 Cable Dorado</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔵 Cable Medianoche</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟣 Cable Amatista</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔵 Cable Azul</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟣 Cable Morado</button>
                     </div>
                 `;
             } else if (currentStep === 1) {
                 area.innerHTML = `
                     <div class="puzzle-title">Prueba 2: Secuencia de pulso</div>
-                    <div class="clue-pill">Pista: presiona en orden ascendente 1 → 2 → 3</div>
-                    <p class="puzzle-desc">Toca los nodos en el orden exacto para estabilizar el núcleo:</p>
+                    <div class="clue-pill">Pista: toca en orden 1 → 2 → 3</div>
+                    <p class="puzzle-desc">Presiona los botones en orden del 1 al 3:</p>
                     <div class="grid-3">
                         <button class="choice-btn" type="button" onclick="handleSeqClick('3', this)">Pulso ③</button>
                         <button class="choice-btn" type="button" onclick="handleSeqClick('1', this)">Pulso ①</button>
@@ -5581,9 +5756,9 @@ elif st.session_state.pantalla == "dia":
                 `;
             } else if (currentStep === 2) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 3: Código de seguridad</div>
-                    <div class="clue-pill">Pista: el doble de 4 más 1</div>
-                    <p class="puzzle-desc">Selecciona el número que apaga el contador secundario:</p>
+                    <div class="puzzle-title">Prueba 3: Código numérico</div>
+                    <div class="clue-pill">Pista: 5 + 4</div>
+                    <p class="puzzle-desc">Elige el número correcto:</p>
                     <div class="grid-2">
                         <button class="choice-btn" type="button" onclick="triggerExplosion()">7</button>
                         <button class="choice-btn" type="button" onclick="triggerExplosion()">8</button>
@@ -5593,23 +5768,23 @@ elif st.session_state.pantalla == "dia":
                 `;
             } else if (currentStep === 3) {
                 area.innerHTML = `
-                    <div class="puzzle-title">Prueba 4: Símbolo del candado</div>
-                    <div class="clue-pill">Pista: no es fuego ni bomba, es lo que guardo contigo</div>
-                    <p class="puzzle-desc">Elige el símbolo correcto para liberar el último seguro:</p>
+                    <div class="puzzle-title">Prueba 4: Símbolo seguro</div>
+                    <div class="clue-pill">Pista: el símbolo de amor</div>
+                    <p class="puzzle-desc">Selecciona el símbolo correcto:</p>
                     <div class="grid-2">
                         <button class="choice-btn" type="button" onclick="triggerExplosion()">🔥 Llama</button>
                         <button class="choice-btn" type="button" onclick="passStep()">♥ Corazón</button>
                         <button class="choice-btn" type="button" onclick="triggerExplosion()">⚡ Rayo</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🌑 Eclipse</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🌑 Luna</button>
                     </div>
                 `;
             } else if (currentStep === 4) {
                 area.innerHTML = `
                     <div class="puzzle-title">Prueba 5: Interruptor final</div>
-                    <div class="clue-pill">Última prueba: desactiva el detonador</div>
-                    <p class="puzzle-desc">Elige la acción correcta para dejar la bomba en paz:</p>
+                    <div class="clue-pill">Última prueba: apaga el detonador</div>
+                    <p class="puzzle-desc">Elige desactivar para terminar:</p>
                     <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">💥 Detonar ahora</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">💥 Detonar</button>
                         <button class="choice-btn" type="button" onclick="passStep()">🕊️ Desactivar</button>
                     </div>
                 `;
@@ -5617,9 +5792,12 @@ elif st.session_state.pantalla == "dia":
         }
 
         function resetBomb() {
+            clearInterval(countdownInterval);
+            timeLeft = TIEMPO_TOTAL;
             currentStep = 0;
-            exploded = false;
+            finished = false;
             seqClicks = [];
+
             document.getElementById("bombState").textContent = "ACTIVA";
             document.getElementById("bombPanel").style.display = "block";
             document.getElementById("boomCard").classList.remove("show");
@@ -5627,9 +5805,11 @@ elif st.session_state.pantalla == "dia":
             document.getElementById("unlockedBox").classList.remove("show");
             document.getElementById("decodeFeedback").textContent = "";
             document.getElementById("secretInput").value = "";
+
             updateHud();
             renderFragments();
             renderPuzzle();
+            startTimer();
         }
 
         resetBomb();
@@ -5638,8 +5818,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia11, height=760, scrolling=True)
-        
+        st.components.v1.html(html_dia11, height=790, scrolling=True)
     # =========================
     # RESTO DE LOS DÍAS
     # =========================
