@@ -1951,7 +1951,6 @@ elif st.session_state.pantalla == "dia":
     # =========================
     # DÍA 5 - 
     # =========================
-
     elif dia == 5:
 
         import random
@@ -2164,7 +2163,6 @@ elif st.session_state.pantalla == "dia":
             st.info(st.session_state.d5_mensaje)
 
         if len(encontradas) == len(palabras):
-            st.session_state.dia5_completado = True
             st.balloons()
             st.markdown("""
             <div style="background:linear-gradient(145deg,#20382D,#142A21);
@@ -2173,12 +2171,11 @@ elif st.session_state.pantalla == "dia":
                 <div style="font-size:38px;">🎁</div>
                 <h2 style="color:#E8D5AE;font-family:Georgia;">¡Lo encontraste todo!</h2>
                 <p style="color:#F1E8D5;line-height:1.7;">
-                    Has descubierto las diez palabras. Tu siguiente sorpresa
-                    te espera en el Día 6.
+                    Has descubierto las diez palabras. ¡Qué bonito es encontrar
+                    cada detalle contigo!
                 </p>
             </div>
             """, unsafe_allow_html=True)
-            st.success("Día 5 completado. ¡El Día 6 ya está desbloqueado!")
 
         if st.button("↻ Reiniciar sopa de letras", key="d5_reiniciar"):
             st.session_state.d5_tablero = crear_sopa()
@@ -2186,138 +2183,136 @@ elif st.session_state.pantalla == "dia":
             st.session_state.d5_posiciones_encontradas = {}
             st.session_state.d5_inicio = None
             st.session_state.d5_mensaje = ""
-            st.session_state.dia5_completado = False
             st.rerun()
 
-
+    #DIAAAAAA 6
+    #--------------------
     elif dia == 6:
 
-        if not st.session_state.get("dia5_completado", False):
-            st.warning("Esta sorpresa todavía está cerrada. Primero debes completar el Día 5.")
+        if "d6_cajas_abiertas" not in st.session_state:
+            st.session_state.d6_cajas_abiertas = []
+
+        # Compatibilidad si quedó guardado el contador de la versión anterior.
+        if isinstance(st.session_state.d6_cajas_abiertas, int):
+            cantidad_anterior = st.session_state.d6_cajas_abiertas
+            st.session_state.d6_cajas_abiertas = list(range(1, cantidad_anterior + 1))
+
+        abiertas = st.session_state.d6_cajas_abiertas
+        total = 12
+
+        st.markdown("""
+        <style>
+        @keyframes flotar-regalo {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-9px) rotate(2deg); }
+        }
+        .regalo-dia6 {
+            text-align:center;
+            font-size: clamp(43px, 10vw, 58px);
+            line-height:1.2;
+            padding:10px 0 5px;
+            animation: flotar-regalo 5.5s ease-in-out infinite;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,.22));
+        }
+        .caja-dia6 {
+            background:linear-gradient(145deg,#203B30,#172D24);
+            border:1px solid #C9A96A;
+            border-radius:18px;
+            padding:12px 8px 10px;
+            margin:5px 0 8px;
+            box-shadow:0 5px 14px rgba(0,0,0,.18);
+        }
+        .caja-dia6 p {
+            color:#F4EBD8 !important;
+            text-align:center;
+            margin:3px 0 0;
+            font-family:Georgia,serif;
+            font-size:14px;
+        }
+        .carta-dia6 {
+            width:100%; max-width:680px; box-sizing:border-box;
+            margin:18px auto; padding:clamp(20px,5vw,34px);
+            background:#FFF9EC;
+            border:2px solid #B99659;
+            border-radius:16px;
+            color:#26382D !important;
+            font-family:Georgia,serif;
+            box-shadow:0 10px 28px rgba(0,0,0,.28);
+            overflow-wrap:anywhere;
+        }
+        .carta-dia6 h2 {
+            color:#762D3D !important;
+            text-align:center;
+            font-family:Georgia,serif;
+            font-size:clamp(23px,5vw,30px);
+            line-height:1.3;
+            margin:12px 0 22px;
+        }
+        .carta-dia6 p {
+            color:#26382D !important;
+            font-size:clamp(16px,4vw,18px);
+            line-height:1.9;
+            text-align:left;
+            margin:0 0 17px;
+        }
+        </style>
+        <div style="text-align:center;padding:12px 8px 4px;">
+            <h2 style="color:#E8D5AE;font-family:Georgia,serif;">Una sorpresa dentro de otra...</h2>
+            <p style="color:#F1E8D5;line-height:1.7;">
+                Doce cajitas te separan de algo que quiero decirte.<br>
+                Ábrelas todas, una por una.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.progress(len(abiertas) / total, text=f"{len(abiertas)} de {total} cajitas abiertas")
+
+        if len(abiertas) < total:
+            st.markdown("<p style='text-align:center;color:#E8D5AE;font-family:Georgia,serif;'>Toca una cajita para descubrirla</p>", unsafe_allow_html=True)
+            for fila in range(6):
+                cols = st.columns(2)
+                for columna in range(2):
+                    numero = fila * 2 + columna + 1
+                    with cols[columna]:
+                        esta_abierta = numero in abiertas
+                        emoji = "🎀" if esta_abierta else "🎁"
+                        etiqueta = "¡Abierta!" if esta_abierta else f"Caja {numero}"
+                        retraso = (numero % 6) * 0.35
+                        st.markdown(f"""
+                        <div class="caja-dia6">
+                            <div class="regalo-dia6" style="animation-delay:{retraso}s">{emoji}</div>
+                            <p>{etiqueta}</p>
+                        </div>
+                        """, unsafe_allow_html=True)
+                        if not esta_abierta:
+                            if st.button("Abrir cajita", key=f"d6_caja_{numero}", use_container_width=True):
+                                st.session_state.d6_cajas_abiertas.append(numero)
+                                st.rerun()
+                        else:
+                            st.button("Descubierta ✓", key=f"d6_caja_lista_{numero}", disabled=True, use_container_width=True)
         else:
-            if "d6_cajas_abiertas" not in st.session_state:
-                st.session_state.d6_cajas_abiertas = []
-
-            # Compatibilidad si quedó guardado el contador de la versión anterior.
-            if isinstance(st.session_state.d6_cajas_abiertas, int):
-                cantidad_anterior = st.session_state.d6_cajas_abiertas
-                st.session_state.d6_cajas_abiertas = list(range(1, cantidad_anterior + 1))
-
-            abiertas = st.session_state.d6_cajas_abiertas
-            total = 12
-
+            st.balloons()
             st.markdown("""
-            <style>
-            @keyframes flotar-regalo {
-                0%, 100% { transform: translateY(0) rotate(-2deg); }
-                50% { transform: translateY(-9px) rotate(2deg); }
-            }
-            .regalo-dia6 {
-                text-align:center;
-                font-size: clamp(43px, 10vw, 58px);
-                line-height:1.2;
-                padding:10px 0 5px;
-                animation: flotar-regalo 5.5s ease-in-out infinite;
-                filter: drop-shadow(0 5px 5px rgba(0,0,0,.22));
-            }
-            .caja-dia6 {
-                background:linear-gradient(145deg,#203B30,#172D24);
-                border:1px solid #C9A96A;
-                border-radius:18px;
-                padding:12px 8px 10px;
-                margin:5px 0 8px;
-                box-shadow:0 5px 14px rgba(0,0,0,.18);
-            }
-            .caja-dia6 p {
-                color:#F4EBD8 !important;
-                text-align:center;
-                margin:3px 0 0;
-                font-family:Georgia,serif;
-                font-size:14px;
-            }
-            .carta-dia6 {
-                width:100%; max-width:680px; box-sizing:border-box;
-                margin:18px auto; padding:clamp(20px,5vw,34px);
-                background:#FFF9EC;
-                border:2px solid #B99659;
-                border-radius:16px;
-                color:#26382D !important;
-                font-family:Georgia,serif;
-                box-shadow:0 10px 28px rgba(0,0,0,.28);
-                overflow-wrap:anywhere;
-            }
-            .carta-dia6 h2 {
-                color:#762D3D !important;
-                text-align:center;
-                font-family:Georgia,serif;
-                font-size:clamp(23px,5vw,30px);
-                line-height:1.3;
-                margin:12px 0 22px;
-            }
-            .carta-dia6 p {
-                color:#26382D !important;
-                font-size:clamp(16px,4vw,18px);
-                line-height:1.9;
-                text-align:left;
-                margin:0 0 17px;
-            }
-            </style>
-            <div style="text-align:center;padding:12px 8px 4px;">
-                <h2 style="color:#E8D5AE;font-family:Georgia,serif;">Una sorpresa dentro de otra...</h2>
-                <p style="color:#F1E8D5;line-height:1.7;">
-                    Doce cajitas te separan de algo que quiero decirte.<br>
-                    Ábrelas todas, una por una.
-                </p>
+            <div class="carta-dia6">
+                <div style="text-align:center;font-size:28px;color:#B08A4A;">✦ ❦ ✦</div>
+                <h2>Para ti, mi amor</h2>
+                <p>Mi amor, quiero decirte que cada momento contigo es maravilloso, cada risa, abrazo, beso, palabra son la muestra del amor que te tengo.</p>
+                <p>Soy tan afortunada por tenerte como mi compañero de vida, mi mejor amigo, mi novio.</p>
+                <p>Gracias por todo, shi?</p>
+                <p>No olvides que ante mis ojos tú eres la persona más espectacular y que para mí eres perfecto tal y como eres.</p>
+                <p style="margin-bottom:0;">Siempre te amaré y cada día te amo un poco más</p>
+                <div style="text-align:center;margin-top:24px;font-size:30px;color:#8A3044;">♥</div>
+                <p style="text-align:center;color:#76583D !important;font-size:15px;font-style:italic;margin:8px 0 0;">Con todo mi amor</p>
             </div>
             """, unsafe_allow_html=True)
 
-            st.progress(len(abiertas) / total, text=f"{len(abiertas)} de {total} cajitas abiertas")
+        if abiertas:
+            if st.button("↻ Volver a cerrar las cajitas", key="d6_reiniciar", use_container_width=True):
+                st.session_state.d6_cajas_abiertas = []
+                st.rerun()
 
-            if len(abiertas) < total:
-                st.markdown("<p style='text-align:center;color:#E8D5AE;font-family:Georgia,serif;'>Toca una cajita para descubrirla</p>", unsafe_allow_html=True)
-                for fila in range(6):
-                    cols = st.columns(2)
-                    for columna in range(2):
-                        numero = fila * 2 + columna + 1
-                        with cols[columna]:
-                            esta_abierta = numero in abiertas
-                            emoji = "🎀" if esta_abierta else "🎁"
-                            etiqueta = "¡Abierta!" if esta_abierta else f"Caja {numero}"
-                            retraso = (numero % 6) * 0.35
-                            st.markdown(f"""
-                            <div class="caja-dia6">
-                                <div class="regalo-dia6" style="animation-delay:{retraso}s">{emoji}</div>
-                                <p>{etiqueta}</p>
-                            </div>
-                            """, unsafe_allow_html=True)
-                            if not esta_abierta:
-                                if st.button("Abrir cajita", key=f"d6_caja_{numero}", use_container_width=True):
-                                    st.session_state.d6_cajas_abiertas.append(numero)
-                                    st.rerun()
-                            else:
-                                st.button("Descubierta ✓", key=f"d6_caja_lista_{numero}", disabled=True, use_container_width=True)
-            else:
-                st.balloons()
-                st.markdown("""
-                <div class="carta-dia6">
-                    <div style="text-align:center;font-size:28px;color:#B08A4A;">✦ ❦ ✦</div>
-                    <h2>Para ti, mi amor</h2>
-                    <p>Mi amor, quiero decirte que cada momento contigo es maravilloso, cada risa, abrazo, beso, palabra son la muestra del amor que te tengo.</p>
-                    <p>Soy tan afortunada por tenerte como mi compañero de vida, mi mejor amigo, mi novio.</p>
-                    <p>Gracias por todo, shi?</p>
-                    <p>No olvides que ante mis ojos tú eres la persona más espectacular y que para mí eres perfecto tal y como eres.</p>
-                    <p style="margin-bottom:0;">Siempre te amaré y cada día te amo un poco más</p>
-                    <div style="text-align:center;margin-top:24px;font-size:30px;color:#8A3044;">♥</div>
-                    <p style="text-align:center;color:#76583D !important;font-size:15px;font-style:italic;margin:8px 0 0;">Con todo mi amor</p>
-                </div>
-                """, unsafe_allow_html=True)
-
-            if abiertas:
-                if st.button("↻ Volver a cerrar las cajitas", key="d6_reiniciar", use_container_width=True):
-                    st.session_state.d6_cajas_abiertas = []
-                    st.rerun()
-
-
+    #DIA 7
+    #---------------
     elif dia == 7:
 
         st.markdown("## 🌲 El bosque de nuestros recuerdos")
