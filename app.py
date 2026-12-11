@@ -5011,6 +5011,634 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia10, height=960, scrolling=True)
+
+    #DIAAAAA 11
+    #---------------------
+    # =========================
+    # DÍA 11 - DESACTIVA LA BOMBA
+    # =========================
+    elif dia == 11:
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            OPERACIÓN: DESACTIVAR LA BOMBA
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Supera las <b>5 pruebas</b> para desactivarla y armar el <b>mensaje secreto</b>.<br>
+            ¡Cuidado! Si fallas, explota y el búho saldrá volando.
+        </p>
+        """, unsafe_allow_html=True)
+
+        html_dia11 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            .wrap {
+                max-width: 560px;
+                margin: auto;
+                padding: 6px;
+            }
+
+            .hud {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                background: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                padding: 10px 14px;
+                margin-bottom: 12px;
+                font-size: 14px;
+                color: #E8D5AE;
+            }
+
+            .progress-track {
+                flex: 1;
+                height: 10px;
+                background: #142A21;
+                border: 1px solid #806039;
+                border-radius: 999px;
+                overflow: hidden;
+            }
+
+            .progress-fill {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, #C9A96A, #F1D477);
+                transition: width 0.25s ease;
+            }
+
+            .bomb-panel {
+                background: linear-gradient(145deg, #20392D, #142A21);
+                border: 2px solid #C9A96A;
+                border-radius: 16px;
+                padding: 18px 16px;
+                box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+            }
+
+            .bomb-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: #0E1D17;
+                border: 1px solid #806039;
+                border-radius: 10px;
+                padding: 10px 14px;
+                margin-bottom: 14px;
+                font-family: monospace;
+                font-size: 15px;
+                color: #F1D477;
+            }
+
+            .puzzle-title {
+                color: #E8D5AE;
+                font-size: 19px;
+                margin: 6px 0 8px;
+            }
+
+            .puzzle-desc {
+                color: #F1E8D5;
+                font-size: 14px;
+                line-height: 1.55;
+                margin: 0 0 14px;
+            }
+
+            .clue-pill {
+                display: inline-block;
+                background: #2B4A3B;
+                border: 1px dashed #C9A96A;
+                color: #F1D477;
+                border-radius: 999px;
+                padding: 6px 14px;
+                font-size: 13px;
+                margin-bottom: 14px;
+            }
+
+            .grid-2 {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                margin: 10px 0;
+            }
+
+            .grid-3 {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+                margin: 10px 0;
+            }
+
+            .choice-btn {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 10px;
+                padding: 12px 10px;
+                font-family: Georgia, serif;
+                font-size: 14px;
+                cursor: pointer;
+                transition: transform 0.12s ease, background 0.2s ease;
+            }
+
+            .choice-btn:hover {
+                background: #842D38;
+                transform: translateY(-1px);
+            }
+
+            .choice-btn.picked {
+                background: #C9A96A;
+                color: #142A21;
+                font-weight: bold;
+            }
+
+            .secret-tray {
+                margin-top: 14px;
+                background: #0E1D17;
+                border: 1px solid #806039;
+                border-radius: 12px;
+                padding: 12px;
+            }
+
+            .secret-label {
+                font-size: 12px;
+                color: #C9A96A;
+                letter-spacing: 1px;
+                margin-bottom: 8px;
+            }
+
+            .fragments {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 6px;
+            }
+
+            .frag {
+                background: #20392D;
+                border: 1px solid #C9A96A;
+                color: #F1D477;
+                border-radius: 8px;
+                padding: 5px 10px;
+                font-family: monospace;
+                font-size: 13px;
+            }
+
+            .frag.locked {
+                color: #8F9A92;
+                border-color: #46574E;
+            }
+
+            .boom-card {
+                display: none;
+                background: linear-gradient(145deg, #3A151B, #1D0B0E);
+                border: 2px solid #E06C75;
+                border-radius: 16px;
+                padding: 22px 16px;
+                margin-top: 12px;
+                animation: shake 0.45s ease;
+            }
+
+            .boom-card.show {
+                display: block;
+            }
+
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                20% { transform: translateX(-8px); }
+                40% { transform: translateX(8px); }
+                60% { transform: translateX(-6px); }
+                80% { transform: translateX(6px); }
+            }
+
+            .owl-stage {
+                position: relative;
+                display: inline-block;
+                margin: 8px 0 12px;
+                font-size: 54px;
+                line-height: 1;
+            }
+
+            .owl-fallen {
+                display: inline-block;
+                transform: rotate(-82deg);
+                filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
+            }
+
+            .win-card {
+                display: none;
+                margin-top: 14px;
+                background: linear-gradient(145deg, #FFF9EC, #F4E6C8);
+                color: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 16px;
+                padding: 22px 18px;
+                box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+            }
+
+            .win-card.show {
+                display: block;
+            }
+
+            .win-card h3 {
+                margin: 6px 0 8px;
+                color: #641E28;
+                font-size: 22px;
+            }
+
+            .win-card p {
+                margin: 0 0 12px;
+                color: #20392D;
+                font-size: 15px;
+                line-height: 1.6;
+            }
+
+            .cipher-box {
+                background: #142A21;
+                color: #F1D477;
+                border: 1px dashed #C9A96A;
+                border-radius: 10px;
+                padding: 12px;
+                margin: 12px 0;
+                font-family: monospace;
+                font-size: 16px;
+                font-weight: bold;
+                letter-spacing: 1px;
+                word-break: break-word;
+            }
+
+            .decode-input {
+                width: 100%;
+                max-width: 360px;
+                padding: 10px 12px;
+                border: 2px solid #806039;
+                border-radius: 10px;
+                background: #FFFFFF;
+                color: #142A21;
+                font-family: Georgia, serif;
+                font-size: 15px;
+                text-align: center;
+                margin: 6px auto 10px;
+                display: block;
+            }
+
+            .btn-gold {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 10px;
+                padding: 9px 16px;
+                font-family: Georgia, serif;
+                font-size: 14px;
+                cursor: pointer;
+                margin: 4px;
+            }
+
+            .btn-gold:hover {
+                background: #842D38;
+            }
+
+            .btn-hint {
+                background: #20392D;
+                color: #E8D5AE;
+                border: 1px solid #806039;
+                border-radius: 10px;
+                padding: 9px 14px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+                cursor: pointer;
+                margin: 4px;
+            }
+
+            .feedback-msg {
+                min-height: 24px;
+                margin-top: 8px;
+                font-size: 14px;
+                font-weight: bold;
+                color: #641E28;
+            }
+
+            .unlocked-box {
+                display: none;
+                margin-top: 12px;
+                background: #20392D;
+                color: #F1E8D5;
+                border-radius: 12px;
+                padding: 14px;
+                border: 1px solid #C9A96A;
+            }
+
+            .unlocked-box.show {
+                display: block;
+            }
+
+            .unlocked-box p {
+                color: #F1E8D5;
+                margin: 0;
+            }
+
+            .btn-restart {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 10px;
+                padding: 10px 18px;
+                font-family: Georgia, serif;
+                font-size: 14px;
+                cursor: pointer;
+                margin-top: 14px;
+            }
+
+            .btn-restart:hover {
+                background: #842D38;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="hud">
+                <span>💣 <b id="stepCount">0</b> / 5</span>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+                <span id="bombState">ACTIVA</span>
+            </div>
+
+            <div class="bomb-panel" id="bombPanel">
+                <div class="bomb-header">
+                    <span>CABLEADO DE SEGURIDAD</span>
+                    <span id="phaseTag">PRUEBA 1 DE 5</span>
+                </div>
+
+                <div id="puzzleArea"></div>
+
+                <div class="secret-tray">
+                    <div class="secret-label">PIEZAS DEL MENSAJE SECRETO DESBLOQUEADAS</div>
+                    <div class="fragments" id="fragmentsBox"></div>
+                </div>
+            </div>
+
+            <div class="boom-card" id="boomCard">
+                <div style="font-size:38px;">💥🔥💣</div>
+                <h3 style="color:#F5C2C7; margin:6px 0;">¡BAAAAAM! LA BOMBA EXPLOTÓ</h3>
+                <div class="owl-stage">
+                    <span class="owl-fallen">🦉</span>
+                    <span style="font-size:24px; vertical-align:top;">💫</span>
+                </div>
+                <p style="color:#F8E9EA; font-size:15px; line-height:1.6; margin:0 0 14px;">
+                    El búho quedó tirado por el estruendo... pero por suerte solo fue de mentiritas. ¡Armemos la bomba otra vez!
+                </p>
+                <button class="btn-gold" type="button" onclick="resetBomb()">
+                    ↺ Reconstruir y reintentar
+                </button>
+            </div>
+
+            <div class="win-card" id="winCard">
+                <div style="font-size:34px;">🎉🔐</div>
+                <h3>¡BOMBA DESACTIVADA!</h3>
+                <p>
+                    Superaste las 5 pruebas a tiempo. Aquí tienes el <b>mensaje secreto</b> armado con las piezas que ganaste:
+                </p>
+
+                <div class="cipher-box" id="finalCipher"></div>
+
+                <input
+                    type="text"
+                    id="secretInput"
+                    class="decode-input"
+                    placeholder="Escribe o confirma el mensaje secreto..."
+                    autocomplete="off"
+                >
+
+                <div>
+                    <button class="btn-gold" type="button" onclick="checkSecret()">
+                        Comprobar mensaje
+                    </button>
+                    <button class="btn-hint" type="button" onclick="showHint()">
+                        💡 Pista
+                    </button>
+                </div>
+
+                <div class="feedback-msg" id="decodeFeedback"></div>
+
+                <div class="unlocked-box" id="unlockedBox">
+                    <p>
+                        ♥ <b>¡Mensaje descifrado!</b> Qué bonito es desactivar cualquier problema contigo. ¡Feliz Día 11, mi amor!
+                    </p>
+                </div>
+            </div>
+
+            <button class="btn-restart" type="button" onclick="resetBomb()">
+                ↻ Reiniciar misión
+            </button>
+        </div>
+
+        <script>
+        // Personaliza aquí los fragmentos y el mensaje secreto del Día 11
+        const FRAGMENTOS_SECRETOS = ["ROMA", "YOM", "A", "ROSIM", "A", "NOT"];
+        const MENSAJE_CIFRADO = "ROMA YOM A ROSIM A NOT";
+        const RESPUESTA_SECRETA = "amor myo a mi rosan ton";
+        const PISTA_TEXTO = "Pista: cada palabra está escrita al revés (lee cada palabra de derecha a izquierda).";
+
+        const TOTAL_PRUEBAS = 5;
+        let currentStep = 0;
+        let exploded = false;
+        let seqClicks = [];
+
+        function normalizeText(str) {
+            return str
+                .toLowerCase()
+                .trim()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9\s]/g, "")
+                .replace(/\s+/g, " ");
+        }
+
+        function showHint() {
+            document.getElementById("decodeFeedback").textContent = PISTA_TEXTO;
+        }
+
+        function checkSecret() {
+            const val = normalizeText(document.getElementById("secretInput").value);
+            const expected = normalizeText(RESPUESTA_SECRETA);
+            const fb = document.getElementById("decodeFeedback");
+
+            if (!val) {
+                fb.textContent = "Escribe primero el mensaje secreto.";
+                return;
+            }
+
+            if (val === expected) {
+                fb.textContent = "¡Correcto!";
+                document.getElementById("unlockedBox").classList.add("show");
+            } else {
+                fb.textContent = "Aún no coincide del todo. ¡Revisa el orden de cada palabra o usa la pista!";
+            }
+        }
+
+        function triggerExplosion() {
+            exploded = true;
+            document.getElementById("bombState").textContent = "DETONADA";
+            document.getElementById("bombPanel").style.display = "none";
+            document.getElementById("boomCard").classList.add("show");
+        }
+
+        function passStep() {
+            currentStep++;
+            seqClicks = [];
+            updateHud();
+            renderFragments();
+
+            if (currentStep >= TOTAL_PRUEBAS) {
+                document.getElementById("bombState").textContent = "DESACTIVADA";
+                document.getElementById("bombPanel").style.display = "none";
+                document.getElementById("finalCipher").textContent = MENSAJE_CIFRADO;
+                document.getElementById("winCard").classList.add("show");
+            } else {
+                renderPuzzle();
+            }
+        }
+
+        function updateHud() {
+            document.getElementById("stepCount").textContent = currentStep;
+            document.getElementById("progressBar").style.width = ((currentStep / TOTAL_PRUEBAS) * 100) + "%";
+        }
+
+        function renderFragments() {
+            const box = document.getElementById("fragmentsBox");
+            box.innerHTML = "";
+
+            FRAGMENTOS_SECRETOS.forEach((frag, idx) => {
+                const span = document.createElement("span");
+                const unlocked = idx < currentStep;
+                span.className = "frag" + (unlocked ? "" : " locked");
+                span.textContent = unlocked ? frag : "???";
+                box.appendChild(span);
+            });
+        }
+
+        function handleSeqClick(val, btn) {
+            const expectedOrder = ["1", "2", "3"];
+            const nextExpected = expectedOrder[seqClicks.length];
+
+            if (val === nextExpected) {
+                seqClicks.push(val);
+                btn.classList.add("picked");
+                btn.disabled = true;
+                if (seqClicks.length === expectedOrder.length) {
+                    passStep();
+                }
+            } else {
+                triggerExplosion();
+            }
+        }
+
+        function renderPuzzle() {
+            const area = document.getElementById("puzzleArea");
+            const tag = document.getElementById("phaseTag");
+
+            if (currentStep >= TOTAL_PRUEBAS) return;
+
+            tag.textContent = `PRUEBA ${currentStep + 1} DE ${TOTAL_PRUEBAS}`;
+
+            if (currentStep === 0) {
+                area.innerHTML = `
+                    <div class="puzzle-title">Prueba 1: El cable correcto</div>
+                    <div class="clue-pill">Pista: el color cálido del amanecer / oro</div>
+                    <p class="puzzle-desc">Elige el cable que corta la corriente sin activar la alarma:</p>
+                    <div class="grid-2">
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔴 Cable Carmesí</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">🟡 Cable Dorado</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔵 Cable Medianoche</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟣 Cable Amatista</button>
+                    </div>
+                `;
+            } else if (currentStep === 1) {
+                area.innerHTML = `
+                    <div class="puzzle-title">Prueba 2: Secuencia de pulso</div>
+                    <div class="clue-pill">Pista: presiona en orden ascendente 1 → 2 → 3</div>
+                    <p class="puzzle-desc">Toca los nodos en el orden exacto para estabilizar el núcleo:</p>
+                    <div class="grid-3">
+                        <button class="choice-btn" type="button" onclick="handleSeqClick('3', this)">Pulso ③</button>
+                        <button class="choice-btn" type="button" onclick="handleSeqClick('1', this)">Pulso ①</button>
+                        <button class="choice-btn" type="button" onclick="handleSeqClick('2', this)">Pulso ②</button>
+                    </div>
+                `;
+            } else if (currentStep === 2) {
+                area.innerHTML = `
+                    <div class="puzzle-title">Prueba 3: Código de seguridad</div>
+                    <div class="clue-pill">Pista: el doble de 4 más 1</div>
+                    <p class="puzzle-desc">Selecciona el número que apaga el contador secundario:</p>
+                    <div class="grid-2">
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">7</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">8</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">9</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">10</button>
+                    </div>
+                `;
+            } else if (currentStep === 3) {
+                area.innerHTML = `
+                    <div class="puzzle-title">Prueba 4: Símbolo del candado</div>
+                    <div class="clue-pill">Pista: no es fuego ni bomba, es lo que guardo contigo</div>
+                    <p class="puzzle-desc">Elige el símbolo correcto para liberar el último seguro:</p>
+                    <div class="grid-2">
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔥 Llama</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">♥ Corazón</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">⚡ Rayo</button>
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🌑 Eclipse</button>
+                    </div>
+                `;
+            } else if (currentStep === 4) {
+                area.innerHTML = `
+                    <div class="puzzle-title">Prueba 5: Interruptor final</div>
+                    <div class="clue-pill">Última prueba: desactiva el detonador</div>
+                    <p class="puzzle-desc">Elige la acción correcta para dejar la bomba en paz:</p>
+                    <div class="grid-2">
+                        <button class="choice-btn" type="button" onclick="triggerExplosion()">💥 Detonar ahora</button>
+                        <button class="choice-btn" type="button" onclick="passStep()">🕊️ Desactivar</button>
+                    </div>
+                `;
+            }
+        }
+
+        function resetBomb() {
+            currentStep = 0;
+            exploded = false;
+            seqClicks = [];
+            document.getElementById("bombState").textContent = "ACTIVA";
+            document.getElementById("bombPanel").style.display = "block";
+            document.getElementById("boomCard").classList.remove("show");
+            document.getElementById("winCard").classList.remove("show");
+            document.getElementById("unlockedBox").classList.remove("show");
+            document.getElementById("decodeFeedback").textContent = "";
+            document.getElementById("secretInput").value = "";
+            updateHud();
+            renderFragments();
+            renderPuzzle();
+        }
+
+        resetBomb();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia11, height=760, scrolling=True)
         
     # =========================
     # RESTO DE LOS DÍAS
