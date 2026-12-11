@@ -310,7 +310,7 @@ elif st.session_state.pantalla == "calendario":
 
             fecha_dia = date(2026, 12, dia)
 
-            disponible = True
+            disponible = fecha_actual >= fecha_dia
 
             with columnas[columna]:
 
@@ -4874,8 +4874,8 @@ elif st.session_state.pantalla == "dia":
         const NUM_ESTRELLAS = 7;
 
         // Cada palabra está escrita al revés; cambia este texto y RESPUESTA_SECRETA a tu gusto
-        const MENSAJE_CIFRADO = "ET AREPSE ANAÑAM NU OLAGER LAICEPSE";
-        const RESPUESTA_SECRETA = "te espera manana un regalo especial";
+        const MENSAJE_CIFRADO = "AL ABMOB";
+        const RESPUESTA_SECRETA = "La bomba";
         const PISTA_TEXTO = "Pista: cada palabra está escrita al revés (lee de derecha a izquierda palabra por palabra).";
 
         const frases = [
@@ -5625,7 +5625,7 @@ elif st.session_state.pantalla == "dia":
                     Superaste la sorpresa del Día 11. Aquí tienes tu mensaje:
                 </p>
                 <div class="final-msg">
-                    ¡Hoy si feliz día 11, mi amor! Hasta cuando se adelanta la sorpresa, vale la pena cada segundo contigo. ♥
+                    ¡Hoy si, feliz día 11, mi amor! Te adoro con toda mi vida, te amo. ♥
                 </div>
                 <button class="btn-action" type="button" onclick="confirmFinal()">
                     ✓ Confirmar mensaje
@@ -6119,10 +6119,10 @@ elif st.session_state.pantalla == "dia":
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 12: COCINA TRANQUILA PARA DOS
+            DÍA 12: HORA DE COCINAR - RATATOULLIE
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Elige un postre, mete los ingredientes en la batidora, hornéalo con calma y compártelo con el buhito.
+            Elige un postre, mete los ingredientes en la batidora, hornéalo con calma y compártelo con el buhito (yo).
         </p>
         """, unsafe_allow_html=True)
 
