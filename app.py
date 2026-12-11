@@ -309,7 +309,7 @@ elif st.session_state.pantalla == "calendario":
 
             fecha_dia = date(2026, 12, dia)
 
-            disponible = True
+            disponible = fecha_actual >= fecha_dia
 
             with columnas[columna]:
 
@@ -4769,7 +4769,7 @@ elif st.session_state.pantalla == "dia":
         const NUM_ESTRELLAS = 7;
 
         // Cada palabra está escrita al revés; cambia este texto y RESPUESTA_SECRETA a tu gusto
-        const MENSAJE_CIFRADO = "ET ARAPSE ANAÑAM NU OLAGER LAICEPSE";
+        const MENSAJE_CIFRADO = "ET AREPSE ANAÑAM NU OLAGER LAICEPSE";
         const RESPUESTA_SECRETA = "te espera manana un regalo especial";
         const PISTA_TEXTO = "Pista: cada palabra está escrita al revés (lee de derecha a izquierda palabra por palabra).";
 
@@ -5014,7 +5014,7 @@ elif st.session_state.pantalla == "dia":
 
     #---------------------
     # =========================
-    # DÍA 11 - GIRO DE BOMBA (50 TOQUES + REFLEJOS RÁPIDOS + ESTABILIZADOR/CLAVE)
+    # DÍA 11 - GIRO DE BOMBA (1 MIN + RESTA 1 Y +2s EN REFLEJOS + CLAVE "11")
     # =========================
     elif dia == 11:
 
@@ -5215,6 +5215,19 @@ elif st.session_state.pantalla == "dia":
                 100% { transform: translateY(0px) rotate(0deg) scale(1.08); }
             }
 
+            .owl-happy-jump {
+                font-size: 62px;
+                display: inline-block;
+                animation: owlJumpJoy 0.7s infinite ease-in-out;
+                filter: drop-shadow(0 6px 12px rgba(201, 169, 106, 0.55));
+            }
+
+            @keyframes owlJumpJoy {
+                0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+                30% { transform: translateY(-18px) scale(1.1) rotate(-7deg); }
+                60% { transform: translateY(-4px) scale(0.96) rotate(7deg); }
+            }
+
             .twist-quote {
                 display: none;
                 background: #0E1D17;
@@ -5398,16 +5411,19 @@ elif st.session_state.pantalla == "dia":
             }
 
             .win-box {
+                position: relative;
                 display: none;
                 background: linear-gradient(145deg, #FFF9EC, #F4E6C8);
                 color: #20392D;
                 border: 2px solid #C9A96A;
                 border-radius: 16px;
                 padding: 22px 18px;
+                box-shadow: 0 10px 28px rgba(241, 212, 119, 0.35);
             }
 
             .win-box.show {
                 display: block;
+                animation: popIn 0.4s ease;
             }
 
             .win-box h3 {
@@ -5479,22 +5495,26 @@ elif st.session_state.pantalla == "dia":
                 </div>
 
                 <button class="btn-action" type="button" id="startRealMissionBtn" onclick="beginMission()" style="display:none;">
-                    ⚡ Aceptar el reto (40s)
+                    ⚡ Aceptar el reto (1 min)
                 </button>
             </div>
 
-            <!-- 3. MISIÓN INTERACTIVA DE 3 PASOS (40 SEGUNDOS) -->
+            <!-- 3. MISIÓN INTERACTIVA DE 3 PASOS (1 MINUTO) -->
             <div class="mission-stage" id="missionStage">
                 <div class="top-bar">
                     <span id="stepIndicator">RETO 1 / 3</span>
-                    <span class="clock-pill" id="missionClock">00:40</span>
+                    <span class="clock-pill" id="missionClock">01:00</span>
                 </div>
                 <div id="missionBody"></div>
             </div>
 
             <!-- 4. CIERRE FINAL -->
             <div class="win-box" id="winBox">
-                <div style="font-size:34px;">🎉🦉✨</div>
+                <div style="display:flex; align-items:center; justify-content:center; gap:8px; min-height:76px;">
+                    <span style="font-size:28px;">✨</span>
+                    <span class="owl-happy-jump">🦉</span>
+                    <span style="font-size:28px;">⭐</span>
+                </div>
                 <h3>¡AHORA SÍ LO LOGRASTE!</h3>
                 <p style="color:#20392D; margin:0 0 10px;">
                     Superaste la sorpresa del Día 11. Aquí tienes tu mensaje:
@@ -5509,7 +5529,7 @@ elif st.session_state.pantalla == "dia":
                     ↺ Repetir desde los 5s
                 </button>
                 <div class="confirmed-note" id="confirmedNote">
-                    ¡Listo! Mensaje confirmado. Te quiero muchísimo.
+                    Te amo muchísimo, sabía que lo lograrías. Tú puedes con todo.
                 </div>
             </div>
         </div>
@@ -5521,7 +5541,8 @@ elif st.session_state.pantalla == "dia":
         let holdInterval = null;
         let fxAnimId = null;
 
-        let missionSeconds = 40;
+        const MISSION_START_SECONDS = 60; // 1 minuto
+        let missionSeconds = MISSION_START_SECONDS;
         let currentMission = 1;
         let activeMode = "intro";
 
@@ -5529,12 +5550,12 @@ elif st.session_state.pantalla == "dia":
         let taps = 0;
         const TARGET_TAPS = 50;
 
-        // Reto 2: reflejos rápidos (8 aciertos, cambia cada 580 ms)
+        // Reto 2: reflejos rápidos (8 aciertos, cambia cada 580 ms; fallo resta 1 y suma +2s)
         let reflexHits = 0;
         const TARGET_REFLEX = 8;
         let litIndex = 0;
 
-        // Reto 3: estabilizador al 100% + clave "HOY"
+        // Reto 3: estabilizador al 100% + clave "11"
         let holdCharge = 0;
         let isHolding = false;
         let stabilized = false;
@@ -5602,6 +5623,55 @@ elif st.session_state.pantalla == "dia":
             fxAnimId = requestAnimationFrame(stepFx);
         }
 
+        function startWinStarParticles() {
+            resizeCanvas();
+            particles = [];
+            const stars = ["⭐", "✨", "💛", "🌟", "🦉"];
+            for (let i = 0; i < 55; i++) {
+                particles.push({
+                    isEmoji: true,
+                    glyph: stars[i % stars.length],
+                    x: Math.random() * canvas.width,
+                    y: -20 - Math.random() * 140,
+                    vx: (Math.random() - 0.5) * 2.2,
+                    vy: 2.2 + Math.random() * 3.5,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.1,
+                    size: 16 + Math.random() * 12,
+                    alpha: 1
+                });
+            }
+
+            if (fxAnimId) cancelAnimationFrame(fxAnimId);
+            function stepWinFx() {
+                if (activeMode !== "win") {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    return;
+                }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const p of particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    if (p.y > canvas.height + 30) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = 0.92;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.font = `${p.size}px serif`;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(p.glyph, 0, 0);
+                    ctx.restore();
+                }
+                fxAnimId = requestAnimationFrame(stepWinFx);
+            }
+            fxAnimId = requestAnimationFrame(stepWinFx);
+        }
+
         function startFiveSecondCountdown() {
             clearInterval(fiveInterval);
             activeMode = "intro";
@@ -5663,7 +5733,7 @@ elif st.session_state.pantalla == "dia":
         function beginMission() {
             activeMode = "mission";
             currentMission = 1;
-            missionSeconds = 40;
+            missionSeconds = MISSION_START_SECONDS;
             taps = 0;
             reflexHits = 0;
             holdCharge = 0;
@@ -5688,11 +5758,18 @@ elif st.session_state.pantalla == "dia":
             }, 1000);
         }
 
+        function formatClock(totalSecs) {
+            const safe = Math.max(0, totalSecs);
+            const mins = Math.floor(safe / 60);
+            const secs = safe % 60;
+            return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+        }
+
         function updateMissionClock() {
             const el = document.getElementById("missionClock");
-            const secs = Math.max(0, missionSeconds);
-            el.textContent = "00:" + String(secs).padStart(2, "0");
-            if (secs <= 10) {
+            if (!el) return;
+            el.textContent = formatClock(missionSeconds);
+            if (missionSeconds <= 12) {
                 el.classList.add("danger");
             } else {
                 el.classList.remove("danger");
@@ -5726,10 +5803,13 @@ elif st.session_state.pantalla == "dia":
             } else if (currentMission === 2) {
                 body.innerHTML = `
                     <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 2: Reflejos turbo</h3>
-                    <p style="font-size:14px; margin:0 0 8px;">
-                        ¡Va rápido! Toca el cuadro iluminado antes de que cambie. Aciertos:
+                    <p style="font-size:14px; margin:0 0 6px;">
+                        Toca el cuadro iluminado antes de que cambie. Aciertos:
                         <b id="reflexCounter">${reflexHits} / ${TARGET_REFLEX}</b>
                     </p>
+                    <div id="reflexPenaltyNote" style="font-size:12px; color:#FF8A93; min-height:18px; margin-bottom:6px;">
+                        Si fallas un cuadro: -1 acierto y +2 segundos.
+                    </div>
                     <div class="reflex-grid" id="reflexGrid">
                         ${[0,1,2,3,4,5,6,7,8].map(i => `
                             <button class="pad-btn" type="button" id="pad-${i}" onclick="hitPad(${i})">●</button>
@@ -5743,7 +5823,7 @@ elif st.session_state.pantalla == "dia":
                     <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 3: Estabilizador y clave</h3>
                     <p style="font-size:14px; margin:0 0 8px;">
                         1) Mantén presionado el botón hasta llegar a <b>100%</b>.<br>
-                        2) Escribe la palabra clave (es el día en que estamos: <b>HOY</b>).
+                        2) Escribe la clave (es el número de este día: <b>11</b>).
                     </p>
                     <div style="font-family:monospace; font-size:15px; color:#F1D477;" id="holdPercent">
                         ESTABILIDAD: ${Math.floor(holdCharge)}%
@@ -5764,7 +5844,7 @@ elif st.session_state.pantalla == "dia":
                         🔒 MANTENER PRESIONADO PARA ESTABILIZAR
                     </button>
                     <div class="code-box" id="codeSection" style="display:${stabilized ? 'flex' : 'none'};">
-                        <input type="text" id="keyInput" class="code-input" placeholder="Palabra..." maxlength="8" autocomplete="off">
+                        <input type="text" id="keyInput" class="code-input" placeholder="Clave..." maxlength="6" autocomplete="off">
                         <button class="btn-action" type="button" onclick="verifyKeyWord()">Desactivar</button>
                     </div>
                     <div id="keyMsg" style="font-size:13px; color:#FF8A93; min-height:20px; margin-top:6px;"></div>
@@ -5816,8 +5896,12 @@ elif st.session_state.pantalla == "dia":
                 }
             } else {
                 reflexHits = Math.max(0, reflexHits - 1);
+                missionSeconds += 2;
+                updateMissionClock();
                 const rc = document.getElementById("reflexCounter");
                 if (rc) rc.textContent = `${reflexHits} / ${TARGET_REFLEX}`;
+                const note = document.getElementById("reflexPenaltyNote");
+                if (note) note.textContent = "¡Te confundiste! -1 acierto y +2 segundos.";
             }
         }
 
@@ -5872,17 +5956,18 @@ elif st.session_state.pantalla == "dia":
             if (activeMode !== "mission" || currentMission !== 3 || !stabilized) return;
             const inp = document.getElementById("keyInput");
             const msg = document.getElementById("keyMsg");
-            const val = (inp ? inp.value : "").trim().toUpperCase();
+            const val = (inp ? inp.value : "").trim();
 
-            if (val === "HOY") {
+            if (val === "11") {
                 clearInterval(missionInterval);
                 clearInterval(reflexInterval);
                 clearInterval(holdInterval);
                 activeMode = "win";
                 document.getElementById("missionStage").classList.remove("show");
                 document.getElementById("winBox").classList.add("show");
+                startWinStarParticles();
             } else {
-                if (msg) msg.textContent = "Clave incorrecta. Revisa la pista en el enunciado.";
+                if (msg) msg.textContent = "Clave incorrecta. Escribe 11.";
             }
         }
 
@@ -5895,6 +5980,7 @@ elif st.session_state.pantalla == "dia":
             clearInterval(missionInterval);
             clearInterval(reflexInterval);
             clearInterval(holdInterval);
+            if (fxAnimId) cancelAnimationFrame(fxAnimId);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             document.getElementById("missionStage").classList.remove("show");
             document.getElementById("boomStage").classList.remove("show");
@@ -5920,6 +6006,7 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia11, height=760, scrolling=True)
+   
     # =========================
     # RESTO DE LOS DÍAS
     # =========================
