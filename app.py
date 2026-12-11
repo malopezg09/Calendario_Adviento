@@ -5014,7 +5014,7 @@ elif st.session_state.pantalla == "dia":
 
     #---------------------
     # =========================
-    # DÍA 11 - GIRO DE BOMBA (EXPLOSIÓN DRAMÁTICA + BÚHO + 3 RETOS)
+    # DÍA 11 - GIRO DE BOMBA (50 TOQUES + REFLEJOS RÁPIDOS + ESTABILIZADOR/CLAVE)
     # =========================
     elif dia == 11:
 
@@ -5286,7 +5286,7 @@ elif st.session_state.pantalla == "dia":
                 height: 100%;
                 width: 0%;
                 background: linear-gradient(90deg, #C9A96A, #F1D477);
-                transition: width 0.12s ease;
+                transition: width 0.1s ease;
             }
 
             .tap-btn {
@@ -5318,7 +5318,7 @@ elif st.session_state.pantalla == "dia":
             }
 
             .pad-btn {
-                height: 76px;
+                height: 74px;
                 background: #142A21;
                 color: #E8D5AE;
                 border: 2px solid #806039;
@@ -5327,40 +5327,58 @@ elif st.session_state.pantalla == "dia":
                 font-size: 18px;
                 font-weight: bold;
                 cursor: pointer;
-                transition: transform 0.1s ease, background 0.12s ease;
+                transition: transform 0.08s ease, background 0.1s ease;
             }
 
             .pad-btn.lit {
                 background: #F1D477;
                 color: #142A21;
                 border-color: #FFF9EC;
-                transform: scale(1.04);
-                box-shadow: 0 0 14px rgba(241, 212, 119, 0.75);
+                transform: scale(1.05);
+                box-shadow: 0 0 15px rgba(241, 212, 119, 0.8);
             }
 
-            .lock-row {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 10px;
-                max-width: 360px;
-                margin: 14px auto;
-            }
-
-            .lock-btn {
-                padding: 14px 8px;
-                background: #641E28;
-                color: #F5E8D3;
+            .hold-btn {
+                width: 100%;
+                max-width: 320px;
+                padding: 15px 18px;
+                background: #2B4A3B;
+                color: #F1D477;
                 border: 2px solid #C9A96A;
-                border-radius: 12px;
+                border-radius: 14px;
                 font-family: Georgia, serif;
-                font-size: 14px;
+                font-size: 15px;
                 font-weight: bold;
                 cursor: pointer;
+                margin: 10px auto;
+                display: block;
+                touch-action: none;
             }
 
-            .lock-btn.done {
+            .hold-btn.holding {
                 background: #C9A96A;
                 color: #142A21;
+            }
+
+            .code-box {
+                display: flex;
+                justify-content: center;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-top: 12px;
+            }
+
+            .code-input {
+                width: 140px;
+                padding: 10px 12px;
+                border: 2px solid #C9A96A;
+                border-radius: 10px;
+                background: #0E1D17;
+                color: #F1D477;
+                font-family: monospace;
+                font-size: 16px;
+                text-align: center;
+                text-transform: uppercase;
             }
 
             .btn-action {
@@ -5456,7 +5474,7 @@ elif st.session_state.pantalla == "dia":
                 <div class="twist-quote" id="twistQuote">
                     <b>“¿Creíste que solo desactivarias una bomba?”</b><br>
                     <span style="font-size:14px; color:#F1E8D5;">
-                        Te ganó la emoción antes del Día 11... ahora viene la prueba de verdad.
+                        Me ganó la emoción anoche así que... ahora te preparé algo más difícil.
                     </span>
                 </div>
 
@@ -5482,7 +5500,7 @@ elif st.session_state.pantalla == "dia":
                     Superaste la sorpresa del Día 11. Aquí tienes tu mensaje:
                 </p>
                 <div class="final-msg">
-                    ¡Feliz Día 11, mi amor! Hasta cuando se adelanta la sorpresa, vale la pena cada segundo contigo. ♥
+                    ¡Hoy si feliz día 11, mi amor! Hasta cuando se adelanta la sorpresa, vale la pena cada segundo contigo. ♥
                 </div>
                 <button class="btn-action" type="button" onclick="confirmFinal()">
                     ✓ Confirmar mensaje
@@ -5500,21 +5518,26 @@ elif st.session_state.pantalla == "dia":
         let fiveInterval = null;
         let missionInterval = null;
         let reflexInterval = null;
+        let holdInterval = null;
         let fxAnimId = null;
 
         let missionSeconds = 40;
         let currentMission = 1;
         let activeMode = "intro";
 
+        // Reto 1: 50 toques / barra espaciadora
         let taps = 0;
-        const TARGET_TAPS = 25;
+        const TARGET_TAPS = 50;
 
+        // Reto 2: reflejos rápidos (8 aciertos, cambia cada 580 ms)
         let reflexHits = 0;
-        const TARGET_REFLEX = 6;
+        const TARGET_REFLEX = 8;
         let litIndex = 0;
 
-        const LOCK_ORDER = ["B", "A", "C"];
-        let lockProgress = [];
+        // Reto 3: estabilizador al 100% + clave "HOY"
+        let holdCharge = 0;
+        let isHolding = false;
+        let stabilized = false;
 
         const canvas = document.getElementById("fxCanvas");
         const ctx = canvas.getContext("2d");
@@ -5598,6 +5621,8 @@ elif st.session_state.pantalla == "dia":
         }
 
         function showBoomAndTwist() {
+            clearInterval(holdInterval);
+            isHolding = false;
             activeMode = "boom";
             document.getElementById("introStage").style.display = "none";
             document.getElementById("missionStage").classList.remove("show");
@@ -5641,7 +5666,9 @@ elif st.session_state.pantalla == "dia":
             missionSeconds = 40;
             taps = 0;
             reflexHits = 0;
-            lockProgress = [];
+            holdCharge = 0;
+            isHolding = false;
+            stabilized = false;
 
             document.getElementById("boomStage").classList.remove("show");
             document.getElementById("missionStage").classList.add("show");
@@ -5655,6 +5682,7 @@ elif st.session_state.pantalla == "dia":
                 if (missionSeconds <= 0) {
                     clearInterval(missionInterval);
                     clearInterval(reflexInterval);
+                    clearInterval(holdInterval);
                     showBoomAndTwist();
                 }
             }, 1000);
@@ -5673,14 +5701,17 @@ elif st.session_state.pantalla == "dia":
 
         function renderMissionStep() {
             clearInterval(reflexInterval);
+            clearInterval(holdInterval);
+            isHolding = false;
+
             document.getElementById("stepIndicator").textContent = `RETO ${currentMission} / 3`;
             const body = document.getElementById("missionBody");
 
             if (currentMission === 1) {
                 body.innerHTML = `
-                    <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 1: Descarga rápida (25 toques)</h3>
+                    <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 1: Descarga rápida (50 toques)</h3>
                     <p style="font-size:14px; margin:0 0 8px;">
-                        Toca el botón o presiona la <b>barra espaciadora</b> 25 veces.
+                        Toca el botón o presiona la <b>barra espaciadora</b> 50 veces.
                     </p>
                     <div style="font-family:monospace; font-size:16px; color:#F1D477;" id="tapCounter">
                         ${taps} / ${TARGET_TAPS}
@@ -5694,9 +5725,9 @@ elif st.session_state.pantalla == "dia":
                 `;
             } else if (currentMission === 2) {
                 body.innerHTML = `
-                    <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 2: Reflejos rápidos</h3>
+                    <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 2: Reflejos turbo</h3>
                     <p style="font-size:14px; margin:0 0 8px;">
-                        Toca el cuadro iluminado antes de que salte a otro. Aciertos:
+                        ¡Va rápido! Toca el cuadro iluminado antes de que cambie. Aciertos:
                         <b id="reflexCounter">${reflexHits} / ${TARGET_REFLEX}</b>
                     </p>
                     <div class="reflex-grid" id="reflexGrid">
@@ -5706,22 +5737,39 @@ elif st.session_state.pantalla == "dia":
                     </div>
                 `;
                 moveLitPad();
-                reflexInterval = setInterval(moveLitPad, 850);
+                reflexInterval = setInterval(moveLitPad, 580);
             } else if (currentMission === 3) {
                 body.innerHTML = `
-                    <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 3: Candado de seguridad</h3>
+                    <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 3: Estabilizador y clave</h3>
                     <p style="font-size:14px; margin:0 0 8px;">
-                        Pulsa los 3 interruptores en este orden: <b>B → A → C</b>
+                        1) Mantén presionado el botón hasta llegar a <b>100%</b>.<br>
+                        2) Escribe la palabra clave (es el día en que estamos: <b>HOY</b>).
                     </p>
-                    <div style="font-family:monospace; font-size:13px; color:#F1D477; margin-bottom:8px;" id="lockStatus">
-                        Orden ingresado: ninguno
+                    <div style="font-family:monospace; font-size:15px; color:#F1D477;" id="holdPercent">
+                        ESTABILIDAD: ${Math.floor(holdCharge)}%
                     </div>
-                    <div class="lock-row">
-                        <button class="lock-btn" type="button" id="lock-A" onclick="pressLock('A')">Interruptor A</button>
-                        <button class="lock-btn" type="button" id="lock-B" onclick="pressLock('B')">Interruptor B</button>
-                        <button class="lock-btn" type="button" id="lock-C" onclick="pressLock('C')">Interruptor C</button>
+                    <div class="meter-outer">
+                        <div class="meter-inner" id="holdBar" style="width:${holdCharge}%;"></div>
                     </div>
+                    <button
+                        class="hold-btn"
+                        type="button"
+                        id="holdBtn"
+                        onmousedown="startHold()"
+                        onmouseup="stopHold()"
+                        onmouseleave="stopHold()"
+                        ontouchstart="event.preventDefault(); startHold();"
+                        ontouchend="stopHold();"
+                    >
+                        🔒 MANTENER PRESIONADO PARA ESTABILIZAR
+                    </button>
+                    <div class="code-box" id="codeSection" style="display:${stabilized ? 'flex' : 'none'};">
+                        <input type="text" id="keyInput" class="code-input" placeholder="Palabra..." maxlength="8" autocomplete="off">
+                        <button class="btn-action" type="button" onclick="verifyKeyWord()">Desactivar</button>
+                    </div>
+                    <div id="keyMsg" style="font-size:13px; color:#FF8A93; min-height:20px; margin-top:6px;"></div>
                 `;
+                startHoldDecayLoop();
             }
         }
 
@@ -5746,7 +5794,8 @@ elif st.session_state.pantalla == "dia":
                 const el = document.getElementById("pad-" + i);
                 if (el) el.classList.remove("lit");
             }
-            const nextIdx = Math.floor(Math.random() * 9);
+            let nextIdx = Math.floor(Math.random() * 9);
+            if (nextIdx === litIndex) nextIdx = (nextIdx + 1) % 9;
             litIndex = nextIdx;
             const activeEl = document.getElementById("pad-" + litIndex);
             if (activeEl) activeEl.classList.add("lit");
@@ -5765,34 +5814,75 @@ elif st.session_state.pantalla == "dia":
                 } else {
                     moveLitPad();
                 }
+            } else {
+                reflexHits = Math.max(0, reflexHits - 1);
+                const rc = document.getElementById("reflexCounter");
+                if (rc) rc.textContent = `${reflexHits} / ${TARGET_REFLEX}`;
             }
         }
 
-        function pressLock(letter) {
-            if (activeMode !== "mission" || currentMission !== 3) return;
-            const expected = LOCK_ORDER[lockProgress.length];
-            const statusEl = document.getElementById("lockStatus");
+        function startHold() {
+            if (activeMode !== "mission" || currentMission !== 3 || stabilized) return;
+            isHolding = true;
+            const btn = document.getElementById("holdBtn");
+            if (btn) btn.classList.add("holding");
+        }
 
-            if (letter === expected) {
-                lockProgress.push(letter);
-                const btn = document.getElementById("lock-" + letter);
-                if (btn) btn.classList.add("done");
-                if (statusEl) statusEl.textContent = "Orden ingresado: " + lockProgress.join(" → ");
+        function stopHold() {
+            isHolding = false;
+            const btn = document.getElementById("holdBtn");
+            if (btn) btn.classList.remove("holding");
+        }
 
-                if (lockProgress.length === LOCK_ORDER.length) {
-                    clearInterval(missionInterval);
-                    clearInterval(reflexInterval);
-                    activeMode = "win";
-                    document.getElementById("missionStage").classList.remove("show");
-                    document.getElementById("winBox").classList.add("show");
+        function startHoldDecayLoop() {
+            clearInterval(holdInterval);
+            holdInterval = setInterval(() => {
+                if (activeMode !== "mission" || currentMission !== 3) {
+                    clearInterval(holdInterval);
+                    return;
                 }
+                if (!stabilized) {
+                    if (isHolding) {
+                        holdCharge = Math.min(100, holdCharge + 4.2);
+                    } else {
+                        holdCharge = Math.max(0, holdCharge - 2.2);
+                    }
+
+                    const pctEl = document.getElementById("holdPercent");
+                    const barEl = document.getElementById("holdBar");
+                    if (pctEl) pctEl.textContent = `ESTABILIDAD: ${Math.floor(holdCharge)}%`;
+                    if (barEl) barEl.style.width = `${holdCharge}%`;
+
+                    if (holdCharge >= 100) {
+                        stabilized = true;
+                        isHolding = false;
+                        const btn = document.getElementById("holdBtn");
+                        const sec = document.getElementById("codeSection");
+                        if (btn) {
+                            btn.classList.remove("holding");
+                            btn.textContent = "✓ NÚCLEO ESTABILIZADO";
+                        }
+                        if (sec) sec.style.display = "flex";
+                    }
+                }
+            }, 60);
+        }
+
+        function verifyKeyWord() {
+            if (activeMode !== "mission" || currentMission !== 3 || !stabilized) return;
+            const inp = document.getElementById("keyInput");
+            const msg = document.getElementById("keyMsg");
+            const val = (inp ? inp.value : "").trim().toUpperCase();
+
+            if (val === "HOY") {
+                clearInterval(missionInterval);
+                clearInterval(reflexInterval);
+                clearInterval(holdInterval);
+                activeMode = "win";
+                document.getElementById("missionStage").classList.remove("show");
+                document.getElementById("winBox").classList.add("show");
             } else {
-                lockProgress = [];
-                ["A", "B", "C"].forEach(k => {
-                    const b = document.getElementById("lock-" + k);
-                    if (b) b.classList.remove("done");
-                });
-                if (statusEl) statusEl.textContent = "¡Orden equivocado! Intenta B → A → C de nuevo.";
+                if (msg) msg.textContent = "Clave incorrecta. Revisa la pista en el enunciado.";
             }
         }
 
@@ -5804,6 +5894,7 @@ elif st.session_state.pantalla == "dia":
             clearInterval(fiveInterval);
             clearInterval(missionInterval);
             clearInterval(reflexInterval);
+            clearInterval(holdInterval);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             document.getElementById("missionStage").classList.remove("show");
             document.getElementById("boomStage").classList.remove("show");
@@ -5828,8 +5919,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia11, height=740, scrolling=True)
-        
+        st.components.v1.html(html_dia11, height=760, scrolling=True)
     # =========================
     # RESTO DE LOS DÍAS
     # =========================
