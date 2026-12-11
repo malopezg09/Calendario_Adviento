@@ -309,7 +309,7 @@ elif st.session_state.pantalla == "calendario":
 
             fecha_dia = date(2026, 12, dia)
 
-            disponible = fecha_actual >= fecha_dia
+            disponible = True
 
             with columnas[columna]:
 
@@ -6006,6 +6006,695 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia11, height=760, scrolling=True)
+
+    # =========================
+    # DÍA 12 - COCINA TRANQUILA (ZORRITO + BUHITO)
+    # =========================
+    elif dia == 12:
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 12: COCINA TRANQUILA PARA DOS
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Elige una receta, usa los ingredientes que quieras, mezcla en la batidora, hornea y comparte con el buhito.
+        </p>
+        """, unsafe_allow_html=True)
+
+        html_dia12 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            .kitchen-wrap {
+                max-width: 680px;
+                margin: auto;
+                padding: 8px;
+            }
+
+            .roblox-banner {
+                background: linear-gradient(145deg, #223B2F, #14261E);
+                border: 2px solid #C9A96A;
+                border-radius: 16px;
+                padding: 14px 16px;
+                margin-bottom: 12px;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+            }
+
+            .recipe-tabs {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                margin-top: 10px;
+            }
+
+            .recipe-btn {
+                background: #1B3127;
+                color: #F1E8D5;
+                border: 2px solid #806039;
+                border-radius: 12px;
+                padding: 8px 12px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+            }
+
+            .recipe-btn:hover {
+                transform: translateY(-2px);
+                border-color: #C9A96A;
+            }
+
+            .recipe-btn.active {
+                background: #C9A96A;
+                color: #14261E;
+                border-color: #FFF6DF;
+            }
+
+            .main-grid {
+                display: grid;
+                grid-template-columns: 1fr 1.15fr;
+                gap: 12px;
+            }
+
+            @media (max-width: 600px) {
+                .main-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .panel {
+                background: linear-gradient(150deg, #20392D, #142A21);
+                border: 2px solid #C9A96A;
+                border-radius: 16px;
+                padding: 14px;
+                box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+            }
+
+            .panel-title {
+                color: #E8D5AE;
+                font-size: 15px;
+                font-weight: bold;
+                margin: 0 0 8px;
+                letter-spacing: 0.5px;
+            }
+
+            .req-list {
+                text-align: left;
+                background: #0E1D17;
+                border: 1px solid #806039;
+                border-radius: 12px;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+                font-size: 13px;
+            }
+
+            .req-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 4px 0;
+                border-bottom: 1px dashed rgba(201, 169, 106, 0.22);
+            }
+
+            .req-item:last-child {
+                border-bottom: none;
+            }
+
+            .req-tag {
+                font-family: monospace;
+                font-size: 11px;
+                padding: 2px 7px;
+                border-radius: 999px;
+                background: #253F33;
+                color: #C9A96A;
+            }
+
+            .req-tag.ok {
+                background: #2F6B4E;
+                color: #E6FFF1;
+            }
+
+            .pantry-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 7px;
+            }
+
+            .ing-btn {
+                background: #172C22;
+                color: #F1E8D5;
+                border: 1.5px solid #806039;
+                border-radius: 10px;
+                padding: 8px 8px;
+                font-family: Georgia, serif;
+                font-size: 12px;
+                cursor: pointer;
+                transition: transform 0.1s ease, background 0.15s ease;
+            }
+
+            .ing-btn:hover {
+                background: #254435;
+                transform: scale(1.02);
+            }
+
+            .ing-btn:active {
+                transform: scale(0.97);
+            }
+
+            .inf-badge {
+                display: block;
+                font-family: monospace;
+                font-size: 10px;
+                color: #C9A96A;
+                margin-top: 2px;
+            }
+
+            .station-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 10px;
+            }
+
+            .station-box {
+                background: #0E1D17;
+                border: 1.5px solid #806039;
+                border-radius: 14px;
+                padding: 12px 10px;
+            }
+
+            .station-icon {
+                font-size: 38px;
+                display: inline-block;
+                line-height: 1.1;
+            }
+
+            .mixing {
+                animation: mixSpin 0.45s infinite ease-in-out;
+            }
+
+            @keyframes mixSpin {
+                0%, 100% { transform: rotate(-10deg) scale(1.05); }
+                50% { transform: rotate(10deg) scale(1.1); }
+            }
+
+            .baking {
+                animation: ovenGlow 0.55s infinite alternate;
+            }
+
+            @keyframes ovenGlow {
+                from { transform: scale(1); filter: drop-shadow(0 0 4px #FF9E2C); }
+                to { transform: scale(1.08); filter: drop-shadow(0 0 14px #FF6B35); }
+            }
+
+            .bar-bg {
+                width: 100%;
+                height: 12px;
+                background: #182E24;
+                border: 1px solid #806039;
+                border-radius: 999px;
+                overflow: hidden;
+                margin: 8px 0;
+            }
+
+            .bar-fill {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, #C9A96A, #F1D477);
+                transition: width 0.15s ease;
+            }
+
+            .action-btn {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1.5px solid #C9A96A;
+                border-radius: 10px;
+                padding: 8px 12px;
+                font-family: Georgia, serif;
+                font-size: 12px;
+                font-weight: bold;
+                cursor: pointer;
+                margin: 3px;
+                transition: background 0.15s ease, transform 0.1s ease;
+            }
+
+            .action-btn:hover:not(:disabled) {
+                background: #842D38;
+                transform: translateY(-1px);
+            }
+
+            .action-btn:disabled {
+                opacity: 0.45;
+                cursor: not-allowed;
+            }
+
+            .result-stage {
+                background: #0E1D17;
+                border: 1.5px solid #C9A96A;
+                border-radius: 14px;
+                padding: 14px 12px;
+                margin-top: 8px;
+            }
+
+            .plate-display {
+                font-size: 46px;
+                min-height: 58px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            }
+
+            .buddies-stage {
+                display: none;
+                margin-top: 12px;
+                background: linear-gradient(145deg, #274436, #162920);
+                border: 2px solid #F1D477;
+                border-radius: 14px;
+                padding: 14px 12px;
+            }
+
+            .buddies-stage.show {
+                display: block;
+                animation: popSoft 0.35s ease;
+            }
+
+            @keyframes popSoft {
+                from { transform: scale(0.95); opacity: 0; }
+                to { transform: scale(1); opacity: 1; }
+            }
+
+            .cute-row {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 14px;
+                font-size: 44px;
+                margin: 8px 0;
+            }
+
+            .fox-avatar {
+                display: inline-block;
+                animation: cuteChew 1.1s infinite ease-in-out;
+            }
+
+            .owl-buddy {
+                display: inline-block;
+                font-size: 36px;
+                animation: cuteChew 1.1s 0.25s infinite ease-in-out;
+            }
+
+            @keyframes cuteChew {
+                0%, 100% { transform: translateY(0) scale(1); }
+                50% { transform: translateY(-7px) scale(1.08); }
+            }
+
+            .status-text {
+                font-size: 13px;
+                color: #F1D477;
+                min-height: 22px;
+                margin-top: 6px;
+            }
+
+            .bowl-chips {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 5px;
+                margin-top: 8px;
+                min-height: 24px;
+            }
+
+            .chip {
+                background: #243E32;
+                border: 1px solid #806039;
+                color: #E8D5AE;
+                border-radius: 8px;
+                padding: 3px 8px;
+                font-size: 11px;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="kitchen-wrap">
+            <!-- Selector de las 5 recetas -->
+            <div class="roblox-banner">
+                <div style="font-size:13px; color:#C9A96A; font-family:monospace;">
+                    DESPENSA INFINITA • SIN LÍMITE DE TIEMPO NI FIN
+                </div>
+                <div class="recipe-tabs" id="recipeTabs"></div>
+            </div>
+
+            <div class="main-grid">
+                <!-- Columna izquierda: receta elegida + despensa infinita -->
+                <div class="panel">
+                    <div class="panel-title" id="selectedRecipeTitle">Pie de limón</div>
+                    <div class="req-list" id="reqList"></div>
+
+                    <div class="panel-title">Despensa infinita</div>
+                    <div class="pantry-grid" id="pantryGrid"></div>
+                </div>
+
+                <!-- Columna derecha: batidora, horno y mesa para comer / compartir -->
+                <div class="panel">
+                    <div class="panel-title">Estación de cocina</div>
+
+                    <div class="station-row">
+                        <!-- Batidora -->
+                        <div class="station-box">
+                            <div style="font-size:12px; color:#C9A96A; margin-bottom:4px;">BATIDORA</div>
+                            <div class="station-icon" id="mixerIcon">🥣</div>
+                            <div class="bar-bg">
+                                <div class="bar-fill" id="mixBar"></div>
+                            </div>
+                            <div style="font-size:11px; color:#E8D5AE;" id="mixLabel">0% mezclada</div>
+                            <button class="action-btn" type="button" id="mixBtn" onclick="runMixer()">
+                                🌀 Batir
+                            </button>
+                            <button class="action-btn" type="button" onclick="clearBowl()">
+                                ↺ Vaciar
+                            </button>
+                            <div class="bowl-chips" id="bowlChips"></div>
+                        </div>
+
+                        <!-- Horno -->
+                        <div class="station-box">
+                            <div style="font-size:12px; color:#C9A96A; margin-bottom:4px;">HORNO</div>
+                            <div class="station-icon" id="ovenIcon">🔥</div>
+                            <div class="bar-bg">
+                                <div class="bar-fill" id="bakeBar"></div>
+                            </div>
+                            <div style="font-size:11px; color:#E8D5AE;" id="bakeLabel">Listo para hornear</div>
+                            <button class="action-btn" type="button" id="bakeBtn" onclick="runOven()" disabled>
+                                🔥 Hornear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Resultado final -->
+                    <div class="result-stage">
+                        <div style="font-size:12px; color:#C9A96A;">PLATO TERMINADO</div>
+                        <div class="plate-display" id="plateDisplay">🍽️</div>
+                        <div style="font-size:14px; font-weight:bold; color:#FFF4D6;" id="plateName">
+                            Aún en preparación
+                        </div>
+
+                        <div style="margin-top:10px;">
+                            <button class="action-btn" type="button" id="eatBtn" onclick="eatDessert()" disabled>
+                                😋 Comer
+                            </button>
+                            <button class="action-btn" type="button" id="shareBtn" onclick="shareWithOwl()" disabled>
+                                🦊🦉 Compartir con el buhito
+                            </button>
+                            <button class="action-btn" type="button" onclick="cookAnother()">
+                                🧁 Hacer otra vez
+                            </button>
+                        </div>
+
+                        <div class="status-text" id="statusText">
+                            Añade los ingredientes de la receta y usa la batidora.
+                        </div>
+                    </div>
+
+                    <!-- Escena del zorrito y el buhito compartiendo -->
+                    <div class="buddies-stage" id="buddiesStage">
+                        <div style="font-size:12px; color:#F1D477; font-family:monospace;">
+                            MERIENDA COMPARTIDA
+                        </div>
+                        <div class="cute-row">
+                            <span class="fox-avatar">🦊</span>
+                            <span id="sharedDessertEmoji" style="font-size:34px;">🥧</span>
+                            <span class="owl-buddy">🦉</span>
+                        </div>
+                        <div style="font-size:14px; color:#FFF7E2; line-height:1.45;" id="shareMessage">
+                            ¡Qué rico! El zorrito y el buhito disfrutan juntos.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        const RECIPES = {
+            limon: {
+                name: "Pie de limón",
+                emoji: "🍋🥧",
+                ingredients: ["huevos", "leche", "mantequilla", "limon"],
+                shareText: "¡Qué fresco! El zorrito y el buhito comparten una rebanada de pie de limón."
+            },
+            arandano: {
+                name: "Tarta de arándano",
+                emoji: "🫐🥧",
+                ingredients: ["harina", "huevos", "mantequilla", "arandanos"],
+                shareText: "¡Dulce y frutal! El zorrito y el buhito comen tarta de arándano juntitos."
+            },
+            tiramisu: {
+                name: "Tiramisú",
+                emoji: "☕🍰",
+                ingredients: ["queso_crema", "huevos", "cafe", "leche"],
+                shareText: "¡Qué delicia! El zorrito y el buhito disfrutan un tiramisú bien cremoso."
+            },
+            queso: {
+                name: "Pie de queso",
+                emoji: "🧀🥧",
+                ingredients: ["queso_crema", "huevos", "mantequilla", "leche"],
+                shareText: "¡Suavecito! El zorrito y el buhito comparten un pie de queso recién hecho."
+            },
+            milhoja: {
+                name: "Milhoja",
+                emoji: "🥐✨",
+                ingredients: ["harina", "mantequilla", "leche", "queso_crema"],
+                shareText: "¡Crujiente y lindo! El zorrito y el buhito prueban el milhoja juntos."
+            }
+        };
+
+        const PANTRY = [
+            { id: "huevos", label: "🥚 Huevos" },
+            { id: "harina", label: "🌾 Harina" },
+            { id: "leche", label: "🥛 Leche" },
+            { id: "mantequilla", label: "🧈 Mantequilla" },
+            { id: "queso_crema", label: "🧀 Queso crema" },
+            { id: "cafe", label: "☕ Café" },
+            { id: "limon", label: "🍋 Limón" },
+            { id: "arandanos", label: "🫐 Arándanos" }
+        ];
+
+        let currentRecipeKey = "limon";
+        let bowlIngredients = [];
+        let mixProgress = 0;
+        let bakeProgress = 0;
+        let dessertReady = false;
+        let isBusy = false;
+
+        function getIngLabel(id) {
+            const found = PANTRY.find(p => p.id === id);
+            return found ? found.label : id;
+        }
+
+        function renderRecipeTabs() {
+            const tabs = document.getElementById("recipeTabs");
+            tabs.innerHTML = "";
+            Object.entries(RECIPES).forEach(([key, rec]) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "recipe-btn" + (key === currentRecipeKey ? " active" : "");
+                btn.textContent = `${rec.emoji.split(" ")[0]} ${rec.name}`;
+                btn.onclick = () => {
+                    if (isBusy) return;
+                    currentRecipeKey = key;
+                    cookAnother();
+                    renderRecipeTabs();
+                };
+                tabs.appendChild(btn);
+            });
+        }
+
+        function renderPantry() {
+            const grid = document.getElementById("pantryGrid");
+            grid.innerHTML = "";
+            PANTRY.forEach(item => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "ing-btn";
+                btn.innerHTML = `${item.label}<span class="inf-badge">∞ infinito</span>`;
+                btn.onclick = () => addIngredient(item.id);
+                grid.appendChild(btn);
+            });
+        }
+
+        function hasRequiredIngredients() {
+            const req = RECIPES[currentRecipeKey].ingredients;
+            return req.every(item => bowlIngredients.includes(item));
+        }
+
+        function renderRecipeAndBowl() {
+            const rec = RECIPES[currentRecipeKey];
+            document.getElementById("selectedRecipeTitle").textContent = `${rec.emoji} ${rec.name}`;
+
+            const reqList = document.getElementById("reqList");
+            reqList.innerHTML = `<div style="font-size:12px; color:#C9A96A; margin-bottom:5px;">Ingredientes necesarios:</div>`;
+
+            rec.ingredients.forEach(id => {
+                const added = bowlIngredients.includes(id);
+                const row = document.createElement("div");
+                row.className = "req-item";
+                row.innerHTML = `
+                    <span>${getIngLabel(id)}</span>
+                    <span class="req-tag ${added ? "ok" : ""}">${added ? "✓ En batidora" : "Pendiente"}</span>
+                `;
+                reqList.appendChild(row);
+            });
+
+            const chips = document.getElementById("bowlChips");
+            chips.innerHTML = "";
+            bowlIngredients.forEach(id => {
+                const sp = document.createElement("span");
+                sp.className = "chip";
+                sp.textContent = getIngLabel(id);
+                chips.appendChild(sp);
+            });
+
+            document.getElementById("bakeBtn").disabled = !(mixProgress >= 100 && !dessertReady && !isBusy);
+        }
+
+        function addIngredient(id) {
+            if (isBusy || dessertReady) return;
+            bowlIngredients.push(id);
+            mixProgress = Math.max(0, mixProgress - 15);
+            document.getElementById("mixBar").style.width = mixProgress + "%";
+            document.getElementById("mixLabel").textContent = `${mixProgress}% mezclada`;
+            renderRecipeAndBowl();
+            document.getElementById("statusText").textContent = `Agregaste ${getIngLabel(id)} a la batidora.`;
+        }
+
+        function clearBowl() {
+            if (isBusy) return;
+            bowlIngredients = [];
+            mixProgress = 0;
+            bakeProgress = 0;
+            dessertReady = false;
+            document.getElementById("mixBar").style.width = "0%";
+            document.getElementById("mixLabel").textContent = "0% mezclada";
+            document.getElementById("bakeBar").style.width = "0%";
+            document.getElementById("bakeLabel").textContent = "Listo para hornear";
+            document.getElementById("plateDisplay").textContent = "🍽️";
+            document.getElementById("plateName").textContent = "Aún en preparación";
+            document.getElementById("eatBtn").disabled = true;
+            document.getElementById("shareBtn").disabled = true;
+            document.getElementById("buddiesStage").classList.remove("show");
+            renderRecipeAndBowl();
+            document.getElementById("statusText").textContent = "Batidora vacía. ¡Empieza cuando quieras!";
+        }
+
+        function runMixer() {
+            if (isBusy || dessertReady) return;
+            if (bowlIngredients.length === 0) {
+                document.getElementById("statusText").textContent = "Primero pon algún ingrediente en la batidora.";
+                return;
+            }
+            isBusy = true;
+            const icon = document.getElementById("mixerIcon");
+            icon.classList.add("mixing");
+            document.getElementById("statusText").textContent = "Batiendo suavemente...";
+
+            const timer = setInterval(() => {
+                mixProgress = Math.min(100, mixProgress + 25);
+                document.getElementById("mixBar").style.width = mixProgress + "%";
+                document.getElementById("mixLabel").textContent = `${mixProgress}% mezclada`;
+
+                if (mixProgress >= 100) {
+                    clearInterval(timer);
+                    icon.classList.remove("mixing");
+                    isBusy = false;
+                    renderRecipeAndBowl();
+                    document.getElementById("statusText").textContent = "¡Mezcla lista! Ahora puedes pasar al horno.";
+                }
+            }, 220);
+        }
+
+        function runOven() {
+            if (isBusy || mixProgress < 100 || dessertReady) return;
+            isBusy = true;
+            bakeProgress = 0;
+            const icon = document.getElementById("ovenIcon");
+            icon.classList.add("baking");
+            document.getElementById("bakeBtn").disabled = true;
+            document.getElementById("statusText").textContent = "Horneando con calma...";
+
+            const timer = setInterval(() => {
+                bakeProgress = Math.min(100, bakeProgress + 20);
+                document.getElementById("bakeBar").style.width = bakeProgress + "%";
+                document.getElementById("bakeLabel").textContent = `Horneando... ${bakeProgress}%`;
+
+                if (bakeProgress >= 100) {
+                    clearInterval(timer);
+                    icon.classList.remove("baking");
+                    isBusy = false;
+                    dessertReady = true;
+                    document.getElementById("bakeLabel").textContent = "¡Listo del horno!";
+
+                    const rec = RECIPES[currentRecipeKey];
+                    const complete = hasRequiredIngredients();
+                    document.getElementById("plateDisplay").textContent = rec.emoji;
+                    document.getElementById("plateName").textContent = complete
+                        ? `${rec.name} (¡Receta completa!)`
+                        : `${rec.name} (Versión creativa)`;
+
+                    document.getElementById("eatBtn").disabled = false;
+                    document.getElementById("shareBtn").disabled = false;
+                    document.getElementById("statusText").textContent = complete
+                        ? "¡Quedó delicioso! Puedes comerlo o compartirlo con el buhito."
+                        : "Listo para probar o compartir con el buhito.";
+                }
+            }, 260);
+        }
+
+        function eatDessert() {
+            if (!dessertReady) return;
+            const rec = RECIPES[currentRecipeKey];
+            document.getElementById("buddiesStage").classList.remove("show");
+            document.getElementById("statusText").textContent = `😋 ¡Ñam! Disfrutaste tu ${rec.name}.`;
+        }
+
+        function shareWithOwl() {
+            if (!dessertReady) return;
+            const rec = RECIPES[currentRecipeKey];
+            document.getElementById("sharedDessertEmoji").textContent = rec.emoji.split(" ")[0];
+            document.getElementById("shareMessage").textContent = rec.shareText;
+            document.getElementById("buddiesStage").classList.add("show");
+            document.getElementById("statusText").textContent = `🦊 compartió ${rec.name} con 🦉.`;
+        }
+
+        function cookAnother() {
+            if (isBusy) return;
+            clearBowl();
+        }
+
+        renderRecipeTabs();
+        renderPantry();
+        renderRecipeAndBowl();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia12, height=820, scrolling=True)
    
     # =========================
     # RESTO DE LOS DÍAS
