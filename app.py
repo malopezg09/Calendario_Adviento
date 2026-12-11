@@ -206,9 +206,6 @@ if "nombre" not in st.session_state:
 if "dia_seleccionado" not in st.session_state:
     st.session_state.dia_seleccionado = 0
 
-if "dia5_completado" not in st.session_state:
-    st.session_state.dia5_completado = False
-
 
 # ==================================================
 
@@ -313,9 +310,6 @@ elif st.session_state.pantalla == "calendario":
             fecha_dia = date(2026, 12, dia)
 
             disponible = fecha_actual >= fecha_dia
-
-            if dia == 6 and not st.session_state.get("dia5_completado", False):
-                disponible = False
 
             with columnas[columna]:
 
