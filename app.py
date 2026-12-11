@@ -5014,17 +5014,16 @@ elif st.session_state.pantalla == "dia":
 
     #---------------------
     # =========================
-    # DÍA 11 - DESACTIVA LA BOMBA (1 MIN / MUY DIFÍCIL)
+    # DÍA 11 - GIRO DE BOMBA (EXPLOSIÓN DRAMÁTICA + BÚHO + 3 RETOS)
     # =========================
     elif dia == 11:
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            OPERACIÓN: DESACTIVAR LA BOMBA
+            DÍA 11: ¿EN SERIO PENSABAS QUE ERA TAN FÁCIL?
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Tienes <b>1 minuto</b> y <b>5 pruebas difíciles</b> con apenas un indicio.<br>
-            Un error o que el reloj llegue a cero hará que explote y tumbe al búho.
+            Observa el contador... y prepárate para lo que viene después.
         </p>
         """, unsafe_allow_html=True)
 
@@ -5044,415 +5043,327 @@ elif st.session_state.pantalla == "dia":
                 text-align: center;
                 user-select: none;
                 -webkit-user-select: none;
+                overflow-x: hidden;
             }
 
             .wrap {
+                position: relative;
                 max-width: 560px;
                 margin: auto;
                 padding: 6px;
+                min-height: 430px;
             }
 
-            .hud {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 10px;
-                background: #20392D;
-                border: 2px solid #C9A96A;
-                border-radius: 12px;
-                padding: 10px 14px;
-                margin-bottom: 12px;
-                font-size: 14px;
-                color: #E8D5AE;
+            .screen-flash {
+                position: fixed;
+                inset: 0;
+                background: radial-gradient(circle, #FFF7D6 0%, #FF9E2C 45%, #D92626 85%, transparent 100%);
+                opacity: 0;
+                pointer-events: none;
+                z-index: 50;
             }
 
-            .progress-track {
-                flex: 1;
-                height: 10px;
-                background: #142A21;
-                border: 1px solid #806039;
-                border-radius: 999px;
-                overflow: hidden;
+            .screen-flash.detonate {
+                animation: flashBang 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             }
 
-            .progress-fill {
+            @keyframes flashBang {
+                0% { opacity: 0.98; transform: scale(0.95); }
+                25% { opacity: 0.85; transform: scale(1.03); }
+                100% { opacity: 0; transform: scale(1.15); }
+            }
+
+            #fxCanvas {
+                position: fixed;
+                inset: 0;
+                width: 100%;
                 height: 100%;
-                width: 0%;
-                background: linear-gradient(90deg, #C9A96A, #F1D477);
-                transition: width 0.25s ease;
+                pointer-events: none;
+                z-index: 40;
             }
 
-            .bomb-panel {
+            .card {
+                background: linear-gradient(145deg, #20392D, #142A21);
+                border: 2px solid #C9A96A;
+                border-radius: 16px;
+                padding: 20px 16px;
+                box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+            }
+
+            .intro-bomb {
+                font-size: 64px;
+                display: inline-block;
+                animation: fuseTick 0.28s infinite alternate;
+                filter: drop-shadow(0 0 18px rgba(255, 120, 60, 0.85));
+            }
+
+            @keyframes fuseTick {
+                from { transform: scale(1) rotate(-8deg); }
+                to { transform: scale(1.2) rotate(8deg); }
+            }
+
+            .five-timer {
+                font-family: monospace;
+                font-size: 38px;
+                font-weight: bold;
+                color: #FF8A93;
+                background: #0E1D17;
+                border: 2px solid #E06C75;
+                border-radius: 12px;
+                padding: 8px 18px;
+                display: inline-block;
+                margin: 12px 0;
+                letter-spacing: 2px;
+                box-shadow: 0 0 18px rgba(224, 108, 117, 0.35);
+            }
+
+            .boom-stage {
+                position: relative;
+                display: none;
+                background: linear-gradient(145deg, #4A141A, #1B070A);
+                border: 2px solid #FF7B54;
+                border-radius: 16px;
+                padding: 24px 16px;
+                overflow: hidden;
+                box-shadow: 0 0 35px rgba(255, 90, 40, 0.35);
+            }
+
+            .boom-stage.show {
+                display: block;
+                animation: heavyShake 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+            }
+
+            @keyframes heavyShake {
+                0%, 100% { transform: translate(0, 0) rotate(0deg); }
+                10% { transform: translate(-14px, -8px) rotate(-2deg); }
+                20% { transform: translate(14px, 7px) rotate(2deg); }
+                30% { transform: translate(-12px, 6px) rotate(-1.5deg); }
+                40% { transform: translate(12px, -6px) rotate(1.5deg); }
+                55% { transform: translate(-8px, 4px) rotate(-1deg); }
+                70% { transform: translate(7px, -4px) rotate(1deg); }
+                85% { transform: translate(-4px, 2px) rotate(0deg); }
+            }
+
+            .shockwave {
+                position: absolute;
+                left: 50%;
+                top: 34%;
+                width: 40px;
+                height: 40px;
+                margin-left: -20px;
+                margin-top: -20px;
+                border: 4px solid rgba(255, 200, 90, 0.9);
+                border-radius: 50%;
+                pointer-events: none;
+                opacity: 0;
+            }
+
+            .boom-stage.show .shockwave {
+                animation: shockRing 0.9s ease-out forwards;
+            }
+
+            @keyframes shockRing {
+                0% { width: 30px; height: 30px; margin-left: -15px; margin-top: -15px; opacity: 1; }
+                100% { width: 360px; height: 360px; margin-left: -180px; margin-top: -180px; opacity: 0; }
+            }
+
+            .blast-hero {
+                font-size: 48px;
+                display: inline-block;
+                animation: blastBurst 0.75s ease-out forwards;
+            }
+
+            @keyframes blastBurst {
+                0% { transform: scale(0.2) rotate(-15deg); opacity: 0; }
+                50% { transform: scale(1.4) rotate(8deg); opacity: 1; }
+                100% { transform: scale(1.05) rotate(0deg); opacity: 1; }
+            }
+
+            .owl-anim-wrap {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                min-height: 82px;
+                margin: 10px 0 12px;
+            }
+
+            .owl-sprite {
+                font-size: 58px;
+                line-height: 1;
+                display: inline-block;
+            }
+
+            .owl-sprite.knocked {
+                animation: owlBlastFly 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            }
+
+            .owl-sprite.recovered {
+                animation: owlStandWink 0.8s ease forwards;
+            }
+
+            @keyframes owlBlastFly {
+                0% { transform: translate(0, -10px) rotate(0deg) scale(1.2); }
+                35% { transform: translate(22px, -36px) rotate(135deg) scale(1.1); }
+                70% { transform: translate(-6px, 8px) rotate(-105deg) scale(1); }
+                100% { transform: translate(0px, 6px) rotate(-88deg) scale(1); }
+            }
+
+            @keyframes owlStandWink {
+                0% { transform: translateY(6px) rotate(-88deg) scale(0.95); }
+                55% { transform: translateY(-14px) rotate(10deg) scale(1.15); }
+                100% { transform: translateY(0px) rotate(0deg) scale(1.08); }
+            }
+
+            .twist-quote {
+                display: none;
+                background: #0E1D17;
+                border: 1px solid #C9A96A;
+                border-radius: 12px;
+                padding: 14px;
+                margin: 12px 0 16px;
+                color: #F1D477;
+                font-size: 17px;
+                line-height: 1.5;
+            }
+
+            .twist-quote.show {
+                display: block;
+                animation: popIn 0.35s ease;
+            }
+
+            @keyframes popIn {
+                from { transform: scale(0.92); opacity: 0; }
+                to { transform: scale(1); opacity: 1; }
+            }
+
+            .mission-stage {
+                display: none;
                 background: linear-gradient(145deg, #20392D, #142A21);
                 border: 2px solid #C9A96A;
                 border-radius: 16px;
                 padding: 18px 16px;
-                box-shadow: 0 8px 22px rgba(0,0,0,0.35);
             }
 
-            .bomb-visual-box {
-                background: #0E1D17;
-                border: 1px solid #806039;
-                border-radius: 14px;
-                padding: 14px;
-                margin-bottom: 14px;
+            .mission-stage.show {
+                display: block;
             }
 
-            .bomb-top-row {
+            .top-bar {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                margin-bottom: 8px;
-                font-family: monospace;
-                font-size: 13px;
-                color: #C9A96A;
-            }
-
-            .bomb-core {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 14px;
-                padding: 6px 0;
-            }
-
-            .bomb-icon {
-                font-size: 48px;
-                display: inline-block;
-                animation: bombPulse 1.05s infinite ease-in-out;
-                filter: drop-shadow(0 0 10px rgba(241, 212, 119, 0.35));
-            }
-
-            .bomb-icon.urgent {
-                animation: bombUrgent 0.28s infinite alternate;
-                filter: drop-shadow(0 0 15px rgba(224, 108, 117, 0.85));
-            }
-
-            @keyframes bombPulse {
-                0%, 100% { transform: scale(1) rotate(-2deg); }
-                50% { transform: scale(1.07) rotate(2deg); }
-            }
-
-            @keyframes bombUrgent {
-                from { transform: scale(1) rotate(-6deg); }
-                to { transform: scale(1.14) rotate(6deg); }
-            }
-
-            .timer-box {
-                background: #182E24;
-                border: 2px solid #C9A96A;
-                border-radius: 10px;
-                padding: 8px 16px;
-                font-family: monospace;
-                font-size: 28px;
-                font-weight: bold;
-                color: #F1D477;
-                letter-spacing: 2px;
-            }
-
-            .timer-box.urgent {
-                color: #FF8A93;
-                border-color: #E06C75;
-                animation: blinkTimer 0.5s infinite alternate;
-            }
-
-            @keyframes blinkTimer {
-                from { opacity: 1; }
-                to { opacity: 0.5; }
-            }
-
-            .led-dot {
-                width: 12px;
-                height: 12px;
-                border-radius: 50%;
-                background: #F1D477;
-                box-shadow: 0 0 10px #F1D477;
-                animation: ledBlink 0.9s infinite;
-            }
-
-            .led-dot.urgent {
-                background: #E06C75;
-                box-shadow: 0 0 12px #E06C75;
-                animation: ledBlink 0.25s infinite;
-            }
-
-            @keyframes ledBlink {
-                0%, 100% { opacity: 1; }
-                50% { opacity: 0.2; }
-            }
-
-            .puzzle-title {
-                color: #E8D5AE;
-                font-size: 19px;
-                margin: 6px 0 6px;
-            }
-
-            .subtle-clue {
-                color: #C9A96A;
-                font-size: 12px;
-                font-style: italic;
-                margin-bottom: 10px;
-            }
-
-            .puzzle-desc {
-                color: #F1E8D5;
-                font-size: 14px;
-                line-height: 1.55;
-                margin: 0 0 12px;
-            }
-
-            .seq-status {
-                font-family: monospace;
-                font-size: 12px;
-                color: #E8D5AE;
-                margin-bottom: 10px;
-            }
-
-            .grid-2 {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                gap: 10px;
-                margin: 10px 0;
-            }
-
-            .choice-btn {
-                background: #641E28;
-                color: #F5E8D3;
-                border: 1px solid #C9A96A;
-                border-radius: 10px;
-                padding: 12px 10px;
-                font-family: Georgia, serif;
-                font-size: 14px;
-                cursor: pointer;
-                transition: transform 0.12s ease, background 0.2s ease;
-            }
-
-            .choice-btn:hover {
-                background: #842D38;
-                transform: translateY(-1px);
-            }
-
-            .choice-btn.picked {
-                background: #C9A96A;
-                color: #142A21;
-                font-weight: bold;
-            }
-
-            .secret-tray {
-                margin-top: 14px;
                 background: #0E1D17;
                 border: 1px solid #806039;
-                border-radius: 12px;
-                padding: 12px;
-            }
-
-            .secret-label {
-                font-size: 12px;
-                color: #C9A96A;
-                letter-spacing: 1px;
-                margin-bottom: 8px;
-            }
-
-            .fragments {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 6px;
-            }
-
-            .frag {
-                background: #20392D;
-                border: 1px solid #C9A96A;
-                color: #F1D477;
-                border-radius: 8px;
-                padding: 5px 10px;
-                font-family: monospace;
-                font-size: 13px;
-            }
-
-            .frag.locked {
-                color: #8F9A92;
-                border-color: #46574E;
-            }
-
-            .boom-card {
-                display: none;
-                background: linear-gradient(145deg, #3A151B, #1D0B0E);
-                border: 2px solid #E06C75;
-                border-radius: 16px;
-                padding: 22px 16px;
-                margin-top: 12px;
-                animation: shake 0.5s ease;
-            }
-
-            .boom-card.show {
-                display: block;
-            }
-
-            @keyframes shake {
-                0%, 100% { transform: translateX(0); }
-                15% { transform: translateX(-10px) rotate(-1deg); }
-                30% { transform: translateX(10px) rotate(1deg); }
-                45% { transform: translateX(-8px); }
-                60% { transform: translateX(8px); }
-                75% { transform: translateX(-4px); }
-            }
-
-            .blast-badge {
-                font-size: 42px;
-                display: inline-block;
-                animation: blastPop 0.65s ease-out forwards;
-            }
-
-            @keyframes blastPop {
-                0% { transform: scale(0.3); opacity: 0.2; }
-                60% { transform: scale(1.25); opacity: 1; }
-                100% { transform: scale(1); opacity: 1; }
-            }
-
-            .owl-stage {
-                position: relative;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 6px;
-                margin: 12px 0 10px;
-                min-height: 70px;
-            }
-
-            .owl-fallen {
-                display: inline-block;
-                font-size: 54px;
-                line-height: 1;
-                animation: owlKnockdown 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-                filter: drop-shadow(0 8px 10px rgba(0,0,0,0.5));
-            }
-
-            @keyframes owlKnockdown {
-                0% {
-                    transform: translateY(-28px) rotate(0deg) scale(1.1);
-                }
-                55% {
-                    transform: translateY(4px) rotate(-95deg) scale(1);
-                }
-                78% {
-                    transform: translateY(-4px) rotate(-80deg);
-                }
-                100% {
-                    transform: translateY(4px) rotate(-88deg);
-                }
-            }
-
-            .dizzy-stars {
-                font-size: 24px;
-                animation: dizzySpin 1.8s linear infinite;
-            }
-
-            @keyframes dizzySpin {
-                0% { transform: rotate(0deg) scale(1); }
-                50% { transform: rotate(15deg) scale(1.15); }
-                100% { transform: rotate(0deg) scale(1); }
-            }
-
-            .win-card {
-                display: none;
-                margin-top: 14px;
-                background: linear-gradient(145deg, #FFF9EC, #F4E6C8);
-                color: #20392D;
-                border: 2px solid #C9A96A;
-                border-radius: 16px;
-                padding: 22px 18px;
-                box-shadow: 0 10px 26px rgba(0,0,0,0.35);
-            }
-
-            .win-card.show {
-                display: block;
-            }
-
-            .win-card h3 {
-                margin: 6px 0 8px;
-                color: #641E28;
-                font-size: 22px;
-            }
-
-            .win-card p {
-                margin: 0 0 12px;
-                color: #20392D;
-                font-size: 15px;
-                line-height: 1.6;
-            }
-
-            .easy-message-box {
-                background: #142A21;
-                color: #F1D477;
-                border: 2px solid #C9A96A;
-                border-radius: 12px;
-                padding: 14px;
-                margin: 12px 0;
-                font-size: 18px;
-                font-weight: bold;
-                line-height: 1.5;
-            }
-
-            .decode-input {
-                width: 100%;
-                max-width: 360px;
-                padding: 10px 12px;
-                border: 2px solid #806039;
                 border-radius: 10px;
-                background: #FFFFFF;
-                color: #142A21;
-                font-family: Georgia, serif;
-                font-size: 15px;
-                text-align: center;
-                margin: 6px auto 10px;
-                display: block;
+                padding: 10px 14px;
+                margin-bottom: 14px;
+                font-family: monospace;
+                font-size: 14px;
             }
 
-            .btn-gold {
+            .clock-pill {
+                color: #F1D477;
+                font-weight: bold;
+                font-size: 18px;
+            }
+
+            .clock-pill.danger {
+                color: #FF8A93;
+            }
+
+            .meter-outer {
+                width: 100%;
+                height: 18px;
+                background: #0E1D17;
+                border: 1px solid #C9A96A;
+                border-radius: 999px;
+                overflow: hidden;
+                margin: 12px 0;
+            }
+
+            .meter-inner {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, #C9A96A, #F1D477);
+                transition: width 0.12s ease;
+            }
+
+            .tap-btn {
+                width: 100%;
+                max-width: 320px;
+                padding: 16px 18px;
                 background: #641E28;
                 color: #F5E8D3;
-                border: 1px solid #C9A96A;
-                border-radius: 10px;
-                padding: 9px 16px;
+                border: 2px solid #C9A96A;
+                border-radius: 14px;
                 font-family: Georgia, serif;
-                font-size: 14px;
+                font-size: 16px;
+                font-weight: bold;
                 cursor: pointer;
-                margin: 4px;
+                margin: 8px auto;
+                display: block;
             }
 
-            .btn-gold:hover {
+            .tap-btn:hover {
                 background: #842D38;
             }
 
-            .feedback-msg {
-                min-height: 24px;
-                margin-top: 8px;
+            .reflex-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                max-width: 340px;
+                margin: 14px auto;
+            }
+
+            .pad-btn {
+                height: 76px;
+                background: #142A21;
+                color: #E8D5AE;
+                border: 2px solid #806039;
+                border-radius: 12px;
+                font-family: monospace;
+                font-size: 18px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: transform 0.1s ease, background 0.12s ease;
+            }
+
+            .pad-btn.lit {
+                background: #F1D477;
+                color: #142A21;
+                border-color: #FFF9EC;
+                transform: scale(1.04);
+                box-shadow: 0 0 14px rgba(241, 212, 119, 0.75);
+            }
+
+            .lock-row {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                max-width: 360px;
+                margin: 14px auto;
+            }
+
+            .lock-btn {
+                padding: 14px 8px;
+                background: #641E28;
+                color: #F5E8D3;
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                font-family: Georgia, serif;
                 font-size: 14px;
                 font-weight: bold;
-                color: #641E28;
+                cursor: pointer;
             }
 
-            .unlocked-box {
-                display: none;
-                margin-top: 12px;
-                background: #20392D;
-                color: #F1E8D5;
-                border-radius: 12px;
-                padding: 14px;
-                border: 1px solid #C9A96A;
+            .lock-btn.done {
+                background: #C9A96A;
+                color: #142A21;
             }
 
-            .unlocked-box.show {
-                display: block;
-            }
-
-            .unlocked-box p {
-                color: #F1E8D5;
-                margin: 0;
-            }
-
-            .btn-restart {
+            .btn-action {
                 background: #641E28;
                 color: #F5E8D3;
                 border: 1px solid #C9A96A;
@@ -5461,363 +5372,463 @@ elif st.session_state.pantalla == "dia":
                 font-family: Georgia, serif;
                 font-size: 14px;
                 cursor: pointer;
-                margin-top: 14px;
+                margin: 6px;
             }
 
-            .btn-restart:hover {
+            .btn-action:hover {
                 background: #842D38;
+            }
+
+            .win-box {
+                display: none;
+                background: linear-gradient(145deg, #FFF9EC, #F4E6C8);
+                color: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 16px;
+                padding: 22px 18px;
+            }
+
+            .win-box.show {
+                display: block;
+            }
+
+            .win-box h3 {
+                color: #641E28;
+                margin: 6px 0 8px;
+                font-size: 22px;
+            }
+
+            .final-msg {
+                background: #142A21;
+                color: #F1D477;
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                padding: 14px;
+                margin: 12px 0;
+                font-size: 17px;
+                font-weight: bold;
+                line-height: 1.5;
+            }
+
+            .confirmed-note {
+                display: none;
+                margin-top: 10px;
+                background: #20392D;
+                color: #F1E8D5;
+                border-radius: 10px;
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .confirmed-note.show {
+                display: block;
             }
         </style>
         </head>
         <body>
+        <div class="screen-flash" id="screenFlash"></div>
+        <canvas id="fxCanvas"></canvas>
+
         <div class="wrap">
-            <div class="hud">
-                <span>💣 <b id="stepCount">0</b> / 5</span>
-                <div class="progress-track">
-                    <div class="progress-fill" id="progressBar"></div>
+            <!-- 1. CUENTA REGRESIVA INICIAL DE 5 SEGUNDOS -->
+            <div class="card" id="introStage">
+                <div style="font-family:monospace; font-size:12px; color:#C9A96A;">SECUENCIA INICIAL</div>
+                <div class="intro-bomb" id="introBombIcon">💣</div>
+                <div>
+                    <div class="five-timer" id="fiveTimer">00:05</div>
                 </div>
-                <span id="bombState">ACTIVA</span>
-            </div>
-
-            <div class="bomb-panel" id="bombPanel">
-                <div class="bomb-visual-box">
-                    <div class="bomb-top-row">
-                        <span id="phaseTag">PRUEBA 1 DE 5</span>
-                        <span style="display:flex; align-items:center; gap:6px;">
-                            <span class="led-dot" id="ledDot"></span>
-                            DETONADOR
-                        </span>
-                    </div>
-                    <div class="bomb-core">
-                        <span class="bomb-icon" id="bombIcon">💣</span>
-                        <div class="timer-box" id="timerBox">01:00</div>
-                    </div>
-                </div>
-
-                <div id="puzzleArea"></div>
-
-                <div class="secret-tray">
-                    <div class="secret-label">PIEZAS DEL MENSAJE SECRETO</div>
-                    <div class="fragments" id="fragmentsBox"></div>
-                </div>
-            </div>
-
-            <div class="boom-card" id="boomCard">
-                <div class="blast-badge">💥🔥💣</div>
-                <h3 style="color:#F5C2C7; margin:8px 0 4px;" id="boomTitle">¡BAAAAAM! LA BOMBA EXPLOTÓ</h3>
-                <div class="owl-stage">
-                    <span class="owl-fallen">🦉</span>
-                    <span class="dizzy-stars">💫</span>
-                </div>
-                <p style="color:#F8E9EA; font-size:15px; line-height:1.6; margin:0 0 14px;" id="boomReason">
-                    El búho quedó tirado por el estruendo... pero por suerte solo fue susto. ¡Armemos la bomba otra vez!
+                <p style="margin:6px 0 0; font-size:14px; color:#E8D5AE;">
+                    La mecha está encendida...
                 </p>
-                <button class="btn-gold" type="button" onclick="resetBomb()">
-                    ↺ Reconstruir y reintentar
+            </div>
+
+            <!-- 2. EXPLOSIÓN DRAMÁTICA + BÚHO TIRADO -> SE REINCORPORA Y GUIÑA -->
+            <div class="boom-stage" id="boomStage">
+                <div class="shockwave"></div>
+                <div class="blast-hero">💥🔥💣</div>
+                <h3 style="color:#FFD2B8; margin:6px 0; font-size:22px; letter-spacing:1px;">¡BAAAAAM!</h3>
+
+                <div class="owl-anim-wrap">
+                    <span class="owl-sprite knocked" id="owlActor">🦉</span>
+                    <span id="owlStatusEmoji" style="font-size:26px;">💫</span>
+                </div>
+
+                <div class="twist-quote" id="twistQuote">
+                    <b>“¿Creíste que solo desactivarias una bomba?”</b><br>
+                    <span style="font-size:14px; color:#F1E8D5;">
+                        Te ganó la emoción antes del Día 11... ahora viene la prueba de verdad.
+                    </span>
+                </div>
+
+                <button class="btn-action" type="button" id="startRealMissionBtn" onclick="beginMission()" style="display:none;">
+                    ⚡ Aceptar el reto (40s)
                 </button>
             </div>
 
-            <div class="win-card" id="winCard">
-                <div style="font-size:34px;">🎉🔐</div>
-                <h3>¡BOMBA DESACTIVADA!</h3>
-                <p>
-                    ¡Lo lograste a tiempo! Aquí tienes tu <b>mensaje secreto</b>:
-                </p>
-
-                <div class="easy-message-box" id="easySecretMessage"></div>
-
-                <input
-                    type="text"
-                    id="secretInput"
-                    class="decode-input"
-                    placeholder="Escribe el mensaje o toca 'Confirmar mensaje'..."
-                    autocomplete="off"
-                >
-
-                <div>
-                    <button class="btn-gold" type="button" onclick="checkSecret()">
-                        Comprobar mensaje
-                    </button>
-                    <button class="btn-gold" type="button" onclick="quickConfirmSecret()">
-                        ✓ Confirmar mensaje
-                    </button>
+            <!-- 3. MISIÓN INTERACTIVA DE 3 PASOS (40 SEGUNDOS) -->
+            <div class="mission-stage" id="missionStage">
+                <div class="top-bar">
+                    <span id="stepIndicator">RETO 1 / 3</span>
+                    <span class="clock-pill" id="missionClock">00:40</span>
                 </div>
-
-                <div class="feedback-msg" id="decodeFeedback"></div>
-
-                <div class="unlocked-box" id="unlockedBox">
-                    <p>
-                        ♥ <b>¡Mensaje guardado!</b> Qué bonito es resolver todo contigo. ¡Feliz Día 11, mi amor!
-                    </p>
-                </div>
+                <div id="missionBody"></div>
             </div>
 
-            <button class="btn-restart" type="button" onclick="resetBomb()">
-                ↻ Reiniciar misión
-            </button>
+            <!-- 4. CIERRE FINAL -->
+            <div class="win-box" id="winBox">
+                <div style="font-size:34px;">🎉🦉✨</div>
+                <h3>¡AHORA SÍ LO LOGRASTE!</h3>
+                <p style="color:#20392D; margin:0 0 10px;">
+                    Superaste la sorpresa del Día 11. Aquí tienes tu mensaje:
+                </p>
+                <div class="final-msg">
+                    ¡Feliz Día 11, mi amor! Hasta cuando se adelanta la sorpresa, vale la pena cada segundo contigo. ♥
+                </div>
+                <button class="btn-action" type="button" onclick="confirmFinal()">
+                    ✓ Confirmar mensaje
+                </button>
+                <button class="btn-action" type="button" onclick="restartAll()">
+                    ↺ Repetir desde los 5s
+                </button>
+                <div class="confirmed-note" id="confirmedNote">
+                    ¡Listo! Mensaje confirmado. Te quiero muchísimo.
+                </div>
+            </div>
         </div>
 
         <script>
-        const TIEMPO_TOTAL = 60; // 1 minuto en segundos
-        const TOTAL_PRUEBAS = 5;
+        let fiveInterval = null;
+        let missionInterval = null;
+        let reflexInterval = null;
+        let fxAnimId = null;
 
-        const FRAGMENTOS_SECRETOS = ["CADA", "DÍA", "CONTIGO", "ES", "BONITO"];
-        const MENSAJE_FACIL = "ADAC AID OGITNOC SE OTINOB";
-        const RESPUESTA_SECRETA = "cada dia contigo es bonito";
+        let missionSeconds = 40;
+        let currentMission = 1;
+        let activeMode = "intro";
 
-        let timeLeft = TIEMPO_TOTAL;
-        let countdownInterval = null;
-        let currentStep = 0;
-        let finished = false;
-        let seqClicks = [];
+        let taps = 0;
+        const TARGET_TAPS = 25;
 
-        function formatTime(sec) {
-            const safe = Math.max(0, sec);
-            const mins = Math.floor(safe / 60);
-            const secs = safe % 60;
-            return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+        let reflexHits = 0;
+        const TARGET_REFLEX = 6;
+        let litIndex = 0;
+
+        const LOCK_ORDER = ["B", "A", "C"];
+        let lockProgress = [];
+
+        const canvas = document.getElementById("fxCanvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
         }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
 
-        function updateTimerUI() {
-            const timerEl = document.getElementById("timerBox");
-            const bombEl = document.getElementById("bombIcon");
-            const ledEl = document.getElementById("ledDot");
+        function spawnBlastParticles() {
+            resizeCanvas();
+            particles = [];
+            const cx = canvas.width / 2;
+            const cy = Math.min(canvas.height * 0.36, 220);
+            const colors = ["#FFF3B0", "#FF9F1C", "#FF4D4D", "#C9A96A", "#FFE66D"];
 
-            timerEl.textContent = formatTime(timeLeft);
-
-            if (timeLeft <= 15 && !finished) {
-                timerEl.classList.add("urgent");
-                bombEl.classList.add("urgent");
-                ledEl.classList.add("urgent");
-            } else {
-                timerEl.classList.remove("urgent");
-                bombEl.classList.remove("urgent");
-                ledEl.classList.remove("urgent");
+            for (let i = 0; i < 65; i++) {
+                const angle = (Math.PI * 2 * i) / 65 + (Math.random() - 0.5) * 0.25;
+                const speed = 3 + Math.random() * 9;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.5,
+                    size: 3 + Math.random() * 5,
+                    color: colors[i % colors.length],
+                    alpha: 1,
+                    gravity: 0.22
+                });
             }
+
+            if (fxAnimId) cancelAnimationFrame(fxAnimId);
+            function stepFx() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = 0;
+                for (const p of particles) {
+                    if (p.alpha <= 0.02) continue;
+                    alive++;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.vx *= 0.985;
+                    p.alpha -= 0.018;
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                if (alive > 0) {
+                    fxAnimId = requestAnimationFrame(stepFx);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            fxAnimId = requestAnimationFrame(stepFx);
         }
 
-        function startTimer() {
-            clearInterval(countdownInterval);
-            updateTimerUI();
-            countdownInterval = setInterval(() => {
-                if (finished) {
-                    clearInterval(countdownInterval);
-                    return;
-                }
-                timeLeft--;
-                updateTimerUI();
-                if (timeLeft <= 0) {
-                    clearInterval(countdownInterval);
-                    triggerExplosion("¡SE ACABÓ EL TIEMPO!", "El minuto llegó a cero y la bomba explotó. ¡El búho salió volando!");
+        function startFiveSecondCountdown() {
+            clearInterval(fiveInterval);
+            activeMode = "intro";
+            let s = 5;
+            document.getElementById("fiveTimer").textContent = "00:05";
+
+            fiveInterval = setInterval(() => {
+                s--;
+                if (s > 0) {
+                    document.getElementById("fiveTimer").textContent = "00:0" + s;
+                } else {
+                    document.getElementById("fiveTimer").textContent = "00:00";
+                    clearInterval(fiveInterval);
+                    showBoomAndTwist();
                 }
             }, 1000);
         }
 
-        function normalizeText(str) {
-            return str
-                .toLowerCase()
-                .trim()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^a-z0-9\s]/g, "")
-                .replace(/\s+/g, " ");
+        function showBoomAndTwist() {
+            activeMode = "boom";
+            document.getElementById("introStage").style.display = "none";
+            document.getElementById("missionStage").classList.remove("show");
+            document.getElementById("winBox").classList.remove("show");
+
+            const flash = document.getElementById("screenFlash");
+            flash.classList.remove("detonate");
+            void flash.offsetWidth;
+            flash.classList.add("detonate");
+
+            spawnBlastParticles();
+
+            const boom = document.getElementById("boomStage");
+            const owl = document.getElementById("owlActor");
+            const statusEmoji = document.getElementById("owlStatusEmoji");
+            const quote = document.getElementById("twistQuote");
+            const btn = document.getElementById("startRealMissionBtn");
+
+            boom.classList.remove("show");
+            void boom.offsetWidth;
+
+            quote.classList.remove("show");
+            btn.style.display = "none";
+            statusEmoji.textContent = "💫";
+            owl.textContent = "🦉";
+            owl.className = "owl-sprite knocked";
+            boom.classList.add("show");
+
+            setTimeout(() => {
+                owl.className = "owl-sprite recovered";
+                owl.textContent = "😉";
+                statusEmoji.textContent = "🦉";
+                quote.classList.add("show");
+                btn.style.display = "inline-block";
+            }, 1550);
         }
 
-        function unlockFinalBox() {
-            document.getElementById("decodeFeedback").textContent = "¡Listo, mensaje confirmado!";
-            document.getElementById("unlockedBox").classList.add("show");
+        function beginMission() {
+            activeMode = "mission";
+            currentMission = 1;
+            missionSeconds = 40;
+            taps = 0;
+            reflexHits = 0;
+            lockProgress = [];
+
+            document.getElementById("boomStage").classList.remove("show");
+            document.getElementById("missionStage").classList.add("show");
+            updateMissionClock();
+            renderMissionStep();
+
+            clearInterval(missionInterval);
+            missionInterval = setInterval(() => {
+                missionSeconds--;
+                updateMissionClock();
+                if (missionSeconds <= 0) {
+                    clearInterval(missionInterval);
+                    clearInterval(reflexInterval);
+                    showBoomAndTwist();
+                }
+            }, 1000);
         }
 
-        function quickConfirmSecret() {
-            document.getElementById("secretInput").value = MENSAJE_FACIL;
-            unlockFinalBox();
-        }
-
-        function checkSecret() {
-            const val = normalizeText(document.getElementById("secretInput").value);
-            const expected = normalizeText(RESPUESTA_SECRETA);
-            const fb = document.getElementById("decodeFeedback");
-
-            if (!val) {
-                fb.textContent = "Escribe el mensaje o presiona 'Confirmar mensaje'.";
-                return;
-            }
-
-            if (val === expected || (expected.includes(val) && val.length >= 4)) {
-                unlockFinalBox();
+        function updateMissionClock() {
+            const el = document.getElementById("missionClock");
+            const secs = Math.max(0, missionSeconds);
+            el.textContent = "00:" + String(secs).padStart(2, "0");
+            if (secs <= 10) {
+                el.classList.add("danger");
             } else {
-                fb.textContent = "Inténtalo de nuevo o toca 'Confirmar mensaje'.";
+                el.classList.remove("danger");
             }
         }
 
-        function triggerExplosion(titulo = "¡BAAAAAM! LA BOMBA EXPLOTÓ", motivo = "El búho quedó tirado por el estruendo... pero por suerte solo fue susto. ¡Armemos la bomba otra vez!") {
-            if (finished) return;
-            finished = true;
-            clearInterval(countdownInterval);
+        function renderMissionStep() {
+            clearInterval(reflexInterval);
+            document.getElementById("stepIndicator").textContent = `RETO ${currentMission} / 3`;
+            const body = document.getElementById("missionBody");
 
-            document.getElementById("bombState").textContent = "DETONADA";
-            document.getElementById("bombPanel").style.display = "none";
-            document.getElementById("boomTitle").textContent = titulo;
-            document.getElementById("boomReason").textContent = motivo;
-            document.getElementById("boomCard").classList.add("show");
-        }
-
-        function passStep() {
-            if (finished) return;
-            currentStep++;
-            seqClicks = [];
-            updateHud();
-            renderFragments();
-
-            if (currentStep >= TOTAL_PRUEBAS) {
-                finished = true;
-                clearInterval(countdownInterval);
-                document.getElementById("bombState").textContent = "DESACTIVADA";
-                document.getElementById("bombPanel").style.display = "none";
-                document.getElementById("easySecretMessage").textContent = MENSAJE_FACIL;
-                document.getElementById("winCard").classList.add("show");
-            } else {
-                renderPuzzle();
+            if (currentMission === 1) {
+                body.innerHTML = `
+                    <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 1: Descarga rápida (25 toques)</h3>
+                    <p style="font-size:14px; margin:0 0 8px;">
+                        Toca el botón o presiona la <b>barra espaciadora</b> 25 veces.
+                    </p>
+                    <div style="font-family:monospace; font-size:16px; color:#F1D477;" id="tapCounter">
+                        ${taps} / ${TARGET_TAPS}
+                    </div>
+                    <div class="meter-outer">
+                        <div class="meter-inner" id="tapBar" style="width:${(taps / TARGET_TAPS) * 100}%;"></div>
+                    </div>
+                    <button class="tap-btn" type="button" onclick="registerTap()">
+                        ⚡ PULSAR / BARRA ESPACIADORA
+                    </button>
+                `;
+            } else if (currentMission === 2) {
+                body.innerHTML = `
+                    <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 2: Reflejos rápidos</h3>
+                    <p style="font-size:14px; margin:0 0 8px;">
+                        Toca el cuadro iluminado antes de que salte a otro. Aciertos:
+                        <b id="reflexCounter">${reflexHits} / ${TARGET_REFLEX}</b>
+                    </p>
+                    <div class="reflex-grid" id="reflexGrid">
+                        ${[0,1,2,3,4,5,6,7,8].map(i => `
+                            <button class="pad-btn" type="button" id="pad-${i}" onclick="hitPad(${i})">●</button>
+                        `).join("")}
+                    </div>
+                `;
+                moveLitPad();
+                reflexInterval = setInterval(moveLitPad, 850);
+            } else if (currentMission === 3) {
+                body.innerHTML = `
+                    <h3 style="color:#E8D5AE; margin:4px 0 8px;">Reto 3: Candado de seguridad</h3>
+                    <p style="font-size:14px; margin:0 0 8px;">
+                        Pulsa los 3 interruptores en este orden: <b>B → A → C</b>
+                    </p>
+                    <div style="font-family:monospace; font-size:13px; color:#F1D477; margin-bottom:8px;" id="lockStatus">
+                        Orden ingresado: ninguno
+                    </div>
+                    <div class="lock-row">
+                        <button class="lock-btn" type="button" id="lock-A" onclick="pressLock('A')">Interruptor A</button>
+                        <button class="lock-btn" type="button" id="lock-B" onclick="pressLock('B')">Interruptor B</button>
+                        <button class="lock-btn" type="button" id="lock-C" onclick="pressLock('C')">Interruptor C</button>
+                    </div>
+                `;
             }
         }
 
-        function updateHud() {
-            document.getElementById("stepCount").textContent = currentStep;
-            document.getElementById("progressBar").style.width = ((currentStep / TOTAL_PRUEBAS) * 100) + "%";
+        function registerTap() {
+            if (activeMode !== "mission" || currentMission !== 1) return;
+            taps++;
+            if (taps > TARGET_TAPS) taps = TARGET_TAPS;
+
+            const counter = document.getElementById("tapCounter");
+            const bar = document.getElementById("tapBar");
+            if (counter) counter.textContent = `${taps} / ${TARGET_TAPS}`;
+            if (bar) bar.style.width = `${(taps / TARGET_TAPS) * 100}%`;
+
+            if (taps >= TARGET_TAPS) {
+                currentMission = 2;
+                renderMissionStep();
+            }
         }
 
-        function renderFragments() {
-            const box = document.getElementById("fragmentsBox");
-            box.innerHTML = "";
-
-            FRAGMENTOS_SECRETOS.forEach((frag, idx) => {
-                const span = document.createElement("span");
-                const unlocked = idx < currentStep;
-                span.className = "frag" + (unlocked ? "" : " locked");
-                span.textContent = unlocked ? frag : "???";
-                box.appendChild(span);
-            });
+        function moveLitPad() {
+            for (let i = 0; i < 9; i++) {
+                const el = document.getElementById("pad-" + i);
+                if (el) el.classList.remove("lit");
+            }
+            const nextIdx = Math.floor(Math.random() * 9);
+            litIndex = nextIdx;
+            const activeEl = document.getElementById("pad-" + litIndex);
+            if (activeEl) activeEl.classList.add("lit");
         }
 
-        function handleSeqClick(val, btn) {
-            if (finished) return;
-            const expectedOrder = ["3", "1", "4", "2"];
-            const nextExpected = expectedOrder[seqClicks.length];
+        function hitPad(idx) {
+            if (activeMode !== "mission" || currentMission !== 2) return;
+            if (idx === litIndex) {
+                reflexHits++;
+                const rc = document.getElementById("reflexCounter");
+                if (rc) rc.textContent = `${reflexHits} / ${TARGET_REFLEX}`;
+                if (reflexHits >= TARGET_REFLEX) {
+                    clearInterval(reflexInterval);
+                    currentMission = 3;
+                    renderMissionStep();
+                } else {
+                    moveLitPad();
+                }
+            }
+        }
 
-            if (val === nextExpected) {
-                seqClicks.push(val);
-                btn.classList.add("picked");
-                btn.disabled = true;
-                document.getElementById("seqStatus").textContent =
-                    `Pulso registrado: ${seqClicks.length} / ${expectedOrder.length}`;
-                if (seqClicks.length === expectedOrder.length) {
-                    passStep();
+        function pressLock(letter) {
+            if (activeMode !== "mission" || currentMission !== 3) return;
+            const expected = LOCK_ORDER[lockProgress.length];
+            const statusEl = document.getElementById("lockStatus");
+
+            if (letter === expected) {
+                lockProgress.push(letter);
+                const btn = document.getElementById("lock-" + letter);
+                if (btn) btn.classList.add("done");
+                if (statusEl) statusEl.textContent = "Orden ingresado: " + lockProgress.join(" → ");
+
+                if (lockProgress.length === LOCK_ORDER.length) {
+                    clearInterval(missionInterval);
+                    clearInterval(reflexInterval);
+                    activeMode = "win";
+                    document.getElementById("missionStage").classList.remove("show");
+                    document.getElementById("winBox").classList.add("show");
                 }
             } else {
-                triggerExplosion("¡ORDEN FALLIDO!", "Te equivocaste de pulso y la bomba estalló. ¡El búho salió volando!");
+                lockProgress = [];
+                ["A", "B", "C"].forEach(k => {
+                    const b = document.getElementById("lock-" + k);
+                    if (b) b.classList.remove("done");
+                });
+                if (statusEl) statusEl.textContent = "¡Orden equivocado! Intenta B → A → C de nuevo.";
             }
         }
 
-        function renderPuzzle() {
-            const area = document.getElementById("puzzleArea");
-            const tag = document.getElementById("phaseTag");
+        function confirmFinal() {
+            document.getElementById("confirmedNote").classList.add("show");
+        }
 
-            if (currentStep >= TOTAL_PRUEBAS) return;
+        function restartAll() {
+            clearInterval(fiveInterval);
+            clearInterval(missionInterval);
+            clearInterval(reflexInterval);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            document.getElementById("missionStage").classList.remove("show");
+            document.getElementById("boomStage").classList.remove("show");
+            document.getElementById("winBox").classList.remove("show");
+            document.getElementById("confirmedNote").classList.remove("show");
+            document.getElementById("introStage").style.display = "block";
+            startFiveSecondCountdown();
+        }
 
-            tag.textContent = `PRUEBA ${currentStep + 1} DE ${TOTAL_PRUEBAS}`;
-
-            if (currentStep === 0) {
-                area.innerHTML = `
-                    <div class="puzzle-title">Prueba 1: Cable de corte</div>
-                    <div class="subtle-clue">Indicio: no es el color del peligro ni del fuego</div>
-                    <p class="puzzle-desc">Corta el cable correcto:</p>
-                    <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔴 Cable Carmesí</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟠 Cable Ámbar</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">🔵 Cable Zafiro</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🟡 Cable Oro</button>
-                    </div>
-                `;
-            } else if (currentStep === 1) {
-                area.innerHTML = `
-                    <div class="puzzle-title">Prueba 2: Secuencia de pulso</div>
-                    <div class="subtle-clue">Indicio: impar, primer nodo, mayor, segundo nodo</div>
-                    <p class="puzzle-desc">Activa los 4 nodos en orden: <b>3 → 1 → 4 → 2</b></p>
-                    <div class="seq-status" id="seqStatus">Pulso registrado: 0 / 4</div>
-                    <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="handleSeqClick('1', this)">Nodo ①</button>
-                        <button class="choice-btn" type="button" onclick="handleSeqClick('2', this)">Nodo ②</button>
-                        <button class="choice-btn" type="button" onclick="handleSeqClick('3', this)">Nodo ③</button>
-                        <button class="choice-btn" type="button" onclick="handleSeqClick('4', this)">Nodo ④</button>
-                    </div>
-                `;
-            } else if (currentStep === 2) {
-                area.innerHTML = `
-                    <div class="puzzle-title">Prueba 3: Cálculo de precisión</div>
-                    <div class="subtle-clue">Indicio: resuelve el paréntesis antes que todo</div>
-                    <p class="puzzle-desc">¿Cuál es el resultado de <b>(9 − 4) × 6 + 3</b>?</p>
-                    <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">30</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">33</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">36</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">42</button>
-                    </div>
-                `;
-            } else if (currentStep === 3) {
-                area.innerHTML = `
-                    <div class="puzzle-title">Prueba 4: Patrón numérico</div>
-                    <div class="subtle-clue">Indicio: cada salto suma 3 más que el anterior</div>
-                    <p class="puzzle-desc">¿Qué número sigue en <b>1, 4, 10, 19, ?</b>?</p>
-                    <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">28</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">31</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">32</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">34</button>
-                    </div>
-                `;
-            } else if (currentStep === 4) {
-                area.innerHTML = `
-                    <div class="puzzle-title">Prueba 5: Corte final</div>
-                    <div class="subtle-clue">Indicio: corta lo que bloquea, no lo que inyecta</div>
-                    <p class="puzzle-desc">Elige la acción que detiene el detonador:</p>
-                    <div class="grid-2">
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">⚡ Inyectar pulso</button>
-                        <button class="choice-btn" type="button" onclick="passStep()">✂️ Cortar línea</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">🔥 Elevar tensión</button>
-                        <button class="choice-btn" type="button" onclick="triggerExplosion()">💥 Forzar carga</button>
-                    </div>
-                `;
+        document.addEventListener("keydown", function(e) {
+            if (activeMode === "mission" && currentMission === 1) {
+                if (e.code === "Space" || e.key === " ") {
+                    e.preventDefault();
+                    registerTap();
+                }
             }
-        }
+        });
 
-        function resetBomb() {
-            clearInterval(countdownInterval);
-            timeLeft = TIEMPO_TOTAL;
-            currentStep = 0;
-            finished = false;
-            seqClicks = [];
-
-            document.getElementById("bombState").textContent = "ACTIVA";
-            document.getElementById("bombPanel").style.display = "block";
-            document.getElementById("boomCard").classList.remove("show");
-            document.getElementById("winCard").classList.remove("show");
-            document.getElementById("unlockedBox").classList.remove("show");
-            document.getElementById("decodeFeedback").textContent = "";
-            document.getElementById("secretInput").value = "";
-
-            updateHud();
-            renderFragments();
-            renderPuzzle();
-            startTimer();
-        }
-
-        resetBomb();
+        startFiveSecondCountdown();
         </script>
         </body>
         </html>
         """
 
-        st.components.v1.html(html_dia11, height=800, scrolling=True)
+        st.components.v1.html(html_dia11, height=740, scrolling=True)
         
     # =========================
     # RESTO DE LOS DÍAS
