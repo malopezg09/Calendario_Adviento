@@ -6113,7 +6113,7 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia11, height=690, scrolling=True)
 
    # =========================
-     # =========================
+    # =========================
     # DÍA 12 - COCINA 3D ESTILO ROBLOX (CORREGIDO)
     # =========================
     elif dia == 12:
@@ -6277,6 +6277,7 @@ elif st.session_state.pantalla == "dia":
         function createCharacters(){
             foxGroup=createBlockyCharacter("fox",5.8,4.2);
             owlGroup=createBlockyCharacter("owl",-5.8,4.2);
+            owlGroup.scale.set(1.28,1.28,1.28);
             foxGroup.rotation.y=-.5;owlGroup.rotation.y=.5;
             // El ingrediente elegido se coloca en la mano derecha del zorrito.
             heldItemGroup=new THREE.Group();
@@ -6347,7 +6348,7 @@ elif st.session_state.pantalla == "dia":
         function init3D(){
             if(!window.THREE){setStatus("No se pudo cargar el motor 3D. Revisa tu conexión.");return}
             scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb7a1);scene.fog=new THREE.Fog(0x9eb7a1,17,32);
-            camera=new THREE.PerspectiveCamera(43,1,.1,100);camera.position.set(10,10,13);camera.lookAt(0,1.4,0);
+            camera=new THREE.PerspectiveCamera(56,1,.1,100);camera.position.set(13,11,16);camera.lookAt(0,1.4,0);
             renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
             scene.add(new THREE.HemisphereLight(0xfff2d9,0x344d3b,2));const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
             createKitchen();createMixer();createOven();createCharacters();createIngredientObjects();createDessert();
@@ -6365,6 +6366,20 @@ elif st.session_state.pantalla == "dia":
         }
         function resize3D(){if(!renderer)return;const w=game.clientWidth,h=game.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
         function distanceXZ(a,x,z){return Math.hypot(a.position.x-x,a.position.z-z)}
+        function updateCamera(delta){
+            if(!camera||!foxGroup)return;
+            // La cámara acompaña al zorrito, pero desplaza el encuadre hacia el buhito
+            // para mantenerlo visible y facilitar el momento de entregar el postre.
+            const target=new THREE.Vector3(
+                foxGroup.position.x+(owlGroup.position.x-foxGroup.position.x)*0.38,
+                1.25,
+                foxGroup.position.z+(owlGroup.position.z-foxGroup.position.z)*0.18
+            );
+            const desired=new THREE.Vector3(target.x+8.5,target.y+10.5,target.z+13.5);
+            const smooth=1-Math.exp(-4.5*delta);
+            camera.position.lerp(desired,smooth);
+            camera.lookAt(target);
+        }
         function updatePlayer(delta,t){
             if(!foxGroup||busy)return;
             let dx=0,dz=0;
@@ -6416,6 +6431,7 @@ elif st.session_state.pantalla == "dia":
             requestAnimationFrame(animate);
             const delta=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
             updatePlayer(delta,t);
+            updateCamera(delta);
             if(whisk){if(isMixingNow)whisk.rotation.y+=.3;else whisk.rotation.y=Math.sin(t)*.08}
             if(mixerBowl)mixerBowl.position.y=2.95+(isMixingNow?Math.sin(t*18)*.035:0);
             if(batterMesh&&isMixingNow){batterMesh.rotation.y+=.13;batterMesh.scale.y=.15+Math.sin(t*18)*.025;}
