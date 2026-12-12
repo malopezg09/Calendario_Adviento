@@ -6113,7 +6113,7 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia11, height=690, scrolling=True)
 
    # =========================
-    # =========================
+  # =========================
     # DÍA 12 - COCINA 3D ESTILO ROBLOX (CORREGIDO)
     # =========================
     elif dia == 12:
@@ -6185,7 +6185,7 @@ elif st.session_state.pantalla == "dia":
                         <button class="move-key" data-key="ArrowDown">▼</button>
                         <button class="move-key" data-key="ArrowRight">▶</button>
                     </div>
-                    <div class="move-help">⌨️ PC: WASD o flechas<br>📱 Móvil: usa las flechas<br>👀 En primera persona, arrastra para mirar alrededor<br>🖐️ Acércate y pulsa INTERACTUAR</div>
+                    <div class="move-help">⌨️ PC: WASD o flechas<br>📱 Móvil: usa las flechas<br>🎥 La cámara sigue al zorrito desde atrás<br>🖐️ Acércate y pulsa INTERACTUAR</div>
                     <button class="action" id="interactBtn" onclick="interact()">✋ Interactuar</button>
                 </div>
                 <div class="actions">
@@ -6278,23 +6278,51 @@ elif st.session_state.pantalla == "dia":
             for(let x=3.5;x<=4.5;x+=1)ball(.09,0xe6bd70,x,3.85,-.04);
         }
         function createBlockyCharacter(type,x,z){
-            const g=new THREE.Group(),fox=type==="fox",body=fox?0xe47b3c:0x9878b9,face=fox?0xffe9d5:0xf5eee1;
-            block(.85,1,.55,body,0,.95,0,g);block(.75,.6,.62,face,0,1.35,.04,g);block(1.15,1,.9,body,0,2.05,0,g);block(.7,.48,.08,face,0,1.95,.48,g);
-            for(const ex of [-.25,.25]){ball(.09,0x241b19,ex,2.15,.5,g);ball(.035,0xffffff,ex+.025,2.19,.57,g)}
-            if(fox){const e1=block(.32,.65,.3,0xe47b3c,-.36,2.82,0,g);e1.rotation.z=-.25;const e2=block(.32,.65,.3,0xe47b3c,.36,2.82,0,g);e2.rotation.z=.25;ball(.12,0x2a1b16,0,1.91,.55,g);const tail=block(.4,.9,.4,0xe47b3c,-.65,.8,-.3,g);tail.rotation.z=-.7;ball(.25,0xffe6cf,-.9,.48,-.3,g)}
-            else{
-                // Buhito sentado: cuerpo más bajo, patitas extendidas al frente y alitas descansando.
-                g.children.forEach((part)=>{if(part.position.y===.95)part.position.y=.72;if(part.position.y===1.35)part.position.y=1.12;if(part.position.y===2.05)part.position.y=1.72;if(part.position.y===1.95)part.position.y=1.62;if(part.position.y===2.15)part.position.y=1.82;if(part.position.y===2.75)part.position.y=2.35;});
-                const e1=block(.28,.5,.28,0x9878b9,-.4,2.35,0,g);e1.rotation.z=-.3;const e2=block(.28,.5,.28,0x9878b9,.4,2.35,0,g);e2.rotation.z=.3;block(.18,.2,.15,0xf4a236,0,1.62,.58,g);
-            }
+            const g=new THREE.Group(),fox=type==="fox";
+            const body=fox?0xe47b3c:0x9878b9,face=fox?0xffe9d5:0xf5eee1;
             const parts={};
-            parts.leftArm=block(.25,.8,.3,body,-.58,1.5,0,g);parts.rightArm=block(.25,.8,.3,body,.58,1.5,0,g);
-            parts.leftLeg=block(.3,.45,.35,0x48352a,-.23,.08,0,g);parts.rightLeg=block(.3,.45,.35,0x48352a,.23,.08,0,g);
-            // Desplazamos la geometría para que cada extremidad rote desde el hombro o la cadera.
-            parts.leftArm.geometry.translate(0,-.35,0);parts.rightArm.geometry.translate(0,-.35,0);
-            parts.leftLeg.geometry.translate(0,.18,0);parts.rightLeg.geometry.translate(0,.18,0);
+            if(fox){
+                block(.85,1,.55,body,0,.95,0,g);
+                block(.75,.6,.62,face,0,1.35,.04,g);
+                block(1.15,1,.9,body,0,2.05,0,g);
+                block(.7,.48,.08,face,0,1.95,.48,g);
+                for(const ex of [-.25,.25]){ball(.09,0x241b19,ex,2.15,.5,g);ball(.035,0xffffff,ex+.025,2.19,.57,g)}
+                const e1=block(.32,.65,.3,body,-.36,2.82,0,g);e1.rotation.z=-.25;
+                const e2=block(.32,.65,.3,body,.36,2.82,0,g);e2.rotation.z=.25;
+                ball(.12,0x2a1b16,0,1.91,.55,g);
+                const tail=block(.4,.9,.4,body,-.65,.8,-.3,g);tail.rotation.z=-.7;
+                ball(.25,0xffe6cf,-.9,.48,-.3,g);
+                parts.leftArm=block(.25,.8,.3,body,-.58,1.5,0,g);
+                parts.rightArm=block(.25,.8,.3,body,.58,1.5,0,g);
+                parts.leftLeg=block(.3,.45,.35,0x48352a,-.23,.08,0,g);
+                parts.rightLeg=block(.3,.45,.35,0x48352a,.23,.08,0,g);
+                parts.leftArm.geometry.translate(0,-.35,0);parts.rightArm.geometry.translate(0,-.35,0);
+                parts.leftLeg.geometry.translate(0,.18,0);parts.rightLeg.geometry.translate(0,.18,0);
+            }else{
+                // Buhito sentado: cuerpo compacto, patitas extendidas y alitas descansando a los lados.
+                block(1.05,.82,.78,body,0,.78,0,g);
+                block(1.0,.9,.82,body,0,1.48,.02,g);
+                block(.68,.42,.08,face,0,1.38,.46,g);
+                // Plumas sobre la cabeza.
+                const tuft1=block(.22,.38,.22,body,-.27,2.02,-.02,g);tuft1.rotation.z=-.35;
+                const tuft2=block(.22,.38,.22,body,.27,2.02,-.02,g);tuft2.rotation.z=.35;
+                // Ojos grandes y pico.
+                for(const ex of [-.23,.23]){
+                    ball(.19,0xfff5df,ex,1.62,.43,g);
+                    ball(.085,0x211b25,ex,1.62,.59,g);
+                    ball(.03,0xffffff,ex-.025,1.67,.66,g);
+                }
+                block(.14,.18,.12,0xf4a236,0,1.39,.59,g);
+                // Patitas visibles hacia delante, para que se note que está sentado.
+                const footL=block(.34,.16,.48,0xe6a13a,-.25,.16,.48,g);footL.rotation.x=-.08;
+                const footR=block(.34,.16,.48,0xe6a13a,.25,.16,.48,g);footR.rotation.x=-.08;
+                // Alas descansando a los costados.
+                parts.leftArm=block(.28,.72,.42,0x8061a4,-.57,.88,.12,g);
+                parts.rightArm=block(.28,.72,.42,0x8061a4,.57,.88,.12,g);
+                parts.leftArm.rotation.z=-.18;parts.rightArm.rotation.z=.18;
+                parts.leftLeg=footL;parts.rightLeg=footR;
+            }
             g.userData.parts=parts;
-            if(!fox){parts.leftLeg.position.set(-.23,.28,.34);parts.rightLeg.position.set(.23,.28,.34);parts.leftLeg.rotation.x=-Math.PI/2;parts.rightLeg.rotation.x=-Math.PI/2;parts.leftArm.position.y=1.05;parts.rightArm.position.y=1.05;parts.leftArm.rotation.x=-.25;parts.rightArm.rotation.x=-.25;}
             g.position.set(x,0,z);scene.add(g);return g;
         }
         function createCharacters(){
@@ -6402,9 +6430,6 @@ elif st.session_state.pantalla == "dia":
                 b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);
                 b.addEventListener("pointerleave",up);b.addEventListener("pointercancel",up);
             });
-            canvas.addEventListener("pointerdown",e=>{if(cameraMode!=="first")return;dragLook=true;lastPointerX=e.clientX;lastPointerY=e.clientY;});
-            window.addEventListener("pointermove",e=>{if(!dragLook||cameraMode!=="first")return;const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;lookYaw-=dx*.004;lookPitch=Math.max(-.65,Math.min(.65,lookPitch-dy*.0035));});
-            window.addEventListener("pointerup",()=>dragLook=false);window.addEventListener("pointercancel",()=>dragLook=false);
             window.addEventListener("blur",()=>{keysDown={};dragLook=false});
             window.addEventListener("resize",resize3D);resize3D();animate();
         }
@@ -6412,53 +6437,32 @@ elif st.session_state.pantalla == "dia":
         function distanceXZ(a,x,z){return Math.hypot(a.position.x-x,a.position.z-z)}
         function updateCamera(delta){
             if(!camera||!foxGroup)return;
-            const smooth=1-Math.exp(-5.5*delta);
-            if(cameraMode==="first"){
-                const yaw=foxGroup.rotation.y+lookYaw;
-                const forward=new THREE.Vector3(Math.sin(yaw),lookPitch,Math.cos(yaw)).normalize();
-                const desiredPos=new THREE.Vector3(foxGroup.position.x,foxGroup.position.y+2.25,foxGroup.position.z);
-                const lookAt=desiredPos.clone().add(forward.multiplyScalar(12));
-                camera.position.lerp(desiredPos,smooth);
-                camera.lookAt(lookAt);
-                foxGroup.visible=false;
-                if(heldItemGroup&&heldItemGroup.visible){
-                    if(heldItemGroup.parent!==firstPersonHand){
-                        heldItemGroup.parent.remove(heldItemGroup);
-                        firstPersonHand.add(heldItemGroup);
-                    }
-                }
-            }else{
-                const target=new THREE.Vector3(
-                    foxGroup.position.x+(owlGroup.position.x-foxGroup.position.x)*0.30,
-                    1.35,
-                    foxGroup.position.z+(owlGroup.position.z-foxGroup.position.z)*0.14
-                );
-                const desired=new THREE.Vector3(target.x+9.5,target.y+11.5,target.z+14.5);
-                camera.position.lerp(desired,smooth);
-                camera.lookAt(target);
-                foxGroup.visible=true;
-                if(heldItemGroup&&heldItemGroup.parent===firstPersonHand){
-                    firstPersonHand.remove(heldItemGroup);
-                    foxGroup.userData.parts.rightArm.add(heldItemGroup);
-                    heldItemGroup.position.set(0,-.72,.2);
-                }
+            // Cámara en tercera persona que acompaña al zorrito desde atrás,
+            // manteniendo al personaje y el camino visibles en pantalla.
+            const smooth=1-Math.exp(-4.2*delta);
+            const yaw=foxGroup.rotation.y;
+            const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+            const target=foxGroup.position.clone().add(new THREE.Vector3(0,1.35,0));
+            const desired=foxGroup.position.clone()
+                .add(forward.clone().multiplyScalar(-6.8))
+                .add(new THREE.Vector3(0,4.0,0));
+            camera.position.lerp(desired,smooth);
+            const lookTarget=target.clone().add(forward.multiplyScalar(2.0));
+            camera.lookAt(lookTarget);
+            foxGroup.visible=true;
+            if(heldItemGroup&&heldItemGroup.parent===firstPersonHand){
+                firstPersonHand.remove(heldItemGroup);
+                foxGroup.userData.parts.rightArm.add(heldItemGroup);
+                heldItemGroup.position.set(0,-.72,.2);
             }
         }
         function startOrToggleCamera(){
-            const btn=document.getElementById("cameraBtn");
             if(!gameStarted){
                 gameStarted=true;
-                cameraMode="first";lookYaw=0;lookPitch=0;
-                btn.textContent="👁️ Tercera persona";
-                setStatus("¡A cocinar! Ahora estás viendo desde los ojos del zorrito.");
-            }else if(cameraMode==="first"){
-                cameraMode="third";dragLook=false;lookYaw=0;lookPitch=0;
-                btn.textContent="👁️ Primera persona";
-                setStatus("Cámara en tercera persona: puedes ver al zorrito caminar.");
-            }else{
-                cameraMode="first";lookYaw=0;lookPitch=0;
-                btn.textContent="👁️ Tercera persona";
-                setStatus("Cámara en primera persona: estás viendo desde los ojos del zorrito.");
+                cameraMode="third";
+                const btn=document.getElementById("cameraBtn");
+                btn.textContent="✓ Cámara siguiendo";
+                setStatus("¡A cocinar! La cámara seguirá al zorrito desde atrás.");
             }
         }
         function updatePlayer(delta,t){
@@ -6518,10 +6522,11 @@ elif st.session_state.pantalla == "dia":
             if(batterMesh&&isMixingNow){batterMesh.rotation.y+=.13;batterMesh.scale.y=.15+Math.sin(t*18)*.025;}
             if(ovenGlow)ovenGlow.material.opacity=isBakingNow ? 0.45+Math.sin(t*8)*0.2 : 0;
             if(owlGroup){
-                const p=owlGroup.userData.parts,phase=t*2.8;
-                owlGroup.position.y=Math.abs(Math.sin(phase))*.025;
-                p.leftArm.rotation.x=Math.sin(phase)*.12;
-                if(!dessertGiven)p.rightArm.rotation.x=Math.sin(phase)*.12;
+                const p=owlGroup.userData.parts,phase=t*1.8;
+                // El buhito permanece sentado; solo mueve suavemente sus alitas.
+                owlGroup.position.y=0;
+                p.leftArm.rotation.x=Math.sin(phase)*.035;
+                if(!dessertGiven)p.rightArm.rotation.x=Math.sin(phase)*.035;
             }
             if(dessertGroup&&readyToEat&&!dessertHeld&&!dessertGiven)dessertGroup.rotation.y=Math.sin(t)*.04;
             renderer.render(scene,camera);
@@ -6621,7 +6626,7 @@ elif st.session_state.pantalla == "dia":
             if(foxGroup){foxGroup.position.set(5.8,0,4.2);foxGroup.rotation.y=-.5;foxGroup.userData.parts.rightArm.rotation.x=0;foxGroup.visible=true;}
             cameraMode="third";dragLook=false;lookYaw=0;lookPitch=0;
             const cameraBtn=document.getElementById("cameraBtn");
-            if(cameraBtn)cameraBtn.textContent=gameStarted?"👁️ Primera persona":"▶ Empezar";
+            if(cameraBtn)cameraBtn.textContent=gameStarted?"✓ Cámara siguiendo":"▶ Empezar";
             if(owlGroup){owlGroup.position.set(-5.8,0,4.2);owlGroup.userData.parts.rightArm.rotation.x=0;}
             if(dessertGroup){
                 if(dessertGroup.parent)dessertGroup.parent.remove(dessertGroup);
@@ -6643,17 +6648,6 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia12, height=940, scrolling=False)
-        
-    # =========================
-    # RESTO DE LOS DÍAS
-    # =========================
-
-    else:
-
-        st.markdown(
-            f"<p style='text-align:center;'>Esta es la sorpresa del día {dia}.</p>",
-            unsafe_allow_html=True
-        )
 
 
 # =========================
