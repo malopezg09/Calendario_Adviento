@@ -6113,7 +6113,7 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia11, height=690, scrolling=True)
 
    # =========================
-    # =========================
+     # =========================
     # DÍA 12 - COCINA 3D ESTILO ROBLOX (CORREGIDO)
     # =========================
     elif dia == 12:
@@ -6123,7 +6123,7 @@ elif st.session_state.pantalla == "dia":
             DÍA 12: HORA DE COCINAR - RATATOULLIE
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Elige un postre, recoge los ingredientes y prepáralo en nuestra pequeña cocina.
+            Controla al zorrito, recoge los ingredientes y prepara un postre para regalárselo al buhito.
         </p>
         """, unsafe_allow_html=True)
 
@@ -6147,14 +6147,18 @@ elif st.session_state.pantalla == "dia":
         .recipe{border:1px solid #C9A96A;background:#172D23ed;color:#F1E8D5;padding:7px 10px;border-radius:10px;font-size:11px;font-family:Georgia,serif;font-weight:bold;cursor:pointer}
         .recipe.active{background:#C9A96A;color:#142A21}
         .bottom{position:absolute;z-index:6;bottom:9px;left:9px;right:9px;display:flex;flex-direction:column;gap:7px;pointer-events:none}
-        .ingredients{display:flex;gap:6px;overflow-x:auto;padding:5px 2px;scrollbar-width:thin;pointer-events:auto}
-        .ingredient{flex:0 0 auto;background:#19372aef;border:1px solid #C9A96A;color:#F1E8D5;border-radius:10px;padding:8px 10px;font-size:11px;cursor:pointer;font-family:Georgia,serif}
+        .move-row{display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:auto}
+        .move-pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px}
+        .move-key{border:1px solid #D9B976;background:#19372aef;color:#FFF1DC;border-radius:9px;font-size:17px;font-weight:bold;touch-action:none;user-select:none}
+        .move-key:active{background:#C9A96A;color:#142A21}
+        .move-help{background:#142A21ed;border:1px solid #C9A96A;border-radius:10px;padding:7px 9px;font-size:10px;line-height:1.4;text-align:left;max-width:155px}
+        .move-spacer{visibility:hidden}
         .actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:auto}
         .action{border:1px solid #D9B976;background:#641E28;color:#FFF1DC;padding:9px 12px;border-radius:10px;font-weight:bold;font-family:Georgia,serif;font-size:12px;cursor:pointer;box-shadow:0 3px 8px #0005}
         .action:disabled{opacity:.4;cursor:not-allowed}
         #hint{position:absolute;z-index:7;bottom:112px;left:50%;transform:translateX(-50%);background:#142A21ed;border:1px solid #C9A96A;border-radius:12px;padding:8px 13px;font-size:12px;color:#F1D477;text-align:center;width:max-content;max-width:90%;pointer-events:none}
         #interaction{position:absolute;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);display:none;background:#142A21ed;border:2px solid #C9A96A;padding:15px 20px;border-radius:14px;text-align:center;box-shadow:0 8px 30px #0009;max-width:85%}
-        @media(max-width:500px){#game{height:730px}.recipe{font-size:10px;padding:6px 8px}.hud-card{font-size:10px;padding:7px}.progress{width:90px}#hint{bottom:122px;font-size:11px}.action{font-size:11px;padding:8px 9px}}
+        @media(max-width:500px){#game{height:760px}.recipe{font-size:10px;padding:6px 8px}.hud-card{font-size:10px;padding:7px}.progress{width:90px}#hint{bottom:150px;font-size:11px}.action{font-size:11px;padding:8px 9px}.move-pad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,36px)}}
         </style>
         </head>
         <body>
@@ -6171,12 +6175,21 @@ elif st.session_state.pantalla == "dia":
             <div id="hint">Toca los ingredientes de los estantes para recogerlos.</div>
             <div id="interaction"><div id="interactionText">¡Listo!</div><button class="action" onclick="closeInteraction()">Continuar</button></div>
             <div class="bottom">
-                <div class="ingredients" id="ingredients"></div>
+                <div class="move-row">
+                    <div class="move-pad" aria-label="Controles de movimiento">
+                        <button class="move-key move-spacer" tabindex="-1">·</button>
+                        <button class="move-key" data-key="ArrowUp">▲</button>
+                        <button class="move-key move-spacer" tabindex="-1">·</button>
+                        <button class="move-key" data-key="ArrowLeft">◀</button>
+                        <button class="move-key" data-key="ArrowDown">▼</button>
+                        <button class="move-key" data-key="ArrowRight">▶</button>
+                    </div>
+                    <div class="move-help">⌨️ PC: WASD o flechas<br>📱 Móvil: usa las flechas<br>🖐️ Acércate y pulsa INTERACTUAR</div>
+                    <button class="action" id="interactBtn" onclick="interact()">✋ Interactuar</button>
+                </div>
                 <div class="actions">
                     <button class="action" id="mixBtn" onclick="startMixing()">🌀 Batir</button>
                     <button class="action" id="bakeBtn" onclick="startBaking()" disabled>🔥 Hornear</button>
-                    <button class="action" id="bothBtn" onclick="takeBite('both')" disabled>🦊🦉 Comer juntos</button>
-                    <button class="action" id="soloBtn" onclick="takeBite('solo')" disabled>😋 Probar</button>
                     <button class="action" onclick="cookNewBatch()">🧁 Otro postre</button>
                 </div>
             </div>
@@ -6204,7 +6217,8 @@ elif st.session_state.pantalla == "dia":
         let currentKey="limon",addedItems=[],mixPct=0,bakePct=0,readyToEat=false,bitesTaken=0,busy=false,isMixingNow=false,isBakingNow=false;
         let scene,camera,renderer,raycaster,mouse,clock=new THREE.Clock();
         let ingredientObjects=[],mixerBowl,whisk,ovenGlow,foxGroup,owlGroup,dessertGroup;
-        let batterMesh,batterBits,heldItemGroup,carryActive=false,carryStartTime=0,carryStartX=5.8,carryStartZ=4.2;
+        let batterMesh,batterBits,heldItemGroup,heldItemId=null,nearbyIngredient=null;
+        let keysDown={},lastMoveStatus="",dessertHeld=false,dessertGiven=false,playerSpeed=4.2;
         const game=document.getElementById("game"),canvas=document.getElementById("world");
 
         function mat(c,r=.8){return new THREE.MeshStandardMaterial({color:c,roughness:r})}
@@ -6320,7 +6334,7 @@ elif st.session_state.pantalla == "dia":
                 const [x,y,z]=pos[i];g.position.set(x,y,z);g.userData={kind:"ingredient",id:it.id};scene.add(g);ingredientObjects.push(g);cyl(.4,.4,.08,0xc9a96a,x,.78,z);
             });
         }
-        function createDessert(){dessertGroup=new THREE.Group();dessertGroup.position.set(1.5,2,1.8);scene.add(dessertGroup);updateDessert()}
+        function createDessert(){dessertGroup=new THREE.Group();dessertGroup.position.set(4,1.15,1);dessertGroup.visible=false;scene.add(dessertGroup);updateDessert()}
         function updateDessert(){
             dessertGroup.clear();cyl(.85,.85,.12,0xf1e8d5,0,0,0,dessertGroup);
             if(!readyToEat){cyl(.45,.45,.05,0xc9a96a,0,.1,0,dessertGroup);return}
@@ -6336,115 +6350,194 @@ elif st.session_state.pantalla == "dia":
             camera=new THREE.PerspectiveCamera(43,1,.1,100);camera.position.set(10,10,13);camera.lookAt(0,1.4,0);
             renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
             scene.add(new THREE.HemisphereLight(0xfff2d9,0x344d3b,2));const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-            createKitchen();createMixer();createOven();createCharacters();createIngredientObjects();createDessert();raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();canvas.addEventListener("pointerdown",onWorldClick);window.addEventListener("resize",resize3D);resize3D();animate();
+            createKitchen();createMixer();createOven();createCharacters();createIngredientObjects();createDessert();
+            window.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keysDown[e.key.toLowerCase()]=true;if(e.key==="e"||e.key==="E")interact()});
+            window.addEventListener("keyup",e=>{keysDown[e.key.toLowerCase()]=false});
+            document.querySelectorAll(".move-key[data-key]").forEach(b=>{
+                const k=b.dataset.key.toLowerCase();
+                const down=e=>{e.preventDefault();keysDown[k]=true};
+                const up=e=>{e.preventDefault();keysDown[k]=false};
+                b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);
+                b.addEventListener("pointerleave",up);b.addEventListener("pointercancel",up);
+            });
+            window.addEventListener("blur",()=>{keysDown={}});
+            window.addEventListener("resize",resize3D);resize3D();animate();
         }
         function resize3D(){if(!renderer)return;const w=game.clientWidth,h=game.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+        function distanceXZ(a,x,z){return Math.hypot(a.position.x-x,a.position.z-z)}
+        function updatePlayer(delta,t){
+            if(!foxGroup||busy)return;
+            let dx=0,dz=0;
+            if(keysDown["arrowleft"]||keysDown["a"])dx-=1;
+            if(keysDown["arrowright"]||keysDown["d"])dx+=1;
+            if(keysDown["arrowup"]||keysDown["w"])dz-=1;
+            if(keysDown["arrowdown"]||keysDown["s"])dz+=1;
+            const moving=dx!==0||dz!==0;
+            if(moving){
+                const len=Math.hypot(dx,dz);dx/=len;dz/=len;
+                foxGroup.position.x=Math.max(-9,Math.min(9,foxGroup.position.x+dx*playerSpeed*delta));
+                foxGroup.position.z=Math.max(-6.5,Math.min(7,foxGroup.position.z+dz*playerSpeed*delta));
+                foxGroup.rotation.y=Math.atan2(dx,dz);
+                const p=foxGroup.userData.parts,step=Math.sin(t*13);
+                p.leftLeg.rotation.x=step*.75;p.rightLeg.rotation.x=-step*.75;
+                p.leftArm.rotation.x=-step*.45;p.rightArm.rotation.x=heldItemId?-1.0:step*.45;
+            }else{
+                const p=foxGroup.userData.parts;
+                p.leftLeg.rotation.x=0;p.rightLeg.rotation.x=0;
+                p.leftArm.rotation.x=0;p.rightArm.rotation.x=heldItemId?-.9:0;
+            }
+            updateNearbyPrompt();
+        }
+        function updateNearbyPrompt(){
+            if(!foxGroup)return;
+            nearbyIngredient=null;
+            if(!heldItemId&&!readyToEat){
+                let best=1.45;
+                ingredientObjects.forEach(obj=>{
+                    if(!obj.visible)return;
+                    const d=distanceXZ(foxGroup,obj.position.x,obj.position.z);
+                    if(d<best){best=d;nearbyIngredient=obj}
+                });
+            }
+            const nearMixer=distanceXZ(foxGroup,-1,1)<1.9;
+            const nearOven=distanceXZ(foxGroup,4,1)<1.9;
+            const nearOwl=distanceXZ(foxGroup,owlGroup.position.x,owlGroup.position.z)<1.8;
+            let msg="Muévete por la cocina y busca los ingredientes.";
+            if(heldItemId&&nearMixer)msg="¡Estás junto a la batidora! Pulsa E o INTERACTUAR para agregar "+ITEMS.find(x=>x.id===heldItemId).label+".";
+            else if(heldItemId)msg="Llevas "+ITEMS.find(x=>x.id===heldItemId).label+". Camina hasta la batidora.";
+            else if(nearbyIngredient)msg="¡Encontraste "+ITEMS.find(x=>x.id===nearbyIngredient.userData.id).label+"! Pulsa E o INTERACTUAR para recogerlo.";
+            else if(readyToEat&&dessertHeld&&nearOwl)msg="¡El buhito está aquí! Entrégale el postre con E o INTERACTUAR.";
+            else if(readyToEat&&!dessertHeld&&nearOven)msg="El postre está listo. Pulsa E o INTERACTUAR para recogerlo.";
+            else if(nearOwl&&dessertHeld)msg="Acércate al buhito y entrégale el postre.";
+            else if(nearOven&&mixPct>=100&&!readyToEat)msg="La mezcla está lista. Pulsa HORNEAR.";
+            document.getElementById("hint").textContent=msg;
+        }
         function animate(){
-            requestAnimationFrame(animate);const t=clock.getElapsedTime();
+            requestAnimationFrame(animate);
+            const delta=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+            updatePlayer(delta,t);
             if(whisk){if(isMixingNow)whisk.rotation.y+=.3;else whisk.rotation.y=Math.sin(t)*.08}
             if(mixerBowl)mixerBowl.position.y=2.95+(isMixingNow?Math.sin(t*18)*.035:0);
             if(batterMesh&&isMixingNow){batterMesh.rotation.y+=.13;batterMesh.scale.y=.15+Math.sin(t*18)*.025;}
             if(ovenGlow)ovenGlow.material.opacity=isBakingNow ? 0.45+Math.sin(t*8)*0.2 : 0;
-            [foxGroup,owlGroup].forEach((ch,i)=>{
-                if(!ch)return;
-                const p=ch.userData.parts;
-                const phase=t*(i===0?4:3.1)+(i===0?0:1.2);
-                ch.position.y=Math.abs(Math.sin(phase))*.045;
-                ch.rotation.y=(i===0?-.5:.5)+Math.sin(t*1.5+i)*.06;
-                p.leftArm.rotation.x=Math.sin(phase)*.45;
-                p.rightArm.rotation.x=-Math.sin(phase)*.45;
-                p.leftLeg.rotation.x=-Math.sin(phase)*.3;
-                p.rightLeg.rotation.x=Math.sin(phase)*.3;
-            });
-            // El zorrito camina hasta la batidora con el ingrediente en la mano y regresa.
-            if(carryActive&&foxGroup){
-                const elapsed=t-carryStartTime,walkOut=.9,wait=.25,walkBack=.9,total=walkOut+wait+walkBack;
-                const targetX=-2.15,targetZ=2.0;
-                if(elapsed<walkOut){
-                    const k=elapsed/walkOut;
-                    foxGroup.position.x=carryStartX+(targetX-carryStartX)*k;
-                    foxGroup.position.z=carryStartZ+(targetZ-carryStartZ)*k;
-                }else if(elapsed<walkOut+wait){
-                    foxGroup.position.x=targetX;foxGroup.position.z=targetZ;
-                    foxGroup.userData.parts.rightArm.rotation.x=-1.15;
-                }else if(elapsed<total){
-                    const k=(elapsed-walkOut-wait)/walkBack;
-                    foxGroup.position.x=targetX+(carryStartX-targetX)*k;
-                    foxGroup.position.z=targetZ+(carryStartZ-targetZ)*k;
-                }else{
-                    foxGroup.position.x=carryStartX;foxGroup.position.z=carryStartZ;
-                    heldItemGroup.visible=false;carryActive=false;
-                    setStatus("¡Ingrediente añadido! La masa ya se ve en el tazón.");
-                }
-                if(elapsed<total-wait){
-                    const step=Math.sin(t*13);
-                    foxGroup.userData.parts.leftLeg.rotation.x=step*.75;
-                    foxGroup.userData.parts.rightLeg.rotation.x=-step*.75;
-                    foxGroup.userData.parts.leftArm.rotation.x=-step*.55;
-                    foxGroup.userData.parts.rightArm.rotation.x=-1.1;
-                }
+            if(owlGroup){
+                const p=owlGroup.userData.parts,phase=t*2.8;
+                owlGroup.position.y=Math.abs(Math.sin(phase))*.025;
+                p.leftArm.rotation.x=Math.sin(phase)*.12;
+                if(!dessertGiven)p.rightArm.rotation.x=Math.sin(phase)*.12;
             }
-            if(dessertGroup&&readyToEat)dessertGroup.rotation.y=Math.sin(t)*.04;
+            if(dessertGroup&&readyToEat&&!dessertHeld&&!dessertGiven)dessertGroup.rotation.y=Math.sin(t)*.04;
             renderer.render(scene,camera);
         }
-        function onWorldClick(e){
-            if(busy||readyToEat||!raycaster)return;const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);
-            const hits=raycaster.intersectObjects(ingredientObjects,true);if(!hits.length)return;let o=hits[0].object;while(o&&!o.userData.kind)o=o.parent;if(o&&o.userData.kind==="ingredient")addItem(o.userData.id);
-        }
         function renderRecipes(){const menu=document.getElementById("recipeMenu");menu.innerHTML="";Object.entries(RECIPES).forEach(([key,rec])=>{const b=document.createElement("button");b.className="recipe"+(key===currentKey?" active":"");b.textContent=rec.name;b.onclick=()=>{if(busy)return;currentKey=key;resetStation();renderRecipes();document.getElementById("recipeName").textContent="🥧 "+rec.name};menu.appendChild(b)})}
-        function renderIngredients(){const wrap=document.getElementById("ingredients");wrap.innerHTML="";ITEMS.forEach(it=>{const b=document.createElement("button");b.className="ingredient";b.textContent=it.label;b.onclick=()=>addItem(it.id);wrap.appendChild(b)})}
+        function renderIngredients(){}
         function setStatus(s){document.getElementById("status").textContent=s;document.getElementById("hint").textContent=s}
         function addItem(id){
-            if(busy||readyToEat)return;
-            if(carryActive){setStatus("¡El zorrito está llevando otro ingrediente a la batidora!");return;}
-            addedItems.push(id);
-            mixPct=Math.max(0,mixPct-15);
-            const it=ITEMS.find(x=>x.id===id);
+            // Los ingredientes ya no se agregan desde una lista: se recogen caminando hasta ellos.
+            if(busy||readyToEat||heldItemId)return;
+            const obj=ingredientObjects.find(o=>o.userData.id===id&&o.visible);
+            if(!obj)return;
+            heldItemId=id;
             showHeldIngredient(id);
-            carryActive=true;
-            carryStartTime=clock.getElapsedTime();
-            carryStartX=foxGroup.position.x;
-            carryStartZ=foxGroup.position.z;
-            updateBatter();
-            renderProgress();
-            setStatus("El zorrito recogió "+it.label+" y lo lleva en la mano a la batidora.");
+            obj.visible=false;
+            setStatus("Recogiste "+ITEMS.find(x=>x.id===id).label+". Llévalo hasta la batidora.");
+            updateNearbyPrompt();
+        }
+        function interact(){
+            if(busy)return;
+            if(readyToEat&&dessertHeld&&!dessertGiven&&distanceXZ(foxGroup,owlGroup.position.x,owlGroup.position.z)<2.0){
+                giveDessertToOwl();return;
+            }
+            if(readyToEat&&!dessertHeld&&!dessertGiven&&distanceXZ(foxGroup,4,1)<2.0){
+                pickUpDessert();return;
+            }
+            if(heldItemId){
+                if(distanceXZ(foxGroup,-1,1)<2.0){
+                    const id=heldItemId;
+                    addedItems.push(id);
+                    mixPct=Math.max(0,mixPct-15);
+                    heldItemId=null;heldItemGroup.visible=false;
+                    updateBatter();renderProgress();
+                    setStatus("¡Ingrediente añadido! La masa se ve dentro del tazón.");
+                }else setStatus("Lleva el ingrediente hasta la batidora para agregarlo.");
+                updateNearbyPrompt();return;
+            }
+            if(nearbyIngredient){
+                addItem(nearbyIngredient.userData.id);
+                return;
+            }
+            setStatus("Acércate a un ingrediente, a la batidora o al postre para interactuar.");
+        }
+        function pickUpDessert(){
+            if(!dessertGroup||!readyToEat||dessertHeld)return;
+            dessertHeld=true;dessertGroup.visible=true;
+            scene.remove(dessertGroup);
+            foxGroup.userData.parts.rightArm.add(dessertGroup);
+            dessertGroup.position.set(0,-.85,.28);
+            dessertGroup.scale.set(.48,.48,.48);
+            foxGroup.userData.parts.rightArm.rotation.x=-1.0;
+            setStatus("¡Postre en mano! Ahora llévaselo al buhito.");
+            updateNearbyPrompt();
+        }
+        function giveDessertToOwl(){
+            if(!dessertHeld||dessertGiven)return;
+            dessertHeld=false;dessertGiven=true;
+            foxGroup.userData.parts.rightArm.remove(dessertGroup);
+            scene.add(dessertGroup);
+            owlGroup.userData.parts.rightArm.add(dessertGroup);
+            dessertGroup.position.set(0,-.85,.28);
+            dessertGroup.scale.set(.42,.42,.42);
+            owlGroup.userData.parts.rightArm.rotation.x=-1.35;
+            foxGroup.userData.parts.rightArm.rotation.x=0;
+            setStatus("¡Le regalaste el postre al buhito! Lo agarra con sus alitas...");
+            showInteraction("🎁 ¡Un postre hecho por ti para el buhito! 🦉");
+            setTimeout(()=>{
+                if(dessertGroup){owlGroup.userData.parts.rightArm.remove(dessertGroup);dessertGroup.visible=false;}
+                owlGroup.userData.parts.rightArm.rotation.x=0;
+                bitesTaken=4;
+                setStatus("¡El buhito recibió su regalo y se lo comió feliz! 💛");
+                document.getElementById("hint").textContent="¡Misión cumplida! Preparaste un postre y se lo regalaste al buhito.";
+            },2200);
         }
         function renderProgress(){document.getElementById("mixBar").style.width=mixPct+"%";document.getElementById("bakeBar").style.width=bakePct+"%";document.getElementById("bakeBtn").disabled=!(mixPct>=100&&!readyToEat&&!busy)}
         function startMixing(){
             if(busy||readyToEat)return;
-            if(carryActive){setStatus("Espera a que el zorrito termine de llevar el ingrediente.");return;}
             if(addedItems.length===0){setStatus("Primero recoge algunos ingredientes.");return}
             busy=true;isMixingNow=true;document.getElementById("mixBtn").disabled=true;document.getElementById("bakeBtn").disabled=true;setStatus("¡La batidora está trabajando!");
             const iv=setInterval(()=>{mixPct=Math.min(100,mixPct+25);renderProgress();if(mixPct>=100){clearInterval(iv);busy=false;isMixingNow=false;document.getElementById("mixBtn").disabled=false;renderProgress();setStatus("¡Mezcla lista! Ahora puedes hornear.")}},350);
         }
         function startBaking(){
             if(busy||mixPct<100||readyToEat)return;busy=true;isBakingNow=true;bakePct=0;document.getElementById("bakeBtn").disabled=true;renderProgress();setStatus("¡Al horno! Esperemos un poquito...");
-            const iv=setInterval(()=>{bakePct=Math.min(100,bakePct+20);renderProgress();if(bakePct>=100){clearInterval(iv);isBakingNow=false;busy=false;readyToEat=true;bitesTaken=0;updateDessert();document.getElementById("bothBtn").disabled=false;document.getElementById("soloBtn").disabled=false;renderProgress();setStatus("¡Postre listo! Hora de compartir.");showInteraction("¡"+RECIPES[currentKey].name+" está listo! 🧁")}},500);
-        }
-        function takeBite(mode){
-            if(!readyToEat)return;bitesTaken=bitesTaken>=4?1:bitesTaken+1;updateDessert();const fp=foxGroup.userData.parts,op=owlGroup.userData.parts;
-            if(mode==="both"){fp.leftArm.rotation.x=-1.5;op.rightArm.rotation.x=-1.5;setTimeout(()=>{fp.leftArm.rotation.x=0;op.rightArm.rotation.x=0},500);setStatus("¡El zorrito y el buhito comparten un mordisco!")}
-            else{fp.leftArm.rotation.x=-1.5;setTimeout(()=>fp.leftArm.rotation.x=0,500);setStatus("¡Ñam! Un mordisquito para probar.")}
+            const iv=setInterval(()=>{bakePct=Math.min(100,bakePct+20);renderProgress();if(bakePct>=100){clearInterval(iv);isBakingNow=false;busy=false;readyToEat=true;bitesTaken=0;updateDessert();dessertGroup.position.set(4,1.15,1);dessertGroup.scale.set(1,1,1);dessertGroup.visible=true;renderProgress();setStatus("¡Postre listo! Ve al horno, recógelo y llévaselo al buhito.");showInteraction("¡"+RECIPES[currentKey].name+" está listo! Ve a recogerlo. 🧁")}},500);
         }
         function resetStation(){
-            addedItems=[];mixPct=0;bakePct=0;readyToEat=false;bitesTaken=0;busy=false;isMixingNow=false;isBakingNow=false;carryActive=false;
-            if(heldItemGroup)heldItemGroup.visible=false;
+            addedItems=[];mixPct=0;bakePct=0;readyToEat=false;bitesTaken=0;busy=false;isMixingNow=false;isBakingNow=false;
+            heldItemId=null;dessertHeld=false;dessertGiven=false;nearbyIngredient=null;
+            if(heldItemGroup){heldItemGroup.clear();heldItemGroup.visible=false;}
             if(batterMesh){batterMesh.visible=false;batterMesh.rotation.y=0;}
             if(batterBits)batterBits.clear();
-            if(foxGroup){foxGroup.position.set(5.8,0,4.2);foxGroup.rotation.y=-.5;}
-            const remove=[];if(scene)scene.traverse(o=>{if(o.userData&&o.userData.ingredient)remove.push(o)});remove.forEach(o=>scene.remove(o));
-            document.getElementById("bothBtn").disabled=true;document.getElementById("soloBtn").disabled=true;document.getElementById("mixBtn").disabled=false;renderProgress();if(dessertGroup)updateDessert();setStatus("Recoge los ingredientes para comenzar.");
+            if(foxGroup){foxGroup.position.set(5.8,0,4.2);foxGroup.rotation.y=-.5;foxGroup.userData.parts.rightArm.rotation.x=0;}
+            if(owlGroup){owlGroup.position.set(-5.8,0,4.2);owlGroup.userData.parts.rightArm.rotation.x=0;}
+            if(dessertGroup){
+                if(dessertGroup.parent)dessertGroup.parent.remove(dessertGroup);
+                scene.add(dessertGroup);dessertGroup.position.set(4,1.15,1);dessertGroup.scale.set(1,1,1);dessertGroup.visible=false;
+            }
+            ingredientObjects.forEach(o=>o.visible=true);
+            document.getElementById("mixBtn").disabled=false;
+            document.getElementById("bakeBtn").disabled=true;
+            renderProgress();if(dessertGroup)updateDessert();setStatus("Controla al zorrito y recoge los ingredientes caminando hasta ellos.");
+            updateNearbyPrompt();
         }
-        function cookNewBatch(){if(busy)return;resetStation()}
+        function cookNewBatch(){if(busy)return;closeInteraction();resetStation()}
         function showInteraction(msg){document.getElementById("interactionText").textContent=msg;document.getElementById("interaction").style.display="block"}
         function closeInteraction(){document.getElementById("interaction").style.display="none"}
-        renderRecipes();renderIngredients();init3D();resetStation();
+        renderRecipes();init3D();resetStation();
         </script>
         </body>
         </html>
         """
 
-        st.components.v1.html(html_dia12, height=750, scrolling=False)
+        st.components.v1.html(html_dia12, height=780, scrolling=False)
         
     # =========================
     # RESTO DE LOS DÍAS
