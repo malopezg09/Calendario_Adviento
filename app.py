@@ -6219,6 +6219,7 @@ elif st.session_state.pantalla == "dia":
         let scene,camera,renderer,raycaster,mouse,clock=new THREE.Clock();
         let cameraMode="third",gameStarted=false,firstPersonHand;
         let lookYaw=0,lookPitch=0,dragLook=false,lastPointerX=0,lastPointerY=0;
+        let cameraFollowYaw=-.5;
         let ingredientObjects=[],mixerBowl,whisk,ovenGlow,foxGroup,owlGroup,dessertGroup;
         let batterMesh,batterBits,heldItemGroup,heldItemId=null,nearbyIngredient=null;
         let keysDown={},lastMoveStatus="",dessertHeld=false,dessertGiven=false,playerSpeed=4.2;
@@ -6435,19 +6436,23 @@ elif st.session_state.pantalla == "dia":
         }
         function resize3D(){if(!renderer)return;const w=game.clientWidth,h=game.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
         function distanceXZ(a,x,z){return Math.hypot(a.position.x-x,a.position.z-z)}
+        function angleDifference(from,to){
+            return Math.atan2(Math.sin(to-from),Math.cos(to-from));
+        }
         function updateCamera(delta){
             if(!camera||!foxGroup)return;
-            // Cámara en tercera persona que acompaña al zorrito desde atrás,
-            // manteniendo al personaje y el camino visibles en pantalla.
-            const smooth=1-Math.exp(-4.2*delta);
-            const yaw=foxGroup.rotation.y;
-            const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
-            const target=foxGroup.position.clone().add(new THREE.Vector3(0,1.35,0));
+            // La cámara tiene su propia orientación: no copia de golpe los giros
+            // del zorrito. Tanto el giro como la posición se suavizan por tiempo.
+            const positionSmooth=1-Math.exp(-3.0*delta);
+            const rotationSmooth=1-Math.exp(-2.35*delta);
+            cameraFollowYaw += angleDifference(cameraFollowYaw,foxGroup.rotation.y)*rotationSmooth;
+            const forward=new THREE.Vector3(Math.sin(cameraFollowYaw),0,Math.cos(cameraFollowYaw));
+            const target=foxGroup.position.clone().add(new THREE.Vector3(0,1.45,0));
             const desired=foxGroup.position.clone()
-                .add(forward.clone().multiplyScalar(-6.8))
-                .add(new THREE.Vector3(0,4.0,0));
-            camera.position.lerp(desired,smooth);
-            const lookTarget=target.clone().add(forward.multiplyScalar(2.0));
+                .add(forward.clone().multiplyScalar(-6.6))
+                .add(new THREE.Vector3(0,3.7,0));
+            camera.position.lerp(desired,positionSmooth);
+            const lookTarget=target.clone().add(forward.multiplyScalar(1.8));
             camera.lookAt(lookTarget);
             foxGroup.visible=true;
             if(heldItemGroup&&heldItemGroup.parent===firstPersonHand){
@@ -6477,7 +6482,9 @@ elif st.session_state.pantalla == "dia":
                 const len=Math.hypot(dx,dz);dx/=len;dz/=len;
                 foxGroup.position.x=Math.max(-9,Math.min(9,foxGroup.position.x+dx*playerSpeed*delta));
                 foxGroup.position.z=Math.max(-6.5,Math.min(7,foxGroup.position.z+dz*playerSpeed*delta));
-                foxGroup.rotation.y=Math.atan2(dx,dz);
+                const desiredYaw=Math.atan2(dx,dz);
+                const turnSmooth=1-Math.exp(-10.5*delta);
+                foxGroup.rotation.y += angleDifference(foxGroup.rotation.y,desiredYaw)*turnSmooth;
                 const p=foxGroup.userData.parts,step=Math.sin(t*13);
                 p.leftLeg.rotation.x=step*.75;p.rightLeg.rotation.x=-step*.75;
                 p.leftArm.rotation.x=-step*.45;p.rightArm.rotation.x=heldItemId?-1.0:step*.45;
@@ -6623,7 +6630,7 @@ elif st.session_state.pantalla == "dia":
             }
             if(batterMesh){batterMesh.visible=false;batterMesh.rotation.y=0;}
             if(batterBits)batterBits.clear();
-            if(foxGroup){foxGroup.position.set(5.8,0,4.2);foxGroup.rotation.y=-.5;foxGroup.userData.parts.rightArm.rotation.x=0;foxGroup.visible=true;}
+            if(foxGroup){foxGroup.position.set(5.8,0,4.2);foxGroup.rotation.y=-.5;cameraFollowYaw=-.5;foxGroup.userData.parts.rightArm.rotation.x=0;foxGroup.visible=true;}
             cameraMode="third";dragLook=false;lookYaw=0;lookPitch=0;
             const cameraBtn=document.getElementById("cameraBtn");
             if(cameraBtn)cameraBtn.textContent=gameStarted?"✓ Cámara siguiendo":"▶ Empezar";
@@ -6648,8 +6655,6 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia12, height=940, scrolling=False)
-
-
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
 # =========================
