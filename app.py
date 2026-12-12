@@ -6136,7 +6136,7 @@ elif st.session_state.pantalla == "dia":
         *{box-sizing:border-box}
         body{margin:0;background:transparent;color:#F1E8D5;font-family:Georgia,serif;overflow:hidden;user-select:none}
         #game{position:relative;width:100%;height:860px;min-height:780px;overflow:hidden;border:3px solid #C9A96A;border-radius:18px;background:#142A21;box-shadow:0 10px 30px #0008}
-        #world{width:100%;height:100%;display:block;touch-action:pan-y}
+        #world{width:100%;height:100%;display:block;touch-action:none}
         .hud{position:absolute;z-index:5;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
         .hud-card{background:#142A21ed;border:1px solid #C9A96A;border-radius:12px;padding:8px 11px;box-shadow:0 4px 12px #0006;font-size:12px;pointer-events:auto}
         #recipeName{font-size:14px;color:#F1D477;font-weight:bold}
@@ -6185,7 +6185,7 @@ elif st.session_state.pantalla == "dia":
                         <button class="move-key" data-key="ArrowDown">▼</button>
                         <button class="move-key" data-key="ArrowRight">▶</button>
                     </div>
-                    <div class="move-help">⌨️ PC: WASD o flechas<br>📱 Móvil: usa las flechas<br>🖐️ Acércate y pulsa INTERACTUAR</div>
+                    <div class="move-help">⌨️ PC: WASD o flechas<br>📱 Móvil: usa las flechas<br>👀 En primera persona, arrastra para mirar alrededor<br>🖐️ Acércate y pulsa INTERACTUAR</div>
                     <button class="action" id="interactBtn" onclick="interact()">✋ Interactuar</button>
                 </div>
                 <div class="actions">
@@ -6218,6 +6218,7 @@ elif st.session_state.pantalla == "dia":
         let currentKey="limon",addedItems=[],mixPct=0,bakePct=0,readyToEat=false,bitesTaken=0,busy=false,isMixingNow=false,isBakingNow=false;
         let scene,camera,renderer,raycaster,mouse,clock=new THREE.Clock();
         let cameraMode="third",gameStarted=false,firstPersonHand;
+        let lookYaw=0,lookPitch=0,dragLook=false,lastPointerX=0,lastPointerY=0;
         let ingredientObjects=[],mixerBowl,whisk,ovenGlow,foxGroup,owlGroup,dessertGroup;
         let batterMesh,batterBits,heldItemGroup,heldItemId=null,nearbyIngredient=null;
         let keysDown={},lastMoveStatus="",dessertHeld=false,dessertGiven=false,playerSpeed=4.2;
@@ -6281,14 +6282,20 @@ elif st.session_state.pantalla == "dia":
             block(.85,1,.55,body,0,.95,0,g);block(.75,.6,.62,face,0,1.35,.04,g);block(1.15,1,.9,body,0,2.05,0,g);block(.7,.48,.08,face,0,1.95,.48,g);
             for(const ex of [-.25,.25]){ball(.09,0x241b19,ex,2.15,.5,g);ball(.035,0xffffff,ex+.025,2.19,.57,g)}
             if(fox){const e1=block(.32,.65,.3,0xe47b3c,-.36,2.82,0,g);e1.rotation.z=-.25;const e2=block(.32,.65,.3,0xe47b3c,.36,2.82,0,g);e2.rotation.z=.25;ball(.12,0x2a1b16,0,1.91,.55,g);const tail=block(.4,.9,.4,0xe47b3c,-.65,.8,-.3,g);tail.rotation.z=-.7;ball(.25,0xffe6cf,-.9,.48,-.3,g)}
-            else{const e1=block(.28,.5,.28,0x9878b9,-.4,2.75,0,g);e1.rotation.z=-.3;const e2=block(.28,.5,.28,0x9878b9,.4,2.75,0,g);e2.rotation.z=.3;block(.18,.2,.15,0xf4a236,0,1.95,.58,g)}
+            else{
+                // Buhito sentado: cuerpo más bajo, patitas extendidas al frente y alitas descansando.
+                g.children.forEach((part)=>{if(part.position.y===.95)part.position.y=.72;if(part.position.y===1.35)part.position.y=1.12;if(part.position.y===2.05)part.position.y=1.72;if(part.position.y===1.95)part.position.y=1.62;if(part.position.y===2.15)part.position.y=1.82;if(part.position.y===2.75)part.position.y=2.35;});
+                const e1=block(.28,.5,.28,0x9878b9,-.4,2.35,0,g);e1.rotation.z=-.3;const e2=block(.28,.5,.28,0x9878b9,.4,2.35,0,g);e2.rotation.z=.3;block(.18,.2,.15,0xf4a236,0,1.62,.58,g);
+            }
             const parts={};
             parts.leftArm=block(.25,.8,.3,body,-.58,1.5,0,g);parts.rightArm=block(.25,.8,.3,body,.58,1.5,0,g);
             parts.leftLeg=block(.3,.45,.35,0x48352a,-.23,.08,0,g);parts.rightLeg=block(.3,.45,.35,0x48352a,.23,.08,0,g);
             // Desplazamos la geometría para que cada extremidad rote desde el hombro o la cadera.
             parts.leftArm.geometry.translate(0,-.35,0);parts.rightArm.geometry.translate(0,-.35,0);
             parts.leftLeg.geometry.translate(0,.18,0);parts.rightLeg.geometry.translate(0,.18,0);
-            g.userData.parts=parts;g.position.set(x,0,z);scene.add(g);return g;
+            g.userData.parts=parts;
+            if(!fox){parts.leftLeg.position.set(-.23,.28,.34);parts.rightLeg.position.set(.23,.28,.34);parts.leftLeg.rotation.x=-Math.PI/2;parts.rightLeg.rotation.x=-Math.PI/2;parts.leftArm.position.y=1.05;parts.rightArm.position.y=1.05;parts.leftArm.rotation.x=-.25;parts.rightArm.rotation.x=-.25;}
+            g.position.set(x,0,z);scene.add(g);return g;
         }
         function createCharacters(){
             foxGroup=createBlockyCharacter("fox",5.8,4.2);
@@ -6349,9 +6356,14 @@ elif st.session_state.pantalla == "dia":
             }
         }
         function createIngredientObjects(){
+            // Repisa baja frontal para que los cuatro ingredientes del segundo grupo no queden flotando.
+            block(6.5,.18,1.15,0x9a6843,-6.7,1.48,-2.35);
+            for(const x of [-9.5,-3.9])for(const z of [-2.7,-2.0])block(.22,1.35,.22,0x68452f,x,.72,z);
+            // Cuatro ingredientes en el estante bajo y cuatro al frente, sobre una superficie baja.
+            // Ningún ingrediente queda en el nivel superior: todos son alcanzables desde el suelo.
             const pos=[
                 [-9.1,2.08,-4.18],[-7.55,2.08,-4.18],[-6.0,2.08,-4.18],[-4.45,2.08,-4.18],
-                [-9.1,3.74,-4.18],[-7.55,3.74,-4.18],[-6.0,3.74,-4.18],[-4.45,3.74,-4.18]
+                [-9.1,1.95,-2.35],[-7.55,1.95,-2.35],[-6.0,1.95,-2.35],[-4.45,1.95,-2.35]
             ];
             ITEMS.forEach((it,i)=>{const g=new THREE.Group();
                 if(it.id==="huevos"){ball(.27,it.color,0,0,0,g);ball(.19,0xffffff,0,.02,.08,g)}
@@ -6376,10 +6388,10 @@ elif st.session_state.pantalla == "dia":
         }
         function init3D(){
             if(!window.THREE){setStatus("No se pudo cargar el motor 3D. Revisa tu conexión.");return}
-            scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb7a1);scene.fog=new THREE.Fog(0x9eb7a1,17,32);
-            camera=new THREE.PerspectiveCamera(56,1,.1,100);camera.position.set(13,11,16);camera.lookAt(0,1.4,0);
-            renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-            scene.add(new THREE.HemisphereLight(0xfff2d9,0x344d3b,2));const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+            scene=new THREE.Scene();scene.background=new THREE.Color(0xb9d2bd);
+            camera=new THREE.PerspectiveCamera(78,1,.1,100);camera.position.set(13,11,16);camera.lookAt(0,1.4,0);
+            renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+            scene.add(new THREE.HemisphereLight(0xfff7e8,0x526b55,2.6));const sun=new THREE.DirectionalLight(0xfff1d7,3.1);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
             createKitchen();createMixer();createOven();createCharacters();createIngredientObjects();createDessert();
             window.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keysDown[e.key.toLowerCase()]=true;if(e.key==="e"||e.key==="E")interact()});
             window.addEventListener("keyup",e=>{keysDown[e.key.toLowerCase()]=false});
@@ -6390,7 +6402,10 @@ elif st.session_state.pantalla == "dia":
                 b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);
                 b.addEventListener("pointerleave",up);b.addEventListener("pointercancel",up);
             });
-            window.addEventListener("blur",()=>{keysDown={}});
+            canvas.addEventListener("pointerdown",e=>{if(cameraMode!=="first")return;dragLook=true;lastPointerX=e.clientX;lastPointerY=e.clientY;});
+            window.addEventListener("pointermove",e=>{if(!dragLook||cameraMode!=="first")return;const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;lookYaw-=dx*.004;lookPitch=Math.max(-.65,Math.min(.65,lookPitch-dy*.0035));});
+            window.addEventListener("pointerup",()=>dragLook=false);window.addEventListener("pointercancel",()=>dragLook=false);
+            window.addEventListener("blur",()=>{keysDown={};dragLook=false});
             window.addEventListener("resize",resize3D);resize3D();animate();
         }
         function resize3D(){if(!renderer)return;const w=game.clientWidth,h=game.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
@@ -6399,13 +6414,10 @@ elif st.session_state.pantalla == "dia":
             if(!camera||!foxGroup)return;
             const smooth=1-Math.exp(-5.5*delta);
             if(cameraMode==="first"){
-                const forward=new THREE.Vector3(Math.sin(foxGroup.rotation.y),0,Math.cos(foxGroup.rotation.y));
-                const desiredPos=new THREE.Vector3(
-                    foxGroup.position.x,
-                    foxGroup.position.y+2.45,
-                    foxGroup.position.z
-                );
-                const lookAt=desiredPos.clone().add(forward.multiplyScalar(7));
+                const yaw=foxGroup.rotation.y+lookYaw;
+                const forward=new THREE.Vector3(Math.sin(yaw),lookPitch,Math.cos(yaw)).normalize();
+                const desiredPos=new THREE.Vector3(foxGroup.position.x,foxGroup.position.y+2.25,foxGroup.position.z);
+                const lookAt=desiredPos.clone().add(forward.multiplyScalar(12));
                 camera.position.lerp(desiredPos,smooth);
                 camera.lookAt(lookAt);
                 foxGroup.visible=false;
@@ -6436,15 +6448,15 @@ elif st.session_state.pantalla == "dia":
             const btn=document.getElementById("cameraBtn");
             if(!gameStarted){
                 gameStarted=true;
-                cameraMode="first";
+                cameraMode="first";lookYaw=0;lookPitch=0;
                 btn.textContent="👁️ Tercera persona";
                 setStatus("¡A cocinar! Ahora estás viendo desde los ojos del zorrito.");
             }else if(cameraMode==="first"){
-                cameraMode="third";
+                cameraMode="third";dragLook=false;lookYaw=0;lookPitch=0;
                 btn.textContent="👁️ Primera persona";
                 setStatus("Cámara en tercera persona: puedes ver al zorrito caminar.");
             }else{
-                cameraMode="first";
+                cameraMode="first";lookYaw=0;lookPitch=0;
                 btn.textContent="👁️ Tercera persona";
                 setStatus("Cámara en primera persona: estás viendo desde los ojos del zorrito.");
             }
@@ -6607,7 +6619,7 @@ elif st.session_state.pantalla == "dia":
             if(batterMesh){batterMesh.visible=false;batterMesh.rotation.y=0;}
             if(batterBits)batterBits.clear();
             if(foxGroup){foxGroup.position.set(5.8,0,4.2);foxGroup.rotation.y=-.5;foxGroup.userData.parts.rightArm.rotation.x=0;foxGroup.visible=true;}
-            cameraMode="third";
+            cameraMode="third";dragLook=false;lookYaw=0;lookPitch=0;
             const cameraBtn=document.getElementById("cameraBtn");
             if(cameraBtn)cameraBtn.textContent=gameStarted?"👁️ Primera persona":"▶ Empezar";
             if(owlGroup){owlGroup.position.set(-5.8,0,4.2);owlGroup.userData.parts.rightArm.rotation.x=0;}
