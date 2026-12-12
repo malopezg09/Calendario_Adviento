@@ -6135,7 +6135,7 @@ elif st.session_state.pantalla == "dia":
         <style>
         *{box-sizing:border-box}
         body{margin:0;background:transparent;color:#F1E8D5;font-family:Georgia,serif;overflow:hidden;user-select:none}
-        #game{position:relative;width:100%;height:720px;overflow:hidden;border:3px solid #C9A96A;border-radius:18px;background:#142A21;box-shadow:0 10px 30px #0008}
+        #game{position:relative;width:100%;height:860px;min-height:780px;overflow:hidden;border:3px solid #C9A96A;border-radius:18px;background:#142A21;box-shadow:0 10px 30px #0008}
         #world{width:100%;height:100%;display:block;touch-action:pan-y}
         .hud{position:absolute;z-index:5;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
         .hud-card{background:#142A21ed;border:1px solid #C9A96A;border-radius:12px;padding:8px 11px;box-shadow:0 4px 12px #0006;font-size:12px;pointer-events:auto}
@@ -6143,7 +6143,7 @@ elif st.session_state.pantalla == "dia":
         #status{color:#E8D5AE;margin-top:4px}
         .progress{height:7px;background:#091710;border-radius:20px;overflow:hidden;margin-top:5px;width:130px}
         .bar{height:100%;width:0;background:#F1D477;transition:width .2s}
-        .recipe-menu{position:absolute;z-index:6;top:70px;left:8px;right:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;pointer-events:auto}
+        .recipe-menu{position:absolute;z-index:6;top:78px;left:8px;right:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;pointer-events:auto}
         .recipe{border:1px solid #C9A96A;background:#172D23ed;color:#F1E8D5;padding:7px 10px;border-radius:10px;font-size:11px;font-family:Georgia,serif;font-weight:bold;cursor:pointer}
         .recipe.active{background:#C9A96A;color:#142A21}
         .bottom{position:absolute;z-index:6;bottom:9px;left:9px;right:9px;display:flex;flex-direction:column;gap:7px;pointer-events:none}
@@ -6156,9 +6156,9 @@ elif st.session_state.pantalla == "dia":
         .actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:auto}
         .action{border:1px solid #D9B976;background:#641E28;color:#FFF1DC;padding:9px 12px;border-radius:10px;font-weight:bold;font-family:Georgia,serif;font-size:12px;cursor:pointer;box-shadow:0 3px 8px #0005}
         .action:disabled{opacity:.4;cursor:not-allowed}
-        #hint{position:absolute;z-index:7;bottom:112px;left:50%;transform:translateX(-50%);background:#142A21ed;border:1px solid #C9A96A;border-radius:12px;padding:8px 13px;font-size:12px;color:#F1D477;text-align:center;width:max-content;max-width:90%;pointer-events:none}
+        #hint{position:absolute;z-index:7;bottom:155px;left:50%;transform:translateX(-50%);background:#142A21ed;border:1px solid #C9A96A;border-radius:12px;padding:8px 13px;font-size:12px;color:#F1D477;text-align:center;width:max-content;max-width:90%;pointer-events:none}
         #interaction{position:absolute;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);display:none;background:#142A21ed;border:2px solid #C9A96A;padding:15px 20px;border-radius:14px;text-align:center;box-shadow:0 8px 30px #0009;max-width:85%}
-        @media(max-width:500px){#game{height:760px}.recipe{font-size:10px;padding:6px 8px}.hud-card{font-size:10px;padding:7px}.progress{width:90px}#hint{bottom:150px;font-size:11px}.action{font-size:11px;padding:8px 9px}.move-pad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,36px)}}
+        @media(max-width:500px){#game{height:900px;min-height:840px}.recipe{font-size:10px;padding:6px 8px}.hud-card{font-size:10px;padding:7px}.progress{width:90px}#hint{bottom:175px;font-size:11px}.action{font-size:11px;padding:8px 9px}.move-pad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,36px)}}
         </style>
         </head>
         <body>
@@ -6167,7 +6167,8 @@ elif st.session_state.pantalla == "dia":
             <div class="hud">
                 <div class="hud-card"><div id="recipeName">🥧 Pie de limón</div><div id="status">¡Bienvenido a nuestra cocina!</div></div>
                 <div class="hud-card">
-                    <div>🥣 Mezcla</div><div class="progress"><div class="bar" id="mixBar"></div></div>
+                    <button class="action" id="cameraBtn" onclick="startOrToggleCamera()">▶ Empezar</button>
+                    <div style="margin-top:7px">🥣 Mezcla</div><div class="progress"><div class="bar" id="mixBar"></div></div>
                     <div style="margin-top:5px">🔥 Horno</div><div class="progress"><div class="bar" id="bakeBar"></div></div>
                 </div>
             </div>
@@ -6216,6 +6217,7 @@ elif st.session_state.pantalla == "dia":
         ];
         let currentKey="limon",addedItems=[],mixPct=0,bakePct=0,readyToEat=false,bitesTaken=0,busy=false,isMixingNow=false,isBakingNow=false;
         let scene,camera,renderer,raycaster,mouse,clock=new THREE.Clock();
+        let cameraMode="third",gameStarted=false,firstPersonHand;
         let ingredientObjects=[],mixerBowl,whisk,ovenGlow,foxGroup,owlGroup,dessertGroup;
         let batterMesh,batterBits,heldItemGroup,heldItemId=null,nearbyIngredient=null;
         let keysDown={},lastMoveStatus="",dessertHeld=false,dessertGiven=false,playerSpeed=4.2;
@@ -6234,8 +6236,22 @@ elif st.session_state.pantalla == "dia":
             block(.12,2.1,.18,0xf1dfb8,-5,4,-7.5);block(2.9,.12,.18,0xf1dfb8,-5,4,-7.5);
             block(7,.45,3.1,0x9a6843,0,1.25,1.2);block(7,.18,3.1,0xe2bd87,0,1.55,1.2);
             for(const x of [-2.8,2.8])for(const z of [.1,2.3])block(.35,1.1,.35,0x68452f,x,.55,z);
-            block(4,.25,.8,0x81583b,-7,3,-3);block(4,.25,.8,0x81583b,-7,4.3,-3);
-            for(let x=-8.4;x<=-5.6;x+=1.4)block(.65,.8,.6,0x6a8a67,x,3.55,-3);
+            // Estante amplio y ordenado: dos niveles, separadores y fondo de madera.
+            block(6.5,.18,1.15,0x81583b,-6.7,1.62,-4.25);
+            block(6.5,.18,1.15,0x81583b,-6.7,3.28,-4.25);
+            block(6.5,2.0,.16,0x6b4b34,-6.7,2.55,-4.88);
+            for(const x of [-9.85,-3.55])block(.18,3.45,.95,0x68452f,x,2.48,-4.25);
+            for(const x of [-8.25,-6.7,-5.15]) {
+                block(.10,1.45,.95,0x9a704c,x,2.42,-4.25);
+            }
+            for(const x of [-8.25,-6.7,-5.15]) {
+                block(.10,1.45,.95,0x9a704c,x,4.08,-4.25);
+            }
+            // Pequeños frentes para que cada ingrediente tenga su espacio.
+            for(const x of [-9.1,-7.55,-6.0,-4.45]) {
+                block(1.15,.06,.08,0xc9a96a,x,1.78,-3.68);
+                block(1.15,.06,.08,0xc9a96a,x,3.44,-3.68);
+            }
             for(let x=-8;x<=8;x+=2)ball(.07,0xffd58a,x,6.5,-7.55);
             block(5,.05,3,0x7b2932,4,.02,-2.8);
         }
@@ -6284,6 +6300,11 @@ elif st.session_state.pantalla == "dia":
             heldItemGroup.position.set(0,-.72,.2);
             heldItemGroup.visible=false;
             foxGroup.userData.parts.rightArm.add(heldItemGroup);
+            firstPersonHand=new THREE.Group();
+            firstPersonHand.position.set(.48,-.42,-.82);
+            firstPersonHand.scale.set(.82,.82,.82);
+            camera.add(firstPersonHand);
+            scene.add(camera);
         }
         function showHeldIngredient(id){
             heldItemGroup.clear();
@@ -6305,6 +6326,11 @@ elif st.session_state.pantalla == "dia":
                 block(.28,.16,.22,it.color,0,0,0,heldItemGroup);
             }
             heldItemGroup.visible=true;
+            if(cameraMode==="first"&&firstPersonHand){
+                if(heldItemGroup.parent)heldItemGroup.parent.remove(heldItemGroup);
+                firstPersonHand.add(heldItemGroup);
+                heldItemGroup.position.set(0,0,0);
+            }
         }
         function updateBatter(){
             if(!batterMesh)return;
@@ -6323,7 +6349,10 @@ elif st.session_state.pantalla == "dia":
             }
         }
         function createIngredientObjects(){
-            const pos=[[-7,1.2,-4.8],[-5.8,1.2,-4.8],[-4.5,1.2,-4.8],[-7,2.1,-4.8],[-5.8,2.1,-4.8],[-4.5,2.1,-4.8],[-8,1.2,-2.2],[-6.5,1.2,-2.2]];
+            const pos=[
+                [-9.1,2.08,-4.18],[-7.55,2.08,-4.18],[-6.0,2.08,-4.18],[-4.45,2.08,-4.18],
+                [-9.1,3.74,-4.18],[-7.55,3.74,-4.18],[-6.0,3.74,-4.18],[-4.45,3.74,-4.18]
+            ];
             ITEMS.forEach((it,i)=>{const g=new THREE.Group();
                 if(it.id==="huevos"){ball(.27,it.color,0,0,0,g);ball(.19,0xffffff,0,.02,.08,g)}
                 else if(it.id==="harina"){cyl(.3,.25,.55,it.color,0,0,0,g);block(.5,.08,.5,0xd9c8a6,0,.3,0,g)}
@@ -6368,17 +6397,57 @@ elif st.session_state.pantalla == "dia":
         function distanceXZ(a,x,z){return Math.hypot(a.position.x-x,a.position.z-z)}
         function updateCamera(delta){
             if(!camera||!foxGroup)return;
-            // La cámara acompaña al zorrito, pero desplaza el encuadre hacia el buhito
-            // para mantenerlo visible y facilitar el momento de entregar el postre.
-            const target=new THREE.Vector3(
-                foxGroup.position.x+(owlGroup.position.x-foxGroup.position.x)*0.38,
-                1.25,
-                foxGroup.position.z+(owlGroup.position.z-foxGroup.position.z)*0.18
-            );
-            const desired=new THREE.Vector3(target.x+8.5,target.y+10.5,target.z+13.5);
-            const smooth=1-Math.exp(-4.5*delta);
-            camera.position.lerp(desired,smooth);
-            camera.lookAt(target);
+            const smooth=1-Math.exp(-5.5*delta);
+            if(cameraMode==="first"){
+                const forward=new THREE.Vector3(Math.sin(foxGroup.rotation.y),0,Math.cos(foxGroup.rotation.y));
+                const desiredPos=new THREE.Vector3(
+                    foxGroup.position.x,
+                    foxGroup.position.y+2.45,
+                    foxGroup.position.z
+                );
+                const lookAt=desiredPos.clone().add(forward.multiplyScalar(7));
+                camera.position.lerp(desiredPos,smooth);
+                camera.lookAt(lookAt);
+                foxGroup.visible=false;
+                if(heldItemGroup&&heldItemGroup.visible){
+                    if(heldItemGroup.parent!==firstPersonHand){
+                        heldItemGroup.parent.remove(heldItemGroup);
+                        firstPersonHand.add(heldItemGroup);
+                    }
+                }
+            }else{
+                const target=new THREE.Vector3(
+                    foxGroup.position.x+(owlGroup.position.x-foxGroup.position.x)*0.30,
+                    1.35,
+                    foxGroup.position.z+(owlGroup.position.z-foxGroup.position.z)*0.14
+                );
+                const desired=new THREE.Vector3(target.x+9.5,target.y+11.5,target.z+14.5);
+                camera.position.lerp(desired,smooth);
+                camera.lookAt(target);
+                foxGroup.visible=true;
+                if(heldItemGroup&&heldItemGroup.parent===firstPersonHand){
+                    firstPersonHand.remove(heldItemGroup);
+                    foxGroup.userData.parts.rightArm.add(heldItemGroup);
+                    heldItemGroup.position.set(0,-.72,.2);
+                }
+            }
+        }
+        function startOrToggleCamera(){
+            const btn=document.getElementById("cameraBtn");
+            if(!gameStarted){
+                gameStarted=true;
+                cameraMode="first";
+                btn.textContent="👁️ Tercera persona";
+                setStatus("¡A cocinar! Ahora estás viendo desde los ojos del zorrito.");
+            }else if(cameraMode==="first"){
+                cameraMode="third";
+                btn.textContent="👁️ Primera persona";
+                setStatus("Cámara en tercera persona: puedes ver al zorrito caminar.");
+            }else{
+                cameraMode="first";
+                btn.textContent="👁️ Tercera persona";
+                setStatus("Cámara en primera persona: estás viendo desde los ojos del zorrito.");
+            }
         }
         function updatePlayer(delta,t){
             if(!foxGroup||busy)return;
@@ -6529,10 +6598,18 @@ elif st.session_state.pantalla == "dia":
         function resetStation(){
             addedItems=[];mixPct=0;bakePct=0;readyToEat=false;bitesTaken=0;busy=false;isMixingNow=false;isBakingNow=false;
             heldItemId=null;dessertHeld=false;dessertGiven=false;nearbyIngredient=null;
-            if(heldItemGroup){heldItemGroup.clear();heldItemGroup.visible=false;}
+            if(heldItemGroup){
+                heldItemGroup.clear();heldItemGroup.visible=false;
+                if(heldItemGroup.parent)heldItemGroup.parent.remove(heldItemGroup);
+                if(foxGroup)foxGroup.userData.parts.rightArm.add(heldItemGroup);
+                heldItemGroup.position.set(0,-.72,.2);
+            }
             if(batterMesh){batterMesh.visible=false;batterMesh.rotation.y=0;}
             if(batterBits)batterBits.clear();
-            if(foxGroup){foxGroup.position.set(5.8,0,4.2);foxGroup.rotation.y=-.5;foxGroup.userData.parts.rightArm.rotation.x=0;}
+            if(foxGroup){foxGroup.position.set(5.8,0,4.2);foxGroup.rotation.y=-.5;foxGroup.userData.parts.rightArm.rotation.x=0;foxGroup.visible=true;}
+            cameraMode="third";
+            const cameraBtn=document.getElementById("cameraBtn");
+            if(cameraBtn)cameraBtn.textContent=gameStarted?"👁️ Primera persona":"▶ Empezar";
             if(owlGroup){owlGroup.position.set(-5.8,0,4.2);owlGroup.userData.parts.rightArm.rotation.x=0;}
             if(dessertGroup){
                 if(dessertGroup.parent)dessertGroup.parent.remove(dessertGroup);
@@ -6553,7 +6630,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia12, height=780, scrolling=False)
+        st.components.v1.html(html_dia12, height=940, scrolling=False)
         
     # =========================
     # RESTO DE LOS DÍAS
