@@ -6654,7 +6654,798 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia12, height=940, scrolling=False)
+        st.components.v1.html(html_dia12, height=940, scrolling=False
+
+# =========================
+    # DÍA 13 - REFUGIO ACOGEDOR Y AVIONCITOS DE ÁNIMO
+    # =========================
+    elif dia == 13:
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 13: UN RINCÓN PARA DESCANSAR
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Hoy no hay retos ni prisas. Acomoda tu refugio como más te guste y abre tantos avioncitos de ánimo como quieras.
+        </p>
+        """, unsafe_allow_html=True)
+
+        html_dia13 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            .wrap {
+                max-width: 680px;
+                margin: auto;
+                padding: 6px;
+            }
+
+            .controls-bar {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+
+            .ctrl-btn {
+                background: #20392D;
+                color: #F1E8D5;
+                border: 1.5px solid #C9A96A;
+                border-radius: 10px;
+                padding: 8px 12px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+                cursor: pointer;
+                transition: background 0.2s ease, transform 0.1s ease;
+            }
+
+            .ctrl-btn:hover {
+                background: #2E5241;
+                transform: translateY(-1px);
+            }
+
+            .ctrl-btn:active {
+                transform: scale(0.97);
+            }
+
+            .scene-shell {
+                position: relative;
+                border: 2.5px solid #C9A96A;
+                border-radius: 16px;
+                overflow: hidden;
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+                background: #142A21;
+            }
+
+            canvas {
+                display: block;
+                width: 100%;
+                height: auto;
+                cursor: pointer;
+                touch-action: manipulation;
+            }
+
+            .note-overlay {
+                position: absolute;
+                inset: 0;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+                background: rgba(12, 24, 19, 0.55);
+                backdrop-filter: blur(2px);
+                z-index: 10;
+            }
+
+            .note-overlay.show {
+                display: flex;
+                animation: fadeIn 0.25s ease;
+            }
+
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+
+            .paper-card {
+                width: 100%;
+                max-width: 440px;
+                background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
+                color: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 16px;
+                padding: 22px 20px 18px;
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+                position: relative;
+                animation: unfoldNote 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            @keyframes unfoldNote {
+                0% { transform: scale(0.75) rotate(-3deg); opacity: 0; }
+                100% { transform: scale(1) rotate(0deg); opacity: 1; }
+            }
+
+            .paper-tag {
+                display: inline-block;
+                background: #20392D;
+                color: #E8D5AE;
+                border: 1px solid #C9A96A;
+                border-radius: 999px;
+                padding: 3px 12px;
+                font-size: 11.5px;
+                letter-spacing: 1px;
+                margin-bottom: 12px;
+            }
+
+            .paper-text {
+                color: #1F352A;
+                font-size: 17px;
+                line-height: 1.65;
+                margin: 0 0 14px;
+            }
+
+            .paper-sign {
+                color: #762D3D;
+                font-size: 14px;
+                font-style: italic;
+                margin-bottom: 16px;
+            }
+
+            .card-actions {
+                display: flex;
+                justify-content: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .btn-main {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1.5px solid #C9A96A;
+                border-radius: 11px;
+                padding: 10px 16px;
+                font-family: Georgia, serif;
+                font-size: 14px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: background 0.2s ease, transform 0.1s ease;
+            }
+
+            .btn-main:hover {
+                background: #842D38;
+                transform: translateY(-1px);
+            }
+
+            .btn-soft {
+                background: #20392D;
+                color: #F1E8D5;
+                border: 1.5px solid #806039;
+                border-radius: 11px;
+                padding: 10px 14px;
+                font-family: Georgia, serif;
+                font-size: 13.5px;
+                cursor: pointer;
+            }
+
+            .bottom-bar {
+                margin-top: 12px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+            }
+
+            .hint-line {
+                font-size: 13px;
+                color: #E8D5AE;
+                min-height: 20px;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="controls-bar">
+                <button class="ctrl-btn" type="button" id="btnWeather" onclick="toggleWeather()">
+                    🌙 Ventana: Noche estrellada
+                </button>
+                <button class="ctrl-btn" type="button" id="btnLamp" onclick="toggleLamp()">
+                    💡 Lamparita: Encendida
+                </button>
+                <button class="ctrl-btn" type="button" id="btnDrink" onclick="cycleDrink()">
+                    🍵 Taza: Té con miel
+                </button>
+            </div>
+
+            <div class="scene-shell">
+                <canvas id="refugioCanvas" width="660" height="430"></canvas>
+
+                <div class="note-overlay" id="noteOverlay">
+                    <div class="paper-card">
+                        <div class="paper-tag" id="noteTag">✦ ÁNIMO · NOTA #1</div>
+                        <p class="paper-text" id="noteBody"></p>
+                        <div class="paper-sign" id="noteSign"></div>
+                        <div class="card-actions">
+                            <button class="btn-main" type="button" onclick="launchAnotherFromCard()">
+                                ✈️ Otro avioncito
+                            </button>
+                            <button class="btn-soft" type="button" onclick="closeNote()">
+                                Guardar y volver al cuarto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-bar">
+                <button class="btn-main" type="button" onclick="triggerPlane()">
+                    ✈️ Lanzar avioncito de ánimo
+                </button>
+                <div class="hint-line" id="statusLine">
+                    Toca el frasco de cristal o el botón para que vuele un avioncito hasta ti.
+                </div>
+            </div>
+        </div>
+
+        <script>
+        const canvas = document.getElementById("refugioCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const NOTAS_BASE = [
+            { cat: "APAPACHO", text: "Hoy tu único trabajo es descansar, tapate bien y deja que tu cuerpo recupere fuerzas." },
+            { cat: "CUIDADO", text: "Recordatorio: toma agua o algo calientito. Aquí te estoy cuidando a la distancia." },
+            { cat: "ÁNIMO", text: "Ve a tu ritmo, puedes con todo mi amor." },
+            { cat: "SONRISA", text: "Diagnóstico oficial de hoy: exceso de ser increíble combinado con un poquito de malestar pasajero." },
+            { cat: "VALE ESPECIAL", text: "Vale oficial por tu postre o antojo favorito en cuanto te sientas al 100%." },
+            { cat: "COMPAÑÍA", text: "Aunque hoy toque estar quietecito, piensa que estoy ahí a tu lado abrazandote y cuidandote." },
+            { cat: "ÁNIMO", text: "Hasta los días nublados pasan rápido. Descansa los ojitos un rato cuando lo necesites." },
+            { cat: "SONRISA", text: "Recuerda que eres la mejor parte de mi vida y que te amo muchísimo." },
+            { cat: "VALE ESPECIAL", text: "Vale por una tarde súper tranquila, con películas, juegos y amor." },
+            { cat: "CARIÑO", text: "Eres mi persona favorita incluso cuando estás todo mocoso. Recupérate pronto, mi amor." },
+            { cat: "CUIDADO", text: "Acomoda la almohada, baja el ritmo y date permiso absoluto de relajarte." },
+            { cat: "ÁNIMO", text: "Un paso suave a la vez ya es avanzar. Mañana te vas a sentir mejor que hoy." },
+            { cat: "VALE ESPECIAL", text: "Vale por un café o chocolate caliente juntos para celebrar cuando ya estés completamente sano." },
+            { cat: "COMPAÑÍA", text: "Sana sana colita de rana, si no sanas hoy, sanarás mañana." }
+        ];
+
+        const CIERRES = [
+            "— Con todo mi amor ♥",
+            "— Un abrazo suavecito para ti",
+            "— Tu buhito acompañándote 🦉",
+            "— Sin prisas, a tu ritmo ✨",
+            "— Pensando en ti todo el día 💛"
+        ];
+
+        const BEBIDAS = [
+            { nombre: "Té con miel", colorLiquido: "#D99B38" },
+            { nombre: "Chocolate caliente", colorLiquido: "#6B3E26" },
+            { nombre: "Caldito calientito", colorLiquido: "#E0B85C" }
+        ];
+
+        let deck = [];
+        let openedCount = 0;
+
+        function refillDeck() {
+            deck = NOTAS_BASE.map((_, i) => i);
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+
+        function nextNote() {
+            if (deck.length === 0) {
+                refillDeck();
+            }
+            const idx = deck.pop();
+            openedCount++;
+            const item = NOTAS_BASE[idx];
+            const sign = CIERRES[Math.floor(Math.random() * CIERRES.length)];
+            return {
+                tag: `✦ ${item.cat} · AVIONCITO #${openedCount}`,
+                text: item.text,
+                sign: sign
+            };
+        }
+
+        refillDeck();
+
+        let isStarryNight = true;
+        let lampOn = true;
+        let drinkIndex = 0;
+        let heartPulse = 0;
+
+        // Partículas de ambiente (estrellas / lluvia / luciérnagas del frasco)
+        const rainDrops = Array.from({ length: 28 }, () => ({
+            x: 56 + Math.random() * 210,
+            y: 66 + Math.random() * 185,
+            speed: 2.4 + Math.random() * 1.8,
+            len: 9 + Math.random() * 7
+        }));
+
+        const jarFireflies = Array.from({ length: 9 }, (_, i) => ({
+            phase: i * 0.8,
+            rx: 12 + (i % 3) * 5,
+            ry: 14 + (i % 4) * 5
+        }));
+
+        // Estado de vuelo del avioncito
+        let plane = {
+            active: false,
+            t: 0,
+            x: 525,
+            y: 255,
+            angle: -0.6,
+            trail: [],
+            pendingNote: null
+        };
+
+        const JAR_HITBOX = { x: 492, y: 215, w: 66, h: 72 };
+
+        function toggleWeather() {
+            isStarryNight = !isStarryNight;
+            document.getElementById("btnWeather").textContent = isStarryNight
+                ? "🌙 Ventana: Noche estrellada"
+                : "🌧️ Ventana: Lluvia suave";
+        }
+
+        function toggleLamp() {
+            lampOn = !lampOn;
+            document.getElementById("btnLamp").textContent = lampOn
+                ? "💡 Lamparita: Encendida"
+                : "🕯️ Lamparita: Tenue";
+        }
+
+        function cycleDrink() {
+            drinkIndex = (drinkIndex + 1) % BEBIDAS.length;
+            document.getElementById("btnDrink").textContent =
+                `🍵 Taza: ${BEBIDAS[drinkIndex].nombre}`;
+        }
+
+        function triggerPlane() {
+            if (plane.active) return;
+            closeNote();
+            plane.active = true;
+            plane.t = 0;
+            plane.trail = [];
+            plane.pendingNote = nextNote();
+            document.getElementById("statusLine").textContent = "✈️ Un avioncito de ánimo va en camino...";
+        }
+
+        function launchAnotherFromCard() {
+            triggerPlane();
+        }
+
+        function closeNote() {
+            document.getElementById("noteOverlay").classList.remove("show");
+        }
+
+        function openNoteCard(note) {
+            document.getElementById("noteTag").textContent = note.tag;
+            document.getElementById("noteBody").textContent = note.text;
+            document.getElementById("noteSign").textContent = note.sign;
+            document.getElementById("noteOverlay").classList.add("show");
+            document.getElementById("statusLine").textContent =
+                `Has abierto ${openedCount} ${openedCount === 1 ? "nota" : "notas"}. Puedes lanzar todas las que quieras.`;
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            // Clic en el frasco
+            if (
+                x >= JAR_HITBOX.x - 10 && x <= JAR_HITBOX.x + JAR_HITBOX.w + 10 &&
+                y >= JAR_HITBOX.y - 10 && y <= JAR_HITBOX.y + JAR_HITBOX.h + 10
+            ) {
+                triggerPlane();
+                return;
+            }
+
+            // Clic sobre los personajes (zorrito y buhito) manda un corazoncito
+            if (x >= 110 && x <= 325 && y >= 255 && y <= 385) {
+                heartPulse = 1.0;
+                document.getElementById("statusLine").textContent =
+                    "🦊🦉 El zorrito y el buhito te mandan un abrazo calientito.";
+            }
+        });
+
+        function drawRoom(now) {
+            // Pared cálida del refugio
+            ctx.fillStyle = lampOn ? "#1B3328" : "#12241C";
+            ctx.fillRect(0, 0, canvas.width, 335);
+
+            // Piso de madera cálida
+            ctx.fillStyle = "#3B261C";
+            ctx.fillRect(0, 335, canvas.width, 95);
+            ctx.fillStyle = "#563829";
+            ctx.fillRect(0, 335, canvas.width, 5);
+
+            // Alfombra suave en el centro-izquierda
+            ctx.fillStyle = "#641E28";
+            ctx.beginPath();
+            ctx.ellipse(225, 382, 145, 26, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Guirnalda superior de lucecitas cálidas
+            ctx.strokeStyle = "#5C472C";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 22);
+            ctx.quadraticCurveTo(330, 52, 660, 20);
+            ctx.stroke();
+
+            for (let i = 0; i < 11; i++) {
+                const bx = 35 + i * 59;
+                const t = bx / 660;
+                const by = (1 - t) * (1 - t) * 22 + 2 * (1 - t) * t * 52 + t * t * 20;
+                const glow = 0.65 + 0.35 * Math.sin(now * 0.004 + i);
+                ctx.fillStyle = lampOn
+                    ? `rgba(255, 224, 130, ${glow.toFixed(2)})`
+                    : "rgba(201, 169, 106, 0.35)";
+                ctx.beginPath();
+                ctx.arc(bx, by + 5, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Ventana grande a la izquierda
+            const wx = 54, wy = 64, ww = 216, wh = 190;
+            ctx.fillStyle = isStarryNight ? "#0D1A2B" : "#1C313A";
+            ctx.fillRect(wx, wy, ww, wh);
+
+            if (isStarryNight) {
+                // Luna creciente suave
+                ctx.fillStyle = "#FFF3C4";
+                ctx.beginPath();
+                ctx.arc(218, 105, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#0D1A2B";
+                ctx.beginPath();
+                ctx.arc(225, 100, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Estrellitas titilando
+                const stars = [
+                    [88, 96], [135, 88], [172, 118], [96, 152],
+                    [150, 175], [225, 162], [118, 212], [195, 218]
+                ];
+                stars.forEach(([sx, sy], idx) => {
+                    const a = 0.45 + 0.55 * Math.abs(Math.sin(now * 0.003 + idx));
+                    ctx.fillStyle = `rgba(255, 244, 194, ${a.toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            } else {
+                // Lluvia tranquila dentro del marco de la ventana
+                ctx.strokeStyle = "rgba(168, 218, 232, 0.55)";
+                ctx.lineWidth = 1.6;
+                for (const d of rainDrops) {
+                    d.y += d.speed;
+                    d.x -= d.speed * 0.25;
+                    if (d.y > wy + wh - 8) {
+                        d.y = wy + 6;
+                        d.x = wx + 10 + Math.random() * (ww - 20);
+                    }
+                    ctx.beginPath();
+                    ctx.moveTo(d.x, d.y);
+                    ctx.lineTo(d.x - 3, d.y + d.len);
+                    ctx.stroke();
+                }
+            }
+
+            // Marco de madera de la ventana
+            ctx.strokeStyle = "#6E4B32";
+            ctx.lineWidth = 7;
+            ctx.strokeRect(wx, wy, ww, wh);
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(wx + ww / 2, wy);
+            ctx.lineTo(wx + ww / 2, wy + wh);
+            ctx.moveTo(wx, wy + wh / 2);
+            ctx.lineTo(wx + ww, wy + wh / 2);
+            ctx.stroke();
+
+            // Mesita de noche a la derecha
+            ctx.fillStyle = "#6E4730";
+            ctx.fillRect(405, 282, 205, 14);
+            ctx.fillStyle = "#543523";
+            ctx.fillRect(422, 296, 14, 72);
+            ctx.fillRect(578, 296, 14, 72);
+
+            // Lamparita cálida sobre la mesita
+            if (lampOn) {
+                const grad = ctx.createRadialGradient(570, 195, 10, 570, 215, 150);
+                grad.addColorStop(0, "rgba(255, 224, 130, 0.36)");
+                grad.addColorStop(1, "rgba(255, 224, 130, 0)");
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(570, 215, 150, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Base y pantalla de la lámpara
+            ctx.fillStyle = "#8C6246";
+            ctx.fillRect(566, 222, 8, 54);
+            ctx.beginPath();
+            ctx.ellipse(570, 278, 20, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = lampOn ? "#F6D379" : "#7A6A53";
+            ctx.beginPath();
+            ctx.moveTo(546, 175);
+            ctx.lineTo(594, 175);
+            ctx.lineTo(606, 224);
+            ctx.lineTo(534, 224);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Taza humeante en la mesita
+            const drink = BEBIDAS[drinkIndex];
+            ctx.fillStyle = "#FFF7E8";
+            ctx.fillRect(428, 250, 34, 32);
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(428, 250, 34, 32);
+            ctx.beginPath();
+            ctx.arc(462, 266, 8, -Math.PI / 2, Math.PI / 2);
+            ctx.stroke();
+
+            ctx.fillStyle = drink.colorLiquido;
+            ctx.fillRect(431, 253, 28, 5);
+
+            // Vaporcito animado sobre la taza
+            const steamOffset = Math.sin(now * 0.004) * 3;
+            ctx.strokeStyle = "rgba(241, 232, 213, 0.65)";
+            ctx.lineWidth = 1.8;
+            for (let s = 0; s < 2; s++) {
+                const sx = 439 + s * 12;
+                ctx.beginPath();
+                ctx.moveTo(sx, 244);
+                ctx.quadraticCurveTo(sx + steamOffset, 235, sx - steamOffset, 226);
+                ctx.stroke();
+            }
+
+            // Frasco de cristal con notas brillantes (centro de la mesita)
+            const jx = JAR_HITBOX.x, jy = JAR_HITBOX.y;
+            ctx.fillStyle = "rgba(214, 240, 236, 0.22)";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(jx + 8, jy + 12, 46, 55, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Tapa de corcho/dorada del frasco
+            ctx.fillStyle = "#B5894C";
+            ctx.fillRect(jx + 13, jy + 4, 36, 9);
+
+            // Estrellitas / papelitos flotando dentro del frasco
+            jarFireflies.forEach((f, idx) => {
+                const fx = jx + 31 + Math.cos(now * 0.0025 + f.phase) * f.rx;
+                const fy = jy + 42 + Math.sin(now * 0.003 + f.phase) * f.ry;
+                ctx.fillStyle = idx % 2 === 0 ? "#F6DF7E" : "#FFF6D6";
+                ctx.beginPath();
+                ctx.arc(fx, fy, 2.6, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.fillStyle = "#E8D5AE";
+            ctx.font = "bold 11px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Frasco ∞", jx + 31, jy + 82);
+        }
+
+        function drawCozyCharacters(now) {
+            const breathe = Math.sin(now * 0.003) * 1.6;
+
+            // Almohadón grande acogedor
+            ctx.fillStyle = "#294A3B";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(218, 352, 88, 34, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Zorrito descansando (izquierda)
+            ctx.save();
+            ctx.translate(182, 316 + breathe);
+            // Orejas
+            ctx.fillStyle = "#E87A3E";
+            ctx.beginPath();
+            ctx.moveTo(-22, -10); ctx.lineTo(-26, -34); ctx.lineTo(-6, -20); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(22, -10); ctx.lineTo(26, -34); ctx.lineTo(6, -20); ctx.fill();
+            // Cabeza
+            ctx.fillStyle = "#F28544";
+            ctx.beginPath();
+            ctx.ellipse(0, -4, 26, 21, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Mejillas claras
+            ctx.fillStyle = "#FFF7EB";
+            ctx.beginPath();
+            ctx.ellipse(-12, 3, 11, 8, 0, 0, Math.PI * 2);
+            ctx.ellipse(12, 3, 11, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Ojitos cerrados felices
+            ctx.strokeStyle = "#2B1810";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(-10, -4, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(10, -4, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+            // Naricita
+            ctx.fillStyle = "#2B1810";
+            ctx.beginPath();
+            ctx.arc(0, 2, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Buhito acompañando (derecha)
+            ctx.save();
+            ctx.translate(254, 318 - breathe * 0.8);
+            ctx.fillStyle = "#9B7EBD";
+            ctx.beginPath();
+            ctx.ellipse(0, -3, 23, 23, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Ojos grandes tiernos
+            ctx.fillStyle = "#FFFDF7";
+            ctx.beginPath();
+            ctx.arc(-8, -6, 7.5, 0, Math.PI * 2);
+            ctx.arc(8, -6, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#271A33";
+            ctx.beginPath();
+            ctx.arc(-7, -6, 3.6, 0, Math.PI * 2);
+            ctx.arc(7, -6, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+            // Piquito
+            ctx.fillStyle = "#F4A236";
+            ctx.beginPath();
+            ctx.moveTo(0, -2); ctx.lineTo(-4, 4); ctx.lineTo(4, 4); ctx.fill();
+            ctx.restore();
+
+            // Cobijita cálida cubriendo a ambos
+            ctx.fillStyle = "#7D2835";
+            ctx.strokeStyle = "#E8D5AE";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(142, 326);
+            ctx.quadraticCurveTo(218, 314, 294, 326);
+            ctx.quadraticCurveTo(304, 358, 286, 372);
+            ctx.quadraticCurveTo(218, 380, 150, 372);
+            ctx.quadraticCurveTo(132, 358, 142, 326);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Corazoncito flotante si tocan a los personajes
+            if (heartPulse > 0.02) {
+                ctx.save();
+                ctx.globalAlpha = heartPulse;
+                ctx.fillStyle = "#F6DF7E";
+                ctx.font = "24px Georgia, serif";
+                ctx.textAlign = "center";
+                ctx.fillText("♥", 218, 272 - (1 - heartPulse) * 28);
+                ctx.restore();
+                heartPulse *= 0.965;
+            }
+        }
+
+        function drawPaperPlane() {
+            if (!plane.active) return;
+
+            // Estela dorada suave
+            plane.trail.forEach((pt, i) => {
+                const alpha = ((i + 1) / plane.trail.length) * 0.45;
+                ctx.fillStyle = `rgba(246, 223, 126, ${alpha.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.save();
+            ctx.translate(plane.x, plane.y);
+            ctx.rotate(plane.angle);
+
+            // Ala superior
+            ctx.fillStyle = "#FFFDF7";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(22, 0);
+            ctx.lineTo(-16, -13);
+            ctx.lineTo(-8, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Ala inferior con sombra cálida
+            ctx.fillStyle = "#EADBC0";
+            ctx.beginPath();
+            ctx.moveTo(22, 0);
+            ctx.lineTo(-8, 0);
+            ctx.lineTo(-16, 13);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function updatePlane() {
+            if (!plane.active) return;
+
+            plane.t += 0.018;
+            const t = Math.min(1, plane.t);
+
+            // Curva Bézier cúbica con bucle suave desde el frasco (523, 245) hacia el centro (330, 200)
+            const p0 = { x: 523, y: 245 };
+            const p1 = { x: 470, y: 65 };
+            const p2 = { x: 210, y: 85 };
+            const p3 = { x: 330, y: 205 };
+
+            const u = 1 - t;
+            const x = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
+            const y = u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y;
+
+            const dx = x - plane.x;
+            const dy = y - plane.y;
+            if (Math.hypot(dx, dy) > 0.1) {
+                plane.angle = Math.atan2(dy, dx);
+            }
+
+            plane.x = x;
+            plane.y = y;
+            plane.trail.push({ x, y });
+            if (plane.trail.length > 18) plane.trail.shift();
+
+            if (t >= 1) {
+                plane.active = false;
+                openNoteCard(plane.pendingNote);
+            }
+        }
+
+        function loop(now) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawRoom(now);
+            drawCozyCharacters(now);
+            updatePlane();
+            drawPaperPlane();
+            requestAnimationFrame(loop);
+        }
+
+        requestAnimationFrame(loop);
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia13, height=620, scrolling=False)
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
 # =========================
