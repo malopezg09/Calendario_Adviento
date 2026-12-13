@@ -6654,7 +6654,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia12, height=940, scrolling=False
+        st.components.v1.html(html_dia12, height=940, scrolling=False)
 
 # =========================
     # DÍA 13 - REFUGIO ACOGEDOR Y AVIONCITOS DE ÁNIMO
