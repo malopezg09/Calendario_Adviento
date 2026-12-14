@@ -7449,16 +7449,16 @@ elif st.session_state.pantalla == "dia":
 
 #------------------------------
     # =========================
-    # DÍA 14 - SIMULADOR TÁCTIL DE PIZZA DESDE CERO
+    # DÍA 14 - SIMULADOR DE PIZZA DESDE CERO + CORTE + CENA CON EL BUHITO
     # =========================
     elif dia == 14:
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 14: SIMULADOR DE PIZZA DESDE CERO
+            DÍA 14: NUESTRA CENA DE PIZZA
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Arrastra o toca sobre la mesa para mezclar, amasar, cubrir con salsa, queso y pepperoni, y hornear a tu ritmo.
+            Haz la masa desde cero, ármala con calma, fornala, córtala y disfrútenla juntos en una cena acogedora.
         </p>
         """, unsafe_allow_html=True)
 
@@ -7483,7 +7483,7 @@ elif st.session_state.pantalla == "dia":
             .wrap {
                 max-width: 680px;
                 margin: auto;
-                padding: 6px;
+                padding: 4px 6px 12px;
             }
 
             .hud {
@@ -7495,8 +7495,8 @@ elif st.session_state.pantalla == "dia":
                 background: linear-gradient(145deg, #20392D, #142A21);
                 border: 2px solid #C9A96A;
                 border-radius: 12px;
-                padding: 10px 14px;
-                margin-bottom: 10px;
+                padding: 9px 14px;
+                margin-bottom: 8px;
                 font-size: 13px;
                 color: #E8D5AE;
             }
@@ -7518,7 +7518,7 @@ elif st.session_state.pantalla == "dia":
                 border-radius: 16px;
                 overflow: hidden;
                 background: #1A120D;
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
             }
 
             canvas {
@@ -7534,11 +7534,11 @@ elif st.session_state.pantalla == "dia":
             }
 
             .action-bar {
-                margin-top: 10px;
+                margin-top: 9px;
                 display: flex;
                 justify-content: center;
                 flex-wrap: wrap;
-                gap: 10px;
+                gap: 9px;
             }
 
             .btn-sim {
@@ -7546,9 +7546,9 @@ elif st.session_state.pantalla == "dia":
                 color: #F5E8D3;
                 border: 1.5px solid #C9A96A;
                 border-radius: 11px;
-                padding: 10px 18px;
+                padding: 9px 16px;
                 font-family: Georgia, serif;
-                font-size: 14px;
+                font-size: 13.5px;
                 font-weight: bold;
                 cursor: pointer;
                 transition: background 0.18s ease, transform 0.1s ease;
@@ -7574,29 +7574,29 @@ elif st.session_state.pantalla == "dia":
             }
 
             .guide-box {
-                margin-top: 10px;
-                min-height: 44px;
+                margin-top: 9px;
+                min-height: 40px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 background: #20392D;
                 border: 1.5px solid #C9A96A;
                 border-radius: 12px;
-                padding: 9px 14px;
-                font-size: 13.8px;
-                line-height: 1.48;
+                padding: 8px 14px;
+                font-size: 13.5px;
+                line-height: 1.45;
                 color: #F1E8D5;
             }
 
             .finish-card {
                 display: none;
-                margin-top: 14px;
+                margin-top: 10px;
                 background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
                 color: #20392D;
                 border: 2px solid #C9A96A;
-                border-radius: 16px;
-                padding: 20px 18px;
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+                border-radius: 15px;
+                padding: 15px 16px;
+                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
                 animation: cardIn 0.35s ease;
             }
 
@@ -7610,16 +7610,16 @@ elif st.session_state.pantalla == "dia":
             }
 
             .finish-card h3 {
-                margin: 4px 0 8px;
+                margin: 2px 0 6px;
                 color: #641E28;
-                font-size: 20px;
+                font-size: 19px;
             }
 
             .finish-card p {
-                margin: 0 0 10px;
+                margin: 0 0 6px;
                 color: #20392D;
-                font-size: 14.8px;
-                line-height: 1.58;
+                font-size: 14px;
+                line-height: 1.5;
             }
         </style>
         </head>
@@ -7628,15 +7628,15 @@ elif st.session_state.pantalla == "dia":
             <div class="hud">
                 <span class="step-badge" id="stepBadge">1 · MASA DESDE CERO</span>
                 <span id="hudProgress">Progreso: <b>0%</b></span>
-                <span id="hudToppingInfo">Base: <b>Harina · Huevo · Agua · Mantequilla</b></span>
+                <span id="hudExtra">Base: <b>Vacía al inicio</b></span>
             </div>
 
             <div class="canvas-box">
-                <canvas id="simCanvas" width="660" height="440"></canvas>
+                <canvas id="simCanvas" width="660" height="420"></canvas>
             </div>
 
             <div class="action-bar">
-                <button class="btn-sim" type="button" id="btnNextStage" onclick="advanceStage()" disabled>
+                <button class="btn-sim" type="button" id="btnAction" onclick="handleMainAction()" disabled>
                     Continuar →
                 </button>
                 <button class="btn-sim btn-alt" type="button" onclick="resetSim()">
@@ -7645,16 +7645,16 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="guide-box" id="guideBox">
-                Toca o arrastra sobre la harina, los huevos, el agua y la mantequilla en la mesa para llevarlos al centro y amasar.
+                La mesa está limpia al centro: toca o arrastra sobre la harina, los huevos, el agua y la mantequilla para llevarlos y amasar desde cero.
             </div>
 
             <div class="finish-card" id="finishCard">
-                <h3>¡Tu pizza artesanal está lista!</h3>
+                <h3>¡Qué bonita cena compartieron!</h3>
                 <p id="finishSummary">
-                    Amasaste desde cero, untaste la salsa, pusiste queso y pepperoni y la horneaste con calma.
+                    Prepararon la pizza desde cero, la cortaron juntos y disfrutaron de cada rebanada con calma.
                 </p>
-                <p style="font-style:italic; color:#762D3D; margin-bottom:6px;">
-                    Vale oficial del Día 14: una pizza hecha o compartida con cariño cuando nos veamos.
+                <p style="font-style:italic; color:#762D3D; margin-bottom:0;">
+                    Vale oficial del Día 14: una pizza compartida juntos en la vida real cuando nos veamos.
                 </p>
             </div>
         </div>
@@ -7663,40 +7663,47 @@ elif st.session_state.pantalla == "dia":
         const canvas = document.getElementById("simCanvas");
         const ctx = canvas.getContext("2d");
 
-        // Etapas del simulador:
-        // "dough" -> "sauce" -> "cheese" -> "pepperoni" -> "baking" -> "done"
+        // Etapas:
+        // "dough" -> "sauce" -> "cheese" -> "pepperoni" -> "baking" -> "baked_ready" -> "cutting" -> "dinner" -> "done"
         let stage = "dough";
         let timeTick = 0;
 
-        // Bodegón superior en la mesa (posiciones en canvas)
         const PANTRY = {
-            flour:  { x: 105, y: 78, r: 36, added: false, label: "Harina" },
-            egg:    { x: 245, y: 78, r: 32, added: false, label: "Huevos" },
-            water:  { x: 405, y: 78, r: 32, added: false, label: "Agua" },
-            butter: { x: 550, y: 78, r: 34, added: false, label: "Mantequilla" }
+            flour:  { x: 105, y: 68, r: 34, added: false, label: "Harina" },
+            egg:    { x: 245, y: 68, r: 30, added: false, label: "Huevos" },
+            water:  { x: 405, y: 68, r: 30, added: false, label: "Agua" },
+            butter: { x: 550, y: 68, r: 32, added: false, label: "Mantequilla" }
         };
 
         const DOUGH_CX = 330;
-        const DOUGH_CY = 272;
-        let kneadProgress = 0; // 0 a 100
+        const DOUGH_CY = 266;
+        let kneadProgress = 0; // 0 a 100 (solo crece al añadir ingredientes y amasar)
         let lastPointer = null;
         let flourDust = [];
 
-        // Salsa (0 a 100)
         let sauceProgress = 0;
         let sauceStrokes = [];
 
-        // Queso (0 a 100)
         let cheeseProgress = 0;
         let cheeseShreds = [];
 
-        // Pepperoni (hasta 9 rodajas colocadas tocando o arrastrando)
         const MAX_PEP = 9;
         let pepperonis = [];
 
-        // Horno (0 a 100)
         let bakeProgress = 0;
         let steamPuffs = [];
+
+        // Cortes con cortapizzas (3 líneas = 6 porciones)
+        let cutLines = 0;
+        const TARGET_CUTS = 3;
+        let activeCutProgress = 0;
+        let cutterPos = { x: 470, y: 175 };
+
+        // Cena con el buhito y comer
+        const TOTAL_SLICES = 6;
+        let slicesEaten = 0;
+        let owlHappyTimer = 0;
+        let hearts = [];
 
         function setGuide(msg) {
             document.getElementById("guideBox").textContent = msg;
@@ -7705,72 +7712,129 @@ elif st.session_state.pantalla == "dia":
         function updateHud() {
             const badge = document.getElementById("stepBadge");
             const prog = document.getElementById("hudProgress");
-            const info = document.getElementById("hudToppingInfo");
-            const nextBtn = document.getElementById("btnNextStage");
+            const extra = document.getElementById("hudExtra");
+            const btn = document.getElementById("btnAction");
 
             if (stage === "dough") {
                 const addedCount = Object.values(PANTRY).filter(p => p.added).length;
-                const total = Math.min(100, Math.round(addedCount * 12 + kneadProgress * 0.52));
                 badge.textContent = "1 · MASA DESDE CERO";
-                prog.innerHTML = `Masa: <b>${total}%</b>`;
-                info.innerHTML = `Ingredientes: <b>${addedCount}/4</b> · Amasado: <b>${Math.round(kneadProgress)}%</b>`;
-                nextBtn.disabled = kneadProgress < 100;
-                nextBtn.textContent = "Pasar a la salsa →";
+                prog.innerHTML = `Masa: <b>${Math.round(kneadProgress)}%</b>`;
+                extra.innerHTML = `Ingredientes: <b>${addedCount}/4</b>`;
+                btn.disabled = kneadProgress < 100;
+                btn.textContent = "Untar salsa →";
             } else if (stage === "sauce") {
-                const pct = Math.min(100, Math.round(sauceProgress));
                 badge.textContent = "2 · SALSA DE TOMATE";
-                prog.innerHTML = `Salsa: <b>${pct}%</b>`;
-                info.innerHTML = `Cobertura: <b>Arrastra sobre la masa</b>`;
-                nextBtn.disabled = sauceProgress < 100;
-                nextBtn.textContent = "Poner queso →";
+                prog.innerHTML = `Salsa: <b>${Math.round(sauceProgress)}%</b>`;
+                extra.innerHTML = `Acción: <b>Arrastra en el centro</b>`;
+                btn.disabled = sauceProgress < 100;
+                btn.textContent = "Poner queso →";
             } else if (stage === "cheese") {
-                const pct = Math.min(100, Math.round(cheeseProgress));
                 badge.textContent = "3 · QUESO";
-                prog.innerHTML = `Queso: <b>${pct}%</b>`;
-                info.innerHTML = `Rallado: <b>${pct}%</b>`;
-                nextBtn.disabled = cheeseProgress < 100;
-                nextBtn.textContent = "Añadir pepperoni →";
+                prog.innerHTML = `Queso: <b>${Math.round(cheeseProgress)}%</b>`;
+                extra.innerHTML = `Rallado: <b>${Math.round(cheeseProgress)}%</b>`;
+                btn.disabled = cheeseProgress < 100;
+                btn.textContent = "Añadir pepperoni →";
             } else if (stage === "pepperoni") {
-                const pct = Math.min(100, Math.round((pepperonis.length / MAX_PEP) * 100));
                 badge.textContent = "4 · PEPPERONI";
-                prog.innerHTML = `Pepperoni: <b>${pepperonis.length} / ${MAX_PEP}</b>`;
-                info.innerHTML = `Toca o arrastra sobre la pizza`;
-                nextBtn.disabled = pepperonis.length < MAX_PEP;
-                nextBtn.textContent = "Meter al horno →";
+                prog.innerHTML = `Pepperoni: <b>${pepperonis.length}/${MAX_PEP}</b>`;
+                extra.innerHTML = `Acción: <b>Toca o arrastra</b>`;
+                btn.disabled = pepperonis.length < MAX_PEP;
+                btn.textContent = "Meter al horno →";
             } else if (stage === "baking") {
-                const pct = Math.min(100, Math.round(bakeProgress));
-                badge.textContent = "5 · HORNEANDO";
-                prog.innerHTML = `Horno: <b>${pct}%</b>`;
-                info.innerHTML = `Calor: <b>${pct > 60 ? "Dorando y fundiendo" : "Subiendo temperatura"}</b>`;
-                nextBtn.disabled = true;
-                nextBtn.textContent = "Horneando...";
+                badge.textContent = "5 · EN EL HORNO";
+                prog.innerHTML = `Horneado: <b>${Math.round(bakeProgress)}%</b>`;
+                extra.innerHTML = `Estado: <b>Dorándose</b>`;
+                btn.disabled = true;
+                btn.textContent = "Horneando...";
+            } else if (stage === "baked_ready") {
+                badge.textContent = "6 · LISTA PARA SACAR";
+                prog.innerHTML = `Horneado: <b>100%</b>`;
+                extra.innerHTML = `Vapor: <b>Calientita</b>`;
+                btn.disabled = false;
+                btn.textContent = "Sacar pizza →";
+            } else if (stage === "cutting") {
+                badge.textContent = "7 · CORTAR PIZZA";
+                prog.innerHTML = `Cortes: <b>${cutLines}/${TARGET_CUTS}</b>`;
+                extra.innerHTML = `Herramienta: <b>Cortapizzas</b>`;
+                btn.disabled = cutLines < TARGET_CUTS;
+                btn.textContent = "Servir cena con el buhito →";
+            } else if (stage === "dinner") {
+                badge.textContent = "8 · CENA CON EL BUHITO";
+                prog.innerHTML = `Porciones: <b>${TOTAL_SLICES - slicesEaten}/${TOTAL_SLICES}</b>`;
+                extra.innerHTML = `Ambiente: <b>Acogedor</b>`;
+                btn.disabled = false;
+                btn.textContent = slicesEaten < TOTAL_SLICES ? "🍕 Comer una porción juntos" : "Ver recuerdo final →";
             } else {
-                badge.textContent = "LISTA · HORNEADA";
-                prog.innerHTML = `Horno: <b>100%</b>`;
-                info.innerHTML = `Pepperoni: <b>${pepperonis.length} rodajas</b>`;
-                nextBtn.disabled = true;
-                nextBtn.textContent = "¡Lista!";
+                badge.textContent = "CENA COMPLETADA";
+                prog.innerHTML = `Porciones: <b>Disfrutadas</b>`;
+                extra.innerHTML = `Pepperoni: <b>${pepperonis.length}</b>`;
+                btn.disabled = true;
+                btn.textContent = "¡Qué noche!";
             }
         }
 
-        function advanceStage() {
+        function handleMainAction() {
             if (stage === "dough" && kneadProgress >= 100) {
                 stage = "sauce";
                 updateHud();
-                setGuide("Arrastra el dedo o el ratón sobre el disco de masa para extender la salsa de tomate.");
+                setGuide("Arrastra el dedo o ratón sobre la masa para extender la salsa de tomate.");
             } else if (stage === "sauce" && sauceProgress >= 100) {
                 stage = "cheese";
                 updateHud();
-                setGuide("Arrastra o toca sobre la salsa para esparcir queso rallado.");
+                setGuide("Arrastra o toca sobre la pizza para esparcir el queso rallado.");
             } else if (stage === "cheese" && cheeseProgress >= 100) {
                 stage = "pepperoni";
                 updateHud();
-                setGuide("Toca o arrastra sobre la pizza para acomodar 9 rodajas de pepperoni.");
+                setGuide("Toca o arrastra sobre la pizza para poner 9 rodajas de pepperoni.");
             } else if (stage === "pepperoni" && pepperonis.length >= MAX_PEP) {
                 stage = "baking";
                 bakeProgress = 0;
                 updateHud();
-                setGuide("La pizza está en el horno: el queso se funde, la orilla se dora y sale vaporcito...");
+                setGuide("La pizza se está horneando con calor suave...");
+            } else if (stage === "baked_ready") {
+                stage = "cutting";
+                cutLines = 0;
+                activeCutProgress = 0;
+                updateHud();
+                setGuide("Sacaste la pizza del horno. Arrastra o toca sobre la pizza con el cortapizzas para hacer 3 cortes.");
+            } else if (stage === "cutting" && cutLines >= TARGET_CUTS) {
+                stage = "dinner";
+                slicesEaten = 0;
+                hearts = [];
+                updateHud();
+                setGuide("Están en su mesita cálida con el buhito al frente. Pulsa «Comer una porción juntos» o toca la pizza.");
+            } else if (stage === "dinner") {
+                eatNextSlice();
+            }
+        }
+
+        function eatNextSlice() {
+            if (stage !== "dinner") return;
+            if (slicesEaten < TOTAL_SLICES) {
+                slicesEaten++;
+                owlHappyTimer = 55;
+                for (let i = 0; i < 4; i++) {
+                    hearts.push({
+                        x: (i % 2 === 0 ? 330 : 210) + (Math.random() - 0.5) * 40,
+                        y: (i % 2 === 0 ? 145 : 225),
+                        vy: -0.9 - Math.random() * 0.5,
+                        a: 1
+                    });
+                }
+                updateHud();
+                if (slicesEaten < TOTAL_SLICES) {
+                    setGuide(`Disfrutaron una rebanada juntos (${slicesEaten}/${TOTAL_SLICES}). ¡Sigue comiendo con calma!`);
+                } else {
+                    setGuide("¡Se comieron todas las porciones felices y contentos! Pulsa el botón para terminar.");
+                    document.getElementById("btnAction").textContent = "Ver recuerdo final →";
+                }
+            } else {
+                stage = "done";
+                updateHud();
+                setGuide("Una cena tranquila y especial para recordar.");
+                document.getElementById("finishSummary").textContent =
+                    `Hicieron la masa desde cero, pusieron ${pepperonis.length} rodajas de pepperoni, la cortaron y compartieron toda la pizza juntos con el buhito.`;
+                document.getElementById("finishCard").classList.add("show");
             }
         }
 
@@ -7787,16 +7851,21 @@ elif st.session_state.pantalla == "dia":
             pepperonis = [];
             bakeProgress = 0;
             steamPuffs = [];
+            cutLines = 0;
+            activeCutProgress = 0;
+            cutterPos = { x: 485, y: 175 };
+            slicesEaten = 0;
+            owlHappyTimer = 0;
+            hearts = [];
             document.getElementById("finishCard").classList.remove("show");
             updateHud();
-            setGuide("Toca o arrastra sobre la harina, los huevos, el agua y la mantequilla en la mesa para llevarlos al centro y amasar.");
+            setGuide("La mesa está limpia al centro: toca o arrastra sobre la harina, los huevos, el agua y la mantequilla para llevarlos y amasar desde cero.");
         }
 
         // ==========================================
-        // DIBUJO REALISTA DE MESA Y BODEGÓN DE FONDO
+        // MESA Y BODEGÓN DE FONDO
         // ==========================================
-        function drawWoodenTable() {
-            // Madera cálida con degradado y veta sutil
+        function drawWoodenTable(showPantry) {
             const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
             grad.addColorStop(0, "#4A2E1B");
             grad.addColorStop(0.5, "#3B2314");
@@ -7804,7 +7873,6 @@ elif st.session_state.pantalla == "dia":
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Vetas de madera
             ctx.strokeStyle = "rgba(255, 214, 160, 0.045)";
             ctx.lineWidth = 2;
             for (let y = 14; y < canvas.height; y += 22) {
@@ -7814,92 +7882,78 @@ elif st.session_state.pantalla == "dia":
                 ctx.stroke();
             }
 
-            // Luz ambiental suave en el centro de la mesa
-            const glow = ctx.createRadialGradient(DOUGH_CX, DOUGH_CY, 20, DOUGH_CX, DOUGH_CY, 250);
-            glow.addColorStop(0, "rgba(255, 224, 178, 0.13)");
-            glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-            ctx.fillStyle = glow;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Franja superior de bodegón de ingredientes base
-            ctx.fillStyle = "rgba(18, 10, 5, 0.36)";
-            ctx.fillRect(0, 0, canvas.width, 134);
-            ctx.strokeStyle = "rgba(201, 169, 106, 0.35)";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(0, 134);
-            ctx.lineTo(canvas.width, 134);
-            ctx.stroke();
+            if (showPantry) {
+                ctx.fillStyle = "rgba(18, 10, 5, 0.36)";
+                ctx.fillRect(0, 0, canvas.width, 122);
+                ctx.strokeStyle = "rgba(201, 169, 106, 0.35)";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(0, 122);
+                ctx.lineTo(canvas.width, 122);
+                ctx.stroke();
+            }
         }
 
         function drawPantryItem(key, item) {
             ctx.save();
             ctx.translate(item.x, item.y);
 
-            // Sombra sobre la mesa
             ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
             ctx.beginPath();
-            ctx.ellipse(0, 22, 32, 10, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 20, 30, 9, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            const alpha = item.added ? 0.38 : 1;
-            ctx.globalAlpha = alpha;
+            ctx.globalAlpha = item.added ? 0.35 : 1;
 
             if (key === "flour") {
-                // Montoncito de harina blanca con textura
-                const g = ctx.createRadialGradient(-6, -8, 4, 0, 4, 34);
+                const g = ctx.createRadialGradient(-5, -6, 3, 0, 4, 30);
                 g.addColorStop(0, "#FFFFFF");
                 g.addColorStop(0.75, "#EFE8D8");
                 g.addColorStop(1, "#C9BEA8");
                 ctx.fillStyle = g;
                 ctx.beginPath();
-                ctx.moveTo(-30, 14);
-                ctx.quadraticCurveTo(-10, -20, 0, -18);
-                ctx.quadraticCurveTo(12, -19, 30, 14);
+                ctx.moveTo(-28, 13);
+                ctx.quadraticCurveTo(-9, -18, 0, -16);
+                ctx.quadraticCurveTo(10, -17, 28, 13);
                 ctx.closePath();
                 ctx.fill();
             } else if (key === "egg") {
-                // Dos huevos con cáscara cálida y sombra
-                [[-12, 4, -0.2], [12, 6, 0.25]].forEach(([ex, ey, rot]) => {
+                [[-11, 4, -0.2], [11, 5, 0.25]].forEach(([ex, ey, rot]) => {
                     ctx.save();
                     ctx.translate(ex, ey);
                     ctx.rotate(rot);
-                    const eg = ctx.createRadialGradient(-3, -4, 2, 0, 0, 16);
+                    const eg = ctx.createRadialGradient(-3, -4, 2, 0, 0, 15);
                     eg.addColorStop(0, "#FFF9EE");
                     eg.addColorStop(0.8, "#EBD8BA");
                     eg.addColorStop(1, "#B89B72");
                     ctx.fillStyle = eg;
                     ctx.beginPath();
-                    ctx.ellipse(0, 0, 12, 16, 0, 0, Math.PI * 2);
+                    ctx.ellipse(0, 0, 11, 15, 0, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 });
             } else if (key === "water") {
-                // Jarra cristalina con agua azulada
                 ctx.fillStyle = "rgba(175, 224, 240, 0.25)";
-                ctx.strokeStyle = "rgba(235, 248, 255, 0.72)";
+                ctx.strokeStyle = "rgba(235, 248, 255, 0.75)";
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.roundRect(-16, -16, 32, 34, 6);
+                ctx.roundRect(-15, -15, 30, 32, 6);
                 ctx.fill();
                 ctx.stroke();
 
-                // Asa de la jarra
                 ctx.beginPath();
-                ctx.arc(17, 0, 9, -Math.PI / 2, Math.PI / 2);
+                ctx.arc(16, 0, 8, -Math.PI / 2, Math.PI / 2);
                 ctx.stroke();
 
-                // Agua en el interior
-                const wg = ctx.createLinearGradient(0, -4, 0, 16);
-                wg.addColorStop(0, "rgba(96, 185, 224, 0.75)");
-                wg.addColorStop(1, "rgba(44, 126, 173, 0.9)");
+                const wg = ctx.createLinearGradient(0, -4, 0, 15);
+                wg.addColorStop(0, "rgba(96, 185, 224, 0.78)");
+                wg.addColorStop(1, "rgba(44, 126, 173, 0.92)");
                 ctx.fillStyle = wg;
                 ctx.beginPath();
-                ctx.roundRect(-14, -4, 28, 20, [0, 0, 5, 5]);
+                ctx.roundRect(-13, -4, 26, 19, [0, 0, 5, 5]);
                 ctx.fill();
             } else if (key === "butter") {
-                // Barra de mantequilla amarilla brillante
-                const bg = ctx.createLinearGradient(-22, -12, 22, 16);
+                const bg = ctx.createLinearGradient(-20, -10, 20, 14);
                 bg.addColorStop(0, "#FFE566");
                 bg.addColorStop(0.6, "#F4C430");
                 bg.addColorStop(1, "#BA8814");
@@ -7907,30 +7961,46 @@ elif st.session_state.pantalla == "dia":
                 ctx.strokeStyle = "#8A620C";
                 ctx.lineWidth = 1.5;
                 ctx.beginPath();
-                ctx.roundRect(-22, -8, 44, 24, 5);
+                ctx.roundRect(-20, -7, 40, 22, 5);
                 ctx.fill();
                 ctx.stroke();
             }
 
             ctx.globalAlpha = 1;
             ctx.fillStyle = item.added ? "#9E8D70" : "#F1E8D5";
-            ctx.font = "bold 11.5px Georgia, serif";
+            ctx.font = "bold 11px Georgia, serif";
             ctx.textAlign = "center";
-            ctx.fillText(item.added ? `✓ ${item.label}` : item.label, 0, 40);
+            ctx.fillText(item.added ? `✓ ${item.label}` : item.label, 0, 37);
             ctx.restore();
         }
 
         // ==========================================
-        // DIBUJO DETALLADO DE MASA, SALSA, QUESO Y PEPPERONI
+        // DIBUJO DE PIZZA DESDE CERO Y PORCIONES
         // ==========================================
-        function drawRealisticPizza(cx, cy, radius, bakedAmt = 0) {
-            // Sombra proyectada sobre la mesa
-            ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        function drawPizzaOnTable(cx, cy, radius, bakedAmt = 0, eatenCount = 0) {
+            // Al inicio en etapa "dough", si kneadProgress === 0 no hay masa en el centro
+            if (stage === "dough" && kneadProgress <= 0.5) {
+                ctx.save();
+                ctx.strokeStyle = "rgba(232, 213, 174, 0.25)";
+                ctx.setLineDash([6, 6]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = "rgba(241, 232, 213, 0.55)";
+                ctx.font = "italic 12px Georgia, serif";
+                ctx.textAlign = "center";
+                ctx.fillText("Toca los ingredientes arriba y amasa aquí", cx, cy + 4);
+                ctx.restore();
+                return;
+            }
+
+            ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
             ctx.beginPath();
-            ctx.ellipse(cx + 4, cy + 9, radius + 3, radius * 0.94, 0, 0, Math.PI * 2);
+            ctx.ellipse(cx + 3, cy + 8, radius + 2, radius * 0.94, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Polvo de harina alrededor
             for (const d of flourDust) {
                 ctx.fillStyle = `rgba(255, 250, 240, ${d.a})`;
                 ctx.beginPath();
@@ -7938,312 +8008,197 @@ elif st.session_state.pantalla == "dia":
                 ctx.fill();
             }
 
-            // Radio efectivo según amasado/estirado
-            const stretchFactor = stage === "dough" ? (0.55 + (kneadProgress / 100) * 0.45) : 1;
+            const stretchFactor = stage === "dough" ? (0.28 + (kneadProgress / 100) * 0.72) : 1;
             const r = radius * stretchFactor;
 
-            // Masa / corteza con degradado realista y dorado gradual
-            const crustGrad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.15, cx, cy, r);
-            if (bakedAmt > 0.3) {
-                crustGrad.addColorStop(0, "#E3A857");
-                crustGrad.addColorStop(0.75, "#C88132");
-                crustGrad.addColorStop(1, "#8F5219");
-            } else {
-                const mixTone = kneadProgress / 100;
-                crustGrad.addColorStop(0, mixTone > 0.4 ? "#F5DEB3" : "#FAF5EA");
-                crustGrad.addColorStop(0.78, mixTone > 0.4 ? "#E3BE86" : "#EAE2D0");
-                crustGrad.addColorStop(1, "#B58954");
-            }
+            // Dibujamos porción por porción para que al "comer" desaparezcan rebanadas reales
+            const sliceAngle = (Math.PI * 2) / TOTAL_SLICES;
 
-            ctx.fillStyle = crustGrad;
-            ctx.strokeStyle = bakedAmt > 0.35 ? "#6E3B10" : "#8C6539";
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.ellipse(cx, cy, r, r * 0.93, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            for (let s = 0; s < TOTAL_SLICES; s++) {
+                if (s < eatenCount) continue; // Esta porción ya se comió
 
-            // Salsa de tomate extendida
-            const sauceR = r * 0.82 * Math.min(1, sauceProgress / 75);
-            if (sauceR > 4) {
-                const sGrad = ctx.createRadialGradient(cx - sauceR * 0.2, cy - sauceR * 0.2, 4, cx, cy, sauceR);
-                sGrad.addColorStop(0, "#D93829");
-                sGrad.addColorStop(0.75, "#B52216");
-                sGrad.addColorStop(1, "#87140B");
-                ctx.fillStyle = sGrad;
-                ctx.beginPath();
-                ctx.ellipse(cx, cy, sauceR, sauceR * 0.92, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Brillo sutil de la salsa
-                ctx.strokeStyle = "rgba(255, 190, 175, 0.24)";
-                ctx.lineWidth = 2;
-                for (const st of sauceStrokes) {
-                    ctx.beginPath();
-                    ctx.arc(cx + st.x * stretchFactor, cy + st.y * stretchFactor, st.r, 0, Math.PI * 1.3);
-                    ctx.stroke();
-                }
-            }
-
-            // Queso rallado / fundido
-            if (cheeseProgress > 2) {
-                const melt = Math.min(1, bakedAmt * 1.25);
-                const cAlpha = Math.min(1, cheeseProgress / 85);
-
-                if (melt > 0.25) {
-                    // Queso fundido suave
-                    const qGrad = ctx.createRadialGradient(cx, cy, 6, cx, cy, r * 0.78);
-                    qGrad.addColorStop(0, `rgba(255, 224, 102, ${(0.88 * melt * cAlpha).toFixed(2)})`);
-                    qGrad.addColorStop(1, `rgba(235, 178, 48, ${(0.82 * melt * cAlpha).toFixed(2)})`);
-                    ctx.fillStyle = qGrad;
-                    ctx.beginPath();
-                    ctx.ellipse(cx, cy, r * 0.77, r * 0.70, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // Hebritas de queso rallado
-                const visibleShreds = Math.floor((cheeseProgress / 100) * cheeseShreds.length);
-                for (let i = 0; i < visibleShreds; i++) {
-                    const sh = cheeseShreds[i];
-                    ctx.save();
-                    ctx.translate(cx + sh.x * stretchFactor, cy + sh.y * stretchFactor);
-                    ctx.rotate(sh.angle);
-                    ctx.fillStyle = melt > 0.5 ? "rgba(255, 212, 71, 0.75)" : "#FFF3B0";
-                    ctx.strokeStyle = "#D4A42A";
-                    ctx.lineWidth = 1.2;
-                    ctx.beginPath();
-                    ctx.roundRect(-sh.len / 2, -2, sh.len, 4, 2);
-                    ctx.fill();
-                    ctx.stroke();
-                    ctx.restore();
-                }
-            }
-
-            // Rodajas de pepperoni con detalle realista
-            for (const pep of pepperonis) {
-                const px = cx + pep.x * stretchFactor;
-                const py = cy + pep.y * stretchFactor;
-                const pr = 15 * stretchFactor;
+                const a0 = s * sliceAngle - Math.PI / 2;
+                const a1 = a0 + sliceAngle;
 
                 ctx.save();
-                ctx.translate(px, py);
-
-                ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
                 ctx.beginPath();
-                ctx.arc(1.5, 2.5, pr, 0, Math.PI * 2);
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, a0, a1);
+                ctx.closePath();
+                ctx.clip();
+
+                const crustGrad = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.2, r * 0.1, cx, cy, r);
+                if (bakedAmt > 0.3) {
+                    crustGrad.addColorStop(0, "#E3A857");
+                    crustGrad.addColorStop(0.75, "#C88132");
+                    crustGrad.addColorStop(1, "#8F5219");
+                } else {
+                    const mixTone = kneadProgress / 100;
+                    crustGrad.addColorStop(0, mixTone > 0.35 ? "#F5DEB3" : "#FAF5EA");
+                    crustGrad.addColorStop(0.8, mixTone > 0.35 ? "#E3BE86" : "#EAE2D0");
+                    crustGrad.addColorStop(1, "#B58954");
+                }
+
+                ctx.fillStyle = crustGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
                 ctx.fill();
 
-                const pGrad = ctx.createRadialGradient(-pr * 0.3, -pr * 0.3, 2, 0, 0, pr);
-                pGrad.addColorStop(0, bakedAmt > 0.4 ? "#D63A2B" : "#C42B22");
-                pGrad.addColorStop(0.8, "#9E1B14");
-                pGrad.addColorStop(1, bakedAmt > 0.4 ? "#5E140B" : "#6E100B");
-
-                ctx.fillStyle = pGrad;
-                ctx.beginPath();
-                ctx.arc(0, 0, pr, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Puntitos de grasa/especia típicos del pepperoni
-                ctx.fillStyle = "rgba(255, 195, 175, 0.55)";
-                for (const [gx, gy] of pep.spots) {
+                const sauceR = r * 0.82 * Math.min(1, sauceProgress / 75);
+                if (sauceR > 3) {
+                    ctx.fillStyle = "#BD271A";
                     ctx.beginPath();
-                    ctx.arc(gx * stretchFactor, gy * stretchFactor, 1.8 * stretchFactor, 0, Math.PI * 2);
+                    ctx.arc(cx, cy, sauceR, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (cheeseProgress > 2) {
+                    const melt = Math.min(1, bakedAmt * 1.25);
+                    ctx.fillStyle = melt > 0.25 ? "rgba(255, 214, 82, 0.85)" : "rgba(255, 243, 176, 0.72)";
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r * 0.77, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
                 ctx.restore();
+
+                // Borde de cada porción
+                ctx.strokeStyle = bakedAmt > 0.35 ? "#6E3B10" : "#8C6539";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r);
+                ctx.stroke();
             }
+
+            // Hebritas de queso y pepperonis visibles en porciones no comidas
+            const visibleShreds = Math.floor((cheeseProgress / 100) * cheeseShreds.length);
+            for (let i = 0; i < visibleShreds; i++) {
+                const sh = cheeseShreds[i];
+                const ang = Math.atan2(sh.y, sh.x);
+                const normAng = ((ang + Math.PI / 2) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+                const sliceIdx = Math.floor(normAng / sliceAngle);
+                if (sliceIdx < eatenCount) continue;
+
+                ctx.save();
+                ctx.translate(cx + sh.x * stretchFactor, cy + sh.y * stretchFactor);
+                ctx.rotate(sh.angle);
+                ctx.fillStyle = bakedAmt > 0.3 ? "rgba(255, 205, 60, 0.78)" : "#FFF3B0";
+                ctx.fillRect(-sh.len / 2, -1.8, sh.len, 3.6);
+                ctx.restore();
+            }
+
+            for (const pep of pepperonis) {
+                const px = cx + pep.x * stretchFactor;
+                const py = cy + pep.y * stretchFactor;
+                const ang = Math.atan2(pep.y, pep.x);
+                const normAng = ((ang + Math.PI / 2) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+                const sliceIdx = Math.floor(normAng / sliceAngle);
+                if (sliceIdx < eatenCount) continue;
+
+                const pr = 14 * stretchFactor;
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.fillStyle = bakedAmt > 0.4 ? "#B52116" : "#C42B22";
+                ctx.strokeStyle = "#6E100B";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, pr, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "rgba(255, 195, 175, 0.55)";
+                for (const [gx, gy] of pep.spots) {
+                    ctx.beginPath();
+                    ctx.arc(gx * stretchFactor, gy * stretchFactor, 1.6 * stretchFactor, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // Líneas de corte realizadas con el cortapizzas
+            for (let c = 0; c < cutLines; c++) {
+                const angle = (c * Math.PI) / TARGET_CUTS;
+                const dx = Math.cos(angle) * r;
+                const dy = Math.sin(angle) * r;
+                ctx.strokeStyle = "#3D1F0B";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(cx - dx, cy - dy);
+                ctx.lineTo(cx + dx, cy + dy);
+                ctx.stroke();
+            }
+        }
+
+        function drawPizzaCutter(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-0.45);
+
+            // Mango
+            ctx.fillStyle = "#641E28";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(10, -6, 42, 12, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // Soporte metálico
+            ctx.strokeStyle = "#E8D5AE";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(10, 0);
+            ctx.lineTo(-4, 0);
+            ctx.stroke();
+
+            // Rueda circular cortadora
+            ctx.fillStyle = "#D8DFE3";
+            ctx.strokeStyle = "#6B767D";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(-14, 0, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
         }
 
         // ==========================================
-        // INTERACCIÓN TÁCTIL / RATÓN
-        // ==========================================
-        function getCanvasPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            return {
-                x: (e.clientX - rect.left) * (canvas.width / rect.width),
-                y: (e.clientY - rect.top) * (canvas.height / rect.height)
-            };
-        }
-
-        function checkPantryTap(pos) {
-            for (const [key, item] of Object.entries(PANTRY)) {
-                if (!item.added && Math.hypot(pos.x - item.x, pos.y - item.y) <= item.r + 14) {
-                    item.added = true;
-                    kneadProgress = Math.min(100, kneadProgress + 8);
-                    // Añadir un poco de harina espolvoreada en la mesa
-                    for (let i = 0; i < 7; i++) {
-                        const ang = Math.random() * Math.PI * 2;
-                        const dist = 25 + Math.random() * 110;
-                        flourDust.push({
-                            x: Math.cos(ang) * dist,
-                            y: Math.sin(ang) * dist * 0.85,
-                            r: 1.5 + Math.random() * 2.5,
-                            a: (0.18 + Math.random() * 0.25).toFixed(2)
-                        });
-                    }
-                    updateHud();
-                    const left = Object.values(PANTRY).filter(p => !p.added).length;
-                    setGuide(
-                        left > 0
-                            ? `Incorporaste ${item.label}. ¡Arrastra sobre el centro para ir amasando!`
-                            : "¡Todos los ingredientes base están en la mesa! Sigue amasando y estirando la masa."
-                    );
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        function addCheeseCluster(cx, cy) {
-            for (let i = 0; i < 6; i++) {
-                cheeseShreds.push({
-                    x: cx + (Math.random() - 0.5) * 26,
-                    y: cy + (Math.random() - 0.5) * 24,
-                    len: 10 + Math.random() * 8,
-                    angle: Math.random() * Math.PI
-                });
-            }
-            cheeseProgress = Math.min(100, cheeseProgress + 5.5);
-            updateHud();
-            if (cheeseProgress >= 100) {
-                setGuide("¡Queso listo! Pulsa «Añadir pepperoni →» para seguir.");
-            }
-        }
-
-        function tryPlacePepperoni(pos) {
-            if (pepperonis.length >= MAX_PEP) return;
-            const dx = pos.x - DOUGH_CX;
-            const dy = pos.y - DOUGH_CY;
-            if (Math.hypot(dx, dy) <= 95) {
-                const tooClose = pepperonis.some(p => Math.hypot(p.x - dx, p.y - dy) < 26);
-                if (!tooClose) {
-                    const spots = [
-                        [-5, -4], [5, -2], [-2, 6], [6, 5], [0, -7]
-                    ];
-                    pepperonis.push({ x: dx, y: dy, spots });
-                    updateHud();
-                    if (pepperonis.length >= MAX_PEP) {
-                        setGuide("¡9 rodajas de pepperoni acomodadas! Pulsa «Meter al horno →».");
-                    } else {
-                        setGuide(`Pepperoni colocado (${pepperonis.length}/${MAX_PEP}). Toca o arrastra otro espacio de la pizza.`);
-                    }
-                }
-            }
-        }
-
-        canvas.addEventListener("pointerdown", (e) => {
-            const pos = getCanvasPos(e);
-            lastPointer = pos;
-
-            if (stage === "dough") {
-                checkPantryTap(pos);
-            } else if (stage === "cheese") {
-                const dx = pos.x - DOUGH_CX;
-                const dy = pos.y - DOUGH_CY;
-                if (Math.hypot(dx, dy) <= 105) addCheeseCluster(dx, dy);
-            } else if (stage === "pepperoni") {
-                tryPlacePepperoni(pos);
-            }
-        });
-
-        canvas.addEventListener("pointermove", (e) => {
-            if (e.buttons === 0 && e.pointerType === "mouse") return;
-            const pos = getCanvasPos(e);
-
-            if (stage === "dough") {
-                if (checkPantryTap(pos)) {
-                    lastPointer = pos;
-                    return;
-                }
-                if (lastPointer) {
-                    const moveDist = Math.hypot(pos.x - lastPointer.x, pos.y - lastPointer.y);
-                    const nearDough = Math.hypot(pos.x - DOUGH_CX, pos.y - DOUGH_CY) <= 135;
-                    if (moveDist > 2 && nearDough) {
-                        kneadProgress = Math.min(100, kneadProgress + moveDist * 0.14);
-                        updateHud();
-                        if (kneadProgress >= 100) {
-                            setGuide("¡Masa suave y estirada! Pulsa «Pasar a la salsa →».");
-                        }
-                    }
-                }
-            } else if (stage === "sauce") {
-                if (lastPointer) {
-                    const moveDist = Math.hypot(pos.x - lastPointer.x, pos.y - lastPointer.y);
-                    const dx = pos.x - DOUGH_CX;
-                    const dy = pos.y - DOUGH_CY;
-                    if (moveDist > 2 && Math.hypot(dx, dy) <= 105) {
-                        sauceProgress = Math.min(100, sauceProgress + moveDist * 0.16);
-                        if (Math.random() < 0.35) {
-                            sauceStrokes.push({ x: dx, y: dy, r: 6 + Math.random() * 8 });
-                        }
-                        updateHud();
-                        if (sauceProgress >= 100) {
-                            setGuide("¡Salsa bien extendida! Pulsa «Poner queso →».");
-                        }
-                    }
-                }
-            } else if (stage === "cheese") {
-                if (lastPointer) {
-                    const moveDist = Math.hypot(pos.x - lastPointer.x, pos.y - lastPointer.y);
-                    const dx = pos.x - DOUGH_CX;
-                    const dy = pos.y - DOUGH_CY;
-                    if (moveDist > 12 && Math.hypot(dx, dy) <= 105) {
-                        addCheeseCluster(dx, dy);
-                    }
-                }
-            } else if (stage === "pepperoni") {
-                tryPlacePepperoni(pos);
-            }
-
-            lastPointer = pos;
-        });
-
-        window.addEventListener("pointerup", () => {
-            lastPointer = null;
-        });
-
-        // ==========================================
-        // ESCENA DE HORNO Y BUCLE PRINCIPAL
+        // ESCENA DE HORNO Y CENA ACOGEDORA CON EL BUHITO
         // ==========================================
         function drawOvenScene() {
             const heatRatio = bakeProgress / 100;
-
-            // Fondo cálido de horno
             const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
             bg.addColorStop(0, "#24130C");
             bg.addColorStop(1, "#120905");
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Resplandor ámbar del horno encendido
-            const glow = ctx.createRadialGradient(330, 235, 30, 330, 235, 260);
+            const glow = ctx.createRadialGradient(330, 220, 25, 330, 220, 250);
             glow.addColorStop(0, `rgba(255, 145, 45, ${(0.18 + heatRatio * 0.24).toFixed(2)})`);
             glow.addColorStop(1, "rgba(0, 0, 0, 0)");
             ctx.fillStyle = glow;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Rejilla / piedra del horno
             ctx.fillStyle = "#5C3B24";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.roundRect(145, 110, 370, 250, 18);
+            ctx.roundRect(150, 95, 360, 245, 18);
             ctx.fill();
             ctx.stroke();
 
-            // Pizza horneándose en perspectiva suave
             ctx.save();
-            ctx.translate(330, 240);
+            ctx.translate(330, 222);
             ctx.scale(1, 0.78);
-            drawRealisticPizza(0, 0, 112, heatRatio);
+            drawPizzaOnTable(0, 0, 106, heatRatio, 0);
             ctx.restore();
 
-            // Vaporcito ascendente
             if (heatRatio > 0.25 && Math.random() < 0.28) {
                 steamPuffs.push({
-                    x: 235 + Math.random() * 190,
-                    y: 190 + Math.random() * 50,
+                    x: 240 + Math.random() * 180,
+                    y: 175 + Math.random() * 45,
                     r: 8 + Math.random() * 10,
                     a: 0.35
                 });
@@ -8266,30 +8221,327 @@ elif st.session_state.pantalla == "dia":
             }
         }
 
+        function drawCozyDinnerScene() {
+            // Fondo cálido de cena romántica/acogedora
+            const room = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            room.addColorStop(0, "#192E24");
+            room.addColorStop(0.55, "#261A12");
+            room.addColorStop(1, "#3B2213");
+            ctx.fillStyle = room;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Luz cálida de vela en el centro
+            const candleGlow = ctx.createRadialGradient(330, 210, 12, 330, 210, 250);
+            candleGlow.addColorStop(0, "rgba(255, 210, 120, 0.26)");
+            candleGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = candleGlow;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Buhito sentado al otro lado de la mesa
+            const owlBounce = owlHappyTimer > 0 ? Math.sin(owlHappyTimer * 0.35) * 4 : Math.sin(timeTick * 0.04) * 1.5;
+            ctx.save();
+            ctx.translate(330, 118 + owlBounce);
+
+            // Cuerpo del buhito
+            ctx.fillStyle = "#9B7EBD";
+            ctx.strokeStyle = "#2E1F3D";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 8, 34, 40, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Orejitas de pluma
+            ctx.beginPath();
+            ctx.moveTo(-24, -22); ctx.lineTo(-14, -42); ctx.lineTo(-4, -28);
+            ctx.moveTo(24, -22); ctx.lineTo(14, -42); ctx.lineTo(4, -28);
+            ctx.fill();
+            ctx.stroke();
+
+            // Barriguita crema
+            ctx.fillStyle = "#F5E8CE";
+            ctx.beginPath();
+            ctx.ellipse(0, 18, 21, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ojos grandes y tiernos
+            ctx.fillStyle = "#FFFDF7";
+            ctx.beginPath();
+            ctx.arc(-11, -6, 9, 0, Math.PI * 2);
+            ctx.arc(11, -6, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#241730";
+            ctx.beginPath();
+            ctx.arc(-11, -6, 4.2, 0, Math.PI * 2);
+            ctx.arc(11, -6, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Piquito
+            ctx.fillStyle = "#F4A236";
+            ctx.beginPath();
+            ctx.moveTo(0, -1); ctx.lineTo(-6, 6); ctx.lineTo(6, 6);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+
+            // Mesa de cena cálida en primer plano
+            const tableGrad = ctx.createLinearGradient(0, 175, 0, canvas.height);
+            tableGrad.addColorStop(0, "#5C3820");
+            tableGrad.addColorStop(1, "#361E0F");
+            ctx.fillStyle = tableGrad;
+            ctx.beginPath();
+            ctx.moveTo(40, 182);
+            ctx.lineTo(620, 182);
+            ctx.lineTo(660, 420);
+            ctx.lineTo(0, 420);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Velita encendida a la izquierda de la pizza
+            const flicker = Math.sin(timeTick * 0.22) * 2;
+            ctx.fillStyle = "#FFF5DC";
+            ctx.fillRect(156, 232, 14, 24);
+            ctx.fillStyle = "#FFAE34";
+            ctx.beginPath();
+            ctx.ellipse(163, 223 + flicker * 0.4, 5, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pizza cortada en el centro de la mesa
+            ctx.save();
+            ctx.translate(330, 292);
+            ctx.scale(1, 0.82);
+            drawPizzaOnTable(0, 0, 96, 1, slicesEaten);
+            ctx.restore();
+
+            // Corazoncitos flotantes al comer juntos
+            for (let i = hearts.length - 1; i >= 0; i--) {
+                const h = hearts[i];
+                h.y += h.vy;
+                h.a -= 0.012;
+                if (h.a <= 0) {
+                    hearts.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, h.a);
+                ctx.fillStyle = "#E85D75";
+                ctx.font = "bold 18px Georgia, serif";
+                ctx.textAlign = "center";
+                ctx.fillText("♥", h.x, h.y);
+                ctx.restore();
+            }
+        }
+
+        // ==========================================
+        // CONTROLES TÁCTILES / RATÓN
+        // ==========================================
+        function getCanvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function checkPantryTap(pos) {
+            for (const [key, item] of Object.entries(PANTRY)) {
+                if (!item.added && Math.hypot(pos.x - item.x, pos.y - item.y) <= item.r + 14) {
+                    item.added = true;
+                    kneadProgress = Math.min(100, kneadProgress + 12);
+                    for (let i = 0; i < 7; i++) {
+                        const ang = Math.random() * Math.PI * 2;
+                        const dist = 20 + Math.random() * 95;
+                        flourDust.push({
+                            x: Math.cos(ang) * dist,
+                            y: Math.sin(ang) * dist * 0.85,
+                            r: 1.5 + Math.random() * 2.2,
+                            a: (0.18 + Math.random() * 0.25).toFixed(2)
+                        });
+                    }
+                    updateHud();
+                    const left = Object.values(PANTRY).filter(p => !p.added).length;
+                    setGuide(
+                        left > 0
+                            ? `Agregaste ${item.label}. ¡Arrastra en el centro para ir formando y amasando la masa!`
+                            : "¡Todos los ingredientes base están listos! Sigue amasando hasta estirar la masa."
+                    );
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function addCheeseCluster(cx, cy) {
+            for (let i = 0; i < 6; i++) {
+                cheeseShreds.push({
+                    x: cx + (Math.random() - 0.5) * 26,
+                    y: cy + (Math.random() - 0.5) * 24,
+                    len: 10 + Math.random() * 8,
+                    angle: Math.random() * Math.PI
+                });
+            }
+            cheeseProgress = Math.min(100, cheeseProgress + 6);
+            updateHud();
+            if (cheeseProgress >= 100) {
+                setGuide("¡Queso listo! Pulsa «Añadir pepperoni →».");
+            }
+        }
+
+        function tryPlacePepperoni(pos) {
+            if (pepperonis.length >= MAX_PEP) return;
+            const dx = pos.x - DOUGH_CX;
+            const dy = pos.y - DOUGH_CY;
+            if (Math.hypot(dx, dy) <= 92) {
+                const tooClose = pepperonis.some(p => Math.hypot(p.x - dx, p.y - dy) < 25);
+                if (!tooClose) {
+                    pepperonis.push({
+                        x: dx,
+                        y: dy,
+                        spots: [[-5, -4], [5, -2], [-2, 6], [6, 5], [0, -7]]
+                    });
+                    updateHud();
+                    if (pepperonis.length >= MAX_PEP) {
+                        setGuide("¡9 rodajas de pepperoni listas! Pulsa «Meter al horno →».");
+                    }
+                }
+            }
+        }
+
+        function advanceCutOnPizza(pos) {
+            if (cutLines >= TARGET_CUTS) return;
+            cutterPos = { x: pos.x, y: pos.y };
+            if (Math.hypot(pos.x - DOUGH_CX, pos.y - DOUGH_CY) <= 125) {
+                activeCutProgress += 18;
+                if (activeCutProgress >= 100) {
+                    activeCutProgress = 0;
+                    cutLines++;
+                    updateHud();
+                    if (cutLines >= TARGET_CUTS) {
+                        setGuide("¡Pizza cortada en 6 porciones listas para compartir! Pulsa «Servir cena con el buhito →».");
+                    } else {
+                        setGuide(`Corte ${cutLines}/${TARGET_CUTS} hecho con el cortapizzas. ¡Haz otro corte!`);
+                    }
+                }
+            }
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+            const pos = getCanvasPos(e);
+            lastPointer = pos;
+
+            if (stage === "dough") {
+                checkPantryTap(pos);
+            } else if (stage === "cheese") {
+                const dx = pos.x - DOUGH_CX;
+                const dy = pos.y - DOUGH_CY;
+                if (Math.hypot(dx, dy) <= 105) addCheeseCluster(dx, dy);
+            } else if (stage === "pepperoni") {
+                tryPlacePepperoni(pos);
+            } else if (stage === "cutting") {
+                advanceCutOnPizza(pos);
+            } else if (stage === "dinner") {
+                eatNextSlice();
+            }
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+            if (e.buttons === 0 && e.pointerType === "mouse") return;
+            const pos = getCanvasPos(e);
+
+            if (stage === "cutting") {
+                cutterPos = { x: pos.x, y: pos.y };
+            }
+
+            if (stage === "dough") {
+                if (checkPantryTap(pos)) {
+                    lastPointer = pos;
+                    return;
+                }
+                const addedCount = Object.values(PANTRY).filter(p => p.added).length;
+                if (lastPointer && addedCount > 0) {
+                    const moveDist = Math.hypot(pos.x - lastPointer.x, pos.y - lastPointer.y);
+                    const nearCenter = Math.hypot(pos.x - DOUGH_CX, pos.y - DOUGH_CY) <= 135;
+                    if (moveDist > 2 && nearCenter) {
+                        kneadProgress = Math.min(100, kneadProgress + moveDist * 0.16);
+                        updateHud();
+                        if (kneadProgress >= 100) {
+                            setGuide("¡Masa formada y estirada desde cero! Pulsa «Untar salsa →».");
+                        }
+                    }
+                }
+            } else if (stage === "sauce") {
+                if (lastPointer) {
+                    const moveDist = Math.hypot(pos.x - lastPointer.x, pos.y - lastPointer.y);
+                    const dx = pos.x - DOUGH_CX;
+                    const dy = pos.y - DOUGH_CY;
+                    if (moveDist > 2 && Math.hypot(dx, dy) <= 105) {
+                        sauceProgress = Math.min(100, sauceProgress + moveDist * 0.17);
+                        updateHud();
+                        if (sauceProgress >= 100) {
+                            setGuide("¡Salsa lista! Pulsa «Poner queso →».");
+                        }
+                    }
+                }
+            } else if (stage === "cheese") {
+                if (lastPointer) {
+                    const moveDist = Math.hypot(pos.x - lastPointer.x, pos.y - lastPointer.y);
+                    const dx = pos.x - DOUGH_CX;
+                    const dy = pos.y - DOUGH_CY;
+                    if (moveDist > 12 && Math.hypot(dx, dy) <= 105) {
+                        addCheeseCluster(dx, dy);
+                    }
+                }
+            } else if (stage === "pepperoni") {
+                tryPlacePepperoni(pos);
+            } else if (stage === "cutting") {
+                if (lastPointer && Math.hypot(pos.x - lastPointer.x, pos.y - lastPointer.y) > 4) {
+                    advanceCutOnPizza(pos);
+                }
+            }
+
+            lastPointer = pos;
+        });
+
+        window.addEventListener("pointerup", () => {
+            lastPointer = null;
+        });
+
         function tick() {
             timeTick++;
+            if (owlHappyTimer > 0) owlHappyTimer--;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             if (stage === "baking") {
-                bakeProgress = Math.min(100, bakeProgress + 0.34);
+                bakeProgress = Math.min(100, bakeProgress + 0.45);
                 updateHud();
                 drawOvenScene();
                 if (bakeProgress >= 100) {
-                    stage = "done";
+                    stage = "baked_ready";
                     updateHud();
-                    setGuide("¡Lista! La pizza salió doradita y humeante.");
-                    document.getElementById("finishSummary").textContent =
-                        `Amasaste tu masa desde cero, cubriste la pizza con salsa, queso y ${pepperonis.length} rodajas de pepperoni, y la horneaste con calma.`;
-                    document.getElementById("finishCard").classList.add("show");
+                    setGuide("¡La pizza ya está horneada! Pulsa «Sacar pizza →» para llevarla a la mesa.");
                 }
-            } else if (stage === "done") {
+            } else if (stage === "baked_ready") {
                 drawOvenScene();
+            } else if (stage === "dinner" || stage === "done") {
+                drawCozyDinnerScene();
             } else {
-                drawWoodenTable();
-                for (const [k, v] of Object.entries(PANTRY)) {
-                    drawPantryItem(k, v);
+                const showPantry = stage === "dough";
+                drawWoodenTable(showPantry);
+                if (showPantry) {
+                    for (const [k, v] of Object.entries(PANTRY)) {
+                        drawPantryItem(k, v);
+                    }
                 }
-                drawRealisticPizza(DOUGH_CX, DOUGH_CY, 114, 0);
+                drawPizzaOnTable(DOUGH_CX, DOUGH_CY, 108, 0, 0);
+                if (stage === "cutting") {
+                    drawPizzaCutter(cutterPos.x, cutterPos.y);
+                }
             }
 
             requestAnimationFrame(tick);
@@ -8302,7 +8554,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia14, height=670, scrolling=False)
+        st.components.v1.html(html_dia14, height=860, scrolling=False)
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
