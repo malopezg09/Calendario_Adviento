@@ -7448,17 +7448,17 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia13, height=620, scrolling=False)
 
 #------------------------------
-# =========================
-    # DÍA 14 - PIZZERÍA TRANQUILA + HORNO + PASEO EN MOTO AL BUHITO
+    # =========================
+    # DÍA 14 - MÁQUINA DE GARRA DE PELUCHES CON MONEDAS
     # =========================
     elif dia == 14:
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 14: PIZZERÍA 
+            DÍA 14: MÁQUINA DE PELUCHES
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Hoy serás el ratatoullie de las pizzas, wuwuwuwuwuw.
+            Mete una moneda dorada en la ranura, apunta la garra y atrapa peluches con sorpresas.
         </p>
         """, unsafe_allow_html=True)
 
@@ -7488,1157 +7488,606 @@ elif st.session_state.pantalla == "dia":
 
             .hud {
                 display: flex;
-                justify-content: space-between;
-                align-items: center;
+                justify-content: center;
                 flex-wrap: wrap;
-                gap: 8px;
+                gap: 10px;
                 background: linear-gradient(145deg, #20392D, #142A21);
                 border: 2px solid #C9A96A;
                 border-radius: 12px;
                 padding: 10px 14px;
                 margin-bottom: 10px;
-                font-size: 13px;
+                font-size: 13.5px;
                 color: #E8D5AE;
             }
 
-            .phase-pill {
-                background: #641E28;
-                color: #F5E8D3;
-                border: 1px solid #C9A96A;
+            .hud-pill {
+                background: #142A21;
+                border: 1px solid #806039;
                 border-radius: 999px;
                 padding: 4px 12px;
-                font-size: 11.5px;
-                font-weight: bold;
-                letter-spacing: 0.5px;
             }
 
             .canvas-shell {
                 position: relative;
+                max-width: 560px;
+                margin: 0 auto;
                 border: 2.5px solid #C9A96A;
-                border-radius: 15px;
+                border-radius: 16px;
                 overflow: hidden;
-                background: #13261E;
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+                background: #12261E;
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
             }
 
             canvas {
                 display: block;
                 width: 100%;
                 height: auto;
-                touch-action: none;
                 cursor: pointer;
+                touch-action: none;
             }
 
-            .center-cta {
-                position: absolute;
-                inset: 0;
+            .controls-row {
+                max-width: 560px;
+                margin: 10px auto 6px;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
+                gap: 8px;
+            }
+
+            .coin-row {
+                display: flex;
                 justify-content: center;
-                background: rgba(14, 29, 23, 0.58);
-                backdrop-filter: blur(2px);
-                padding: 16px;
-                z-index: 8;
+                flex-wrap: wrap;
+                gap: 8px;
             }
 
-            .center-cta.hidden {
-                display: none;
+            .pad-row {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
             }
 
-            .cta-card {
-                background: linear-gradient(155deg, #20392D, #142A21);
-                border: 2px solid #C9A96A;
-                border-radius: 16px;
-                padding: 20px 22px;
-                max-width: 395px;
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-            }
-
-            .cta-card h3 {
-                margin: 0 0 8px;
-                color: #E8D5AE;
-                font-size: 20px;
-            }
-
-            .cta-card p {
-                margin: 0 0 14px;
+            .btn-ui {
+                background: #20392D;
                 color: #F1E8D5;
-                font-size: 14px;
-                line-height: 1.55;
-            }
-
-            .btn-main {
-                background: #641E28;
-                color: #F5E8D3;
                 border: 1.5px solid #C9A96A;
                 border-radius: 11px;
-                padding: 11px 20px;
+                padding: 10px 15px;
                 font-family: Georgia, serif;
-                font-size: 15px;
+                font-size: 14px;
                 font-weight: bold;
                 cursor: pointer;
-                transition: background 0.2s ease, transform 0.1s ease;
+                transition: background 0.15s ease, transform 0.1s ease;
             }
 
-            .btn-main:hover {
-                background: #842D38;
+            .btn-ui:hover:not(:disabled) {
+                background: #2E5241;
                 transform: translateY(-1px);
             }
 
-            .btn-main:active {
-                transform: scale(0.97);
+            .btn-ui:disabled {
+                opacity: 0.42;
+                cursor: not-allowed;
             }
 
-            .lane-controls {
-                display: none;
-                justify-content: center;
-                gap: 16px;
-                margin: 10px auto 4px;
+            .btn-coin {
+                background: #641E28;
+                color: #F5E8D3;
             }
 
-            .lane-controls.show {
-                display: flex;
+            .btn-coin:hover:not(:disabled) {
+                background: #842D38;
             }
 
-            .lane-btn {
-                width: 122px;
-                height: 48px;
-                background: #223B30;
-                color: #F1E8D5;
-                border: 1.5px solid #C9A96A;
-                border-radius: 12px;
-                font-family: Georgia, serif;
-                font-size: 15px;
-                font-weight: bold;
-                cursor: pointer;
-                touch-action: manipulation;
+            .btn-drop {
+                background: #C9A96A;
+                color: #142A21;
+                border-color: #FFF5DC;
+                padding: 10px 20px;
             }
 
-            .lane-btn:active {
-                background: #355948;
-                transform: scale(0.97);
+            .btn-drop:hover:not(:disabled) {
+                background: #DEC185;
             }
 
             .status-box {
-                margin-top: 10px;
-                min-height: 44px;
+                max-width: 560px;
+                margin: 8px auto 0;
+                min-height: 42px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 background: #20392D;
                 border: 1.5px solid #C9A96A;
                 border-radius: 12px;
-                padding: 9px 14px;
-                font-size: 14px;
+                padding: 8px 14px;
+                font-size: 13.5px;
                 line-height: 1.45;
                 color: #F1E8D5;
             }
 
-            .reward-card {
+            .prize-card {
                 display: none;
-                margin-top: 14px;
+                max-width: 560px;
+                margin: 12px auto 0;
                 background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
                 color: #20392D;
                 border: 2px solid #C9A96A;
                 border-radius: 16px;
-                padding: 20px 18px;
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
-                animation: popCard 0.35s ease;
+                padding: 18px 16px;
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+                animation: popPrize 0.3s ease;
             }
 
-            .reward-card.show {
+            .prize-card.show {
                 display: block;
             }
 
-            @keyframes popCard {
-                from { opacity: 0; transform: translateY(10px); }
+            @keyframes popPrize {
+                from { opacity: 0; transform: translateY(8px); }
                 to { opacity: 1; transform: translateY(0); }
             }
 
-            .reward-card h3 {
-                margin: 6px 0 8px;
+            .prize-card h3 {
+                margin: 4px 0 6px;
                 color: #641E28;
-                font-size: 21px;
+                font-size: 19px;
             }
 
-            .reward-card p {
-                margin: 0 0 12px;
+            .prize-card p {
+                margin: 0 0 10px;
                 color: #20392D;
-                font-size: 15px;
-                line-height: 1.6;
+                font-size: 14.5px;
+                line-height: 1.55;
+            }
+
+            .bag-strip {
+                max-width: 560px;
+                margin: 10px auto 0;
+                font-size: 13px;
+                color: #E8D5AE;
             }
         </style>
         </head>
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="phase-pill" id="phasePill">PIZZERÍA</span>
-                <span id="hudStatLeft">🍕 Ingredientes: <b>0 / 8</b></span>
-                <span id="hudStatRight">✨ Extras: <b>0</b></span>
+                <span class="hud-pill">🪙 Monedas: <b id="coinsText">3</b></span>
+                <span class="hud-pill">🎟️ Tiro: <b id="creditText">Sin moneda</b></span>
+                <span class="hud-pill">🧸 Atrapados: <b id="caughtText">0</b></span>
             </div>
 
             <div class="canvas-shell">
-                <canvas id="gameCanvas" width="660" height="420"></canvas>
+                <canvas id="clawCanvas" width="560" height="410"></canvas>
+            </div>
 
-                <div class="center-cta" id="ctaOverlay">
-                    <div class="cta-card">
-                        <h3 id="ctaTitle">¿Empezamos la pizza?</h3>
-                        <p id="ctaDesc">
-                            Tómate tu tiempo para atrapar 8 ingredientes ricos.
-                        </p>
-                        <button class="btn-main" type="button" id="ctaButton" onclick="handleCtaClick()">
-                            🍕 Iniciar pizza
-                        </button>
-                    </div>
+            <div class="controls-row">
+                <div class="coin-row">
+                    <button class="btn-ui btn-coin" type="button" id="btnInsertCoin" onclick="insertCoin()">
+                        🪙 Meter moneda
+                    </button>
+                    <button class="btn-ui" type="button" id="btnRefillCoins" onclick="refillCoins()">
+                        ✨ Sacar más monedas
+                    </button>
+                </div>
+
+                <div class="pad-row">
+                    <button class="btn-ui" type="button" id="btnLeft">◀</button>
+                    <button class="btn-ui btn-drop" type="button" id="btnDrop" onclick="dropClaw()" disabled>
+                        ▼ Bajar garra
+                    </button>
+                    <button class="btn-ui" type="button" id="btnRight">▶</button>
                 </div>
             </div>
 
-            <div class="lane-controls" id="laneControls">
-                <button class="lane-btn" type="button" onclick="shiftLane(-1)">◀ Izquierda</button>
-                <button class="lane-btn" type="button" onclick="shiftLane(1)">Derecha ▶</button>
-            </div>
-
             <div class="status-box" id="statusBox">
-                Presiona «Iniciar pizza» cuando quieras empezar.
+                Toca «Meter moneda» o haz clic sobre la moneda dorada para activar la garra.
             </div>
 
-            <div class="reward-card" id="rewardCard">
-                <div style="font-size:36px;">🛵🍕🦉♥</div>
-                <h3>¡El buhito ya tiene su pizza!</h3>
-                <p id="finalSummary">
-                    Llegaste con calma y estilo hasta la casita del buhito.
-                </p>
-                <p style="font-style:italic; color:#762D3D; margin-bottom:8px;">
-                    Vale oficial del Día 14: una pizza de verdad compartida juntos cuando nos veamos.
-                </p>
-                <button class="btn-main" type="button" onclick="resetFullGame()">
-                    ↻ Preparar otra pizza
+            <div class="prize-card" id="prizeCard">
+                <h3 id="prizeTitle">¡Peluche atrapado!</h3>
+                <p id="prizeMsg"></p>
+                <button class="btn-ui btn-coin" type="button" onclick="closePrize()">
+                    Seguir jugando
                 </button>
+            </div>
+
+            <div class="bag-strip" id="bagStrip">
+                Colección de hoy: todavía vacía — ¡atrapa tu primer peluche!
             </div>
         </div>
 
         <script>
-        const canvas = document.getElementById("gameCanvas");
+        const canvas = document.getElementById("clawCanvas");
         const ctx = canvas.getContext("2d");
 
-        // "idle" -> "catch" -> "ready_bake" -> "baking" -> "ready_deliver" -> "moto" -> "arrived"
-        let stage = "idle";
-        let animClock = 0;
+        const PLUSH_TYPES = [
+            {
+                id: "buho",
+                name: "Buhito de felpa",
+                color: "#9B7EBD",
+                accent: "#F6EFE2",
+                msg: "El buhito te manda un abrazo suave y dice que hoy estás haciendo lo mejor que puedes."
+            },
+            {
+                id: "zorro",
+                name: "Zorrito dormilón",
+                color: "#E87A3E",
+                accent: "#FFF7EB",
+                msg: "Un zorrito calientito para acompañarte en tus ratos tranquilos. ¡Siempre a tu lado!"
+            },
+            {
+                id: "estrella",
+                name: "Estrellita dorada",
+                color: "#F1D477",
+                accent: "#FFF9E2",
+                msg: "Una estrellita para iluminar tus días y recordarte lo especial que eres."
+            },
+            {
+                id: "corazon",
+                name: "Corazoncito de terciopelo",
+                color: "#9E2A3B",
+                accent: "#F9DCE1",
+                msg: "Este corazoncito lleva mucho cariño guardado especialmente para ti."
+            },
+            {
+                id: "osito",
+                name: "Osito miel",
+                color: "#C48B5A",
+                accent: "#F7E9D7",
+                msg: "Un osito suavecito para cuando necesites un descanso sin prisas."
+            }
+        ];
 
-        // --- ETAPA 1: ATRAPAR INGREDIENTES CON CALMA ---
-        const TARGET_INGREDIENTS = 8;
-        const GOOD_TYPES = ["pepperoni", "queso", "champi", "albahaca", "aceituna"];
-        const BAD_TYPES = ["calcetin", "sardina"];
+        let coins = 3;
+        let hasCredit = false;
+        let coinAnim = 0;
+        let collected = [];
 
-        const GOOD_QUIPS = {
-            pepperoni: "¡Uff, rodaja de pepperoni directo a la masa!",
-            queso: "¡Qué delicia! Un trocito de queso extra.",
-            champi: "¡Champiñón fresquito acomodado con estilo!",
-            albahaca: "¡Toque de albahaca para que huela increíble!",
-            aceituna: "¡Aceituna lista! Cada vez se ve más rica."
-        };
+        // Estados de la garra: "idle" | "moving_down" | "closing" | "moving_up"
+        let clawState = "idle";
+        let clawX = 280;
+        let clawY = 74;
+        const topY = 74;
+        const maxDropY = 282;
+        let clawOpen = 1; // 1 = abierta, 0.25 = cerrada
+        let grabbedPlush = null;
 
-        const BAD_QUIPS = {
-            calcetin: "¡Jajaja! Cayó un calcetín perdido, ni modo, seguimos tranquilos.",
-            sardina: "¡Guácala, una lata de sardinas! Mejor la dejamos pasar."
-        };
-
-        let caughtToppings = [];
-        let falling = [];
-        let popups = [];
-        let spawnTick = 0;
-        let trayX = 330;
-        const trayY = 368;
-        const trayW = 124;
         let keys = {};
+        let plushies = [];
 
-        // --- ETAPA 2: HORNO PAUSADO Y DETALLADO ---
-        let bakeFrame = 0;
-        const BAKE_TOTAL_FRAMES = 320; // ~5.3 segundos tranquilos para disfrutar la escena
+        const COIN_BUTTON_BOX = { x: 468, y: 312, w: 66, h: 66 };
 
-        // --- ETAPA 3: PASEO EN MOTO SUAVE CON EXTRAS Y OBSTÁCULOS ---
-        const LANES = [195, 330, 465];
-        let motoLane = 1;
-        let motoX = LANES[1];
-        const motoY = 334;
-        let roadOffset = 0;
-        let distance = 0;
-        const TARGET_DISTANCE = 1800;
-        const motoSpeed = 2.75; // Velocidad suave y cómoda
-        let roadItems = [];
-        let roadTick = 0;
-        let bumpTimer = 0;
-        let bonusStars = 0;
-        let hitsCount = 0;
+        function spawnPlushies() {
+            plushies = [];
+            const cols = [105, 195, 285, 375, 455];
+            for (let i = 0; i < 6; i++) {
+                const tpl = PLUSH_TYPES[i % PLUSH_TYPES.length];
+                plushies.push({
+                    ...tpl,
+                    x: cols[i % cols.length] + (i === 5 ? -45 : 0),
+                    y: i === 5 ? 255 : 298,
+                    r: 22,
+                    caught: false,
+                    bobPhase: i * 1.1
+                });
+            }
+        }
 
         function setStatus(txt) {
             document.getElementById("statusBox").textContent = txt;
         }
 
-        function addPopup(x, y, txt, color = "#F1D477") {
-            popups.push({ x, y, txt, color, alpha: 1, vy: -0.9 });
-        }
+        function updateUi() {
+            document.getElementById("coinsText").textContent = coins;
+            document.getElementById("creditText").textContent = hasCredit ? "¡Lista! Mueve y baja" : "Sin moneda";
+            document.getElementById("caughtText").textContent = collected.length;
+            document.getElementById("btnInsertCoin").disabled = coins <= 0 || hasCredit || clawState !== "idle";
+            document.getElementById("btnDrop").disabled = !hasCredit || clawState !== "idle";
 
-        function showCta(title, desc, btnText) {
-            document.getElementById("ctaTitle").textContent = title;
-            document.getElementById("ctaDesc").textContent = desc;
-            document.getElementById("ctaButton").textContent = btnText;
-            document.getElementById("ctaOverlay").classList.remove("hidden");
-        }
-
-        function hideCta() {
-            document.getElementById("ctaOverlay").classList.add("hidden");
-        }
-
-        function updateHud() {
-            const pill = document.getElementById("phasePill");
-            const left = document.getElementById("hudStatLeft");
-            const right = document.getElementById("hudStatRight");
-
-            if (stage === "idle" || stage === "catch" || stage === "ready_bake") {
-                pill.textContent = "ETAPA 1 · ARMAR PIZZA";
-                left.innerHTML = `🍕 Ingredientes: <b>${caughtToppings.length} / ${TARGET_INGREDIENTS}</b>`;
-                right.innerHTML = `👨‍🍳 Ritmo: <b>Tranquilo</b>`;
-            } else if (stage === "baking" || stage === "ready_deliver") {
-                const pct = Math.min(100, Math.round((bakeFrame / BAKE_TOTAL_FRAMES) * 100));
-                pill.textContent = "ETAPA 2 · HORNO";
-                left.innerHTML = `🔥 Horneando: <b>${pct}%</b>`;
-                right.innerHTML = `🧀 Queso: <b>${pct > 60 ? "Derretido" : "Entrando en calor"}</b>`;
-            } else {
-                const distPct = Math.min(100, Math.round((distance / TARGET_DISTANCE) * 100));
-                pill.textContent = "ETAPA 3 · PASEO EN MOTO";
-                left.innerHTML = `🏠 Casita del buhito: <b>${distPct}%</b>`;
-                right.innerHTML = `⭐ Estrellitas: <b>${bonusStars}</b>`;
+            if (collected.length > 0) {
+                document.getElementById("bagStrip").textContent =
+                    "Colección de hoy: " + collected.join(" · ");
             }
         }
 
-        function handleCtaClick() {
-            if (stage === "idle") {
-                stage = "catch";
-                caughtToppings = [];
-                falling = [];
-                popups = [];
-                spawnTick = 0;
-                hideCta();
-                updateHud();
-                setStatus("Mueve la masa con el ratón, el dedo o las flechas ◀ ▶ para atrapar 8 ingredientes.");
-            } else if (stage === "ready_bake") {
-                stage = "baking";
-                bakeFrame = 0;
-                hideCta();
-                updateHud();
-                setStatus("Apretando el botón del horno y deslizando la pizza con calma...");
-            } else if (stage === "ready_deliver") {
-                stage = "moto";
-                motoLane = 1;
-                motoX = LANES[1];
-                distance = 0;
-                roadItems = [];
-                popups = [];
-                roadTick = 0;
-                bumpTimer = 0;
-                bonusStars = 0;
-                hitsCount = 0;
-                hideCta();
-                document.getElementById("laneControls").classList.add("show");
-                updateHud();
-                setStatus("¡Paseo en moto! Recoge estrellitas ⭐ y esquiva conos o baches con calma hasta la casita.");
+        function insertCoin() {
+            if (coins <= 0 || hasCredit || clawState !== "idle") return;
+            coins--;
+            hasCredit = true;
+            coinAnim = 35;
+            updateUi();
+            setStatus("¡Clinc! Moneda aceptada. Usa ◀ ▶ (o flechas) y presiona «Bajar garra».");
+        }
+
+        function refillCoins() {
+            coins += 3;
+            updateUi();
+            setStatus("¡Aparecieron 3 monedas doradas más! Sigue jugando cuando quieras.");
+        }
+
+        function dropClaw() {
+            if (!hasCredit || clawState !== "idle") return;
+            hasCredit = false;
+            clawState = "moving_down";
+            updateUi();
+            setStatus("Bajando la garra...");
+        }
+
+        function closePrize() {
+            document.getElementById("prizeCard").classList.remove("show");
+            if (plushies.every(p => p.caught)) {
+                spawnPlushies();
+                setStatus("¡Atrapaste todos los peluches de la vitrina! Se llenó de nuevo para seguir jugando.");
             }
         }
 
-        function resetFullGame() {
-            stage = "idle";
-            caughtToppings = [];
-            falling = [];
-            popups = [];
-            bakeFrame = 0;
-            distance = 0;
-            roadItems = [];
-            bumpTimer = 0;
-            bonusStars = 0;
-            hitsCount = 0;
-            document.getElementById("laneControls").classList.remove("show");
-            document.getElementById("rewardCard").classList.remove("show");
-            updateHud();
-            showCta(
-                "¿Empezamos la pizza?",
-                "Tómate tu tiempo para atrapar 8 ingredientes ricos. Todo va a paso tranquilo y divertido.",
-                "🍕 Iniciar pizza"
-            );
-            setStatus("Presiona «Iniciar pizza» cuando quieras empezar sin prisas.");
-        }
-
-        // ==========================================
-        // ILUSTRACIONES DE INGREDIENTES (SIN EMOJIS)
-        // ==========================================
-        function drawIngredientArt(type, x, y, scale = 1) {
+        function drawPlushShape(p, now) {
+            if (p.caught) return;
+            const bob = Math.sin(now * 0.003 + p.bobPhase) * 2.2;
             ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(scale, scale);
+            ctx.translate(p.x, p.y + bob);
 
-            if (type === "pepperoni") {
-                ctx.fillStyle = "#B82924";
-                ctx.strokeStyle = "#6E1411";
-                ctx.lineWidth = 2;
+            // Cuerpo / cabeza redondita
+            ctx.fillStyle = p.color;
+            ctx.strokeStyle = "#241914";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Detalles según tipo
+            if (p.id === "buho" || p.id === "zorro" || p.id === "osito") {
+                // Orejitas
+                ctx.fillStyle = p.color;
                 ctx.beginPath();
-                ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                ctx.arc(-13, -15, 7, 0, Math.PI * 2);
+                ctx.arc(13, -15, 7, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
-                ctx.fillStyle = "#F2A29B";
-                [[-5, -4], [5, -3], [-2, 6], [6, 5]].forEach(([gx, gy]) => {
-                    ctx.beginPath();
-                    ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-            } else if (type === "queso") {
-                ctx.fillStyle = "#FFD84D";
-                ctx.strokeStyle = "#B88614";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(-15, 10);
-                ctx.lineTo(15, 10);
-                ctx.lineTo(6, -12);
-                ctx.lineTo(-12, -5);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = "#E0A81E";
-                ctx.beginPath();
-                ctx.arc(-3, 2, 2.5, 0, Math.PI * 2);
-                ctx.arc(5, 4, 2, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (type === "champi") {
-                ctx.fillStyle = "#E8DEC8";
-                ctx.strokeStyle = "#7D6B52";
-                ctx.lineWidth = 1.8;
-                ctx.fillRect(-5, 1, 10, 11);
-                ctx.strokeRect(-5, 1, 10, 11);
-                ctx.fillStyle = "#C7B293";
-                ctx.beginPath();
-                ctx.arc(0, 2, 14, Math.PI, 0);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-            } else if (type === "albahaca") {
-                ctx.fillStyle = "#3E8E41";
-                ctx.strokeStyle = "#1E4D20";
-                ctx.lineWidth = 1.8;
-                ctx.beginPath();
-                ctx.ellipse(-5, 0, 10, 6, -0.5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.ellipse(6, -1, 10, 6, 0.5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-            } else if (type === "aceituna") {
-                ctx.fillStyle = "#26292E";
-                ctx.strokeStyle = "#0F1114";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(0, 0, 11, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = "#F4D06F";
-                ctx.beginPath();
-                ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (type === "calcetin") {
-                ctx.fillStyle = "#7A8278";
-                ctx.strokeStyle = "#383D37";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(-6, -14, 12, 20, 4);
-                ctx.roundRect(-6, 1, 20, 10, 5);
-                ctx.fill();
-                ctx.stroke();
-                ctx.strokeStyle = "#B83B3B";
-                ctx.beginPath();
-                ctx.moveTo(-5, -9);
-                ctx.lineTo(5, -9);
-                ctx.stroke();
-            } else if (type === "sardina") {
-                ctx.fillStyle = "#8C9BA5";
-                ctx.strokeStyle = "#3E4A52";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(-14, -8, 28, 16, 4);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = "#4A606E";
-                ctx.fillRect(-10, -4, 20, 8);
             }
+
+            // Barriguita / carita clara
+            ctx.fillStyle = p.accent;
+            ctx.beginPath();
+            ctx.ellipse(0, 5, 12, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ojitos
+            ctx.fillStyle = "#1E1612";
+            ctx.beginPath();
+            ctx.arc(-6, -3, 2.6, 0, Math.PI * 2);
+            ctx.arc(6, -3, 2.6, 0, Math.PI * 2);
+            ctx.fill();
 
             ctx.restore();
         }
 
-        function drawPizzaCircle(cx, cy, r, toppings, bakedLevel = 0) {
-            ctx.fillStyle = bakedLevel > 0.5 ? "#C98236" : "#E6B873";
-            ctx.strokeStyle = "#6E431B";
+        function drawMachine(now) {
+            // Fondo interior de la vitrina
+            ctx.fillStyle = "#142A21";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Luces decorativas arriba
+            for (let i = 0; i < 9; i++) {
+                const lx = 55 + i * 56;
+                const on = Math.sin(now * 0.004 + i) > -0.2;
+                ctx.fillStyle = on ? "#F1D477" : "#4A3E28";
+                ctx.beginPath();
+                ctx.arc(lx, 24, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Riel superior de la garra
+            ctx.fillStyle = "#2A473A";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.fillRect(45, 44, 470, 12);
+            ctx.strokeRect(45, 44, 470, 12);
+
+            // Base de peluches
+            ctx.fillStyle = "#294236";
+            ctx.fillRect(40, 318, 390, 12);
+
+            // Chute de premios a la izquierda
+            ctx.fillStyle = "#0E1D17";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.fillRect(42, 330, 88, 62);
+            ctx.strokeRect(42, 330, 88, 62);
+            ctx.fillStyle = "#E8D5AE";
+            ctx.font = "bold 10px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("PREMIOS", 86, 365);
+
+            // Peluches en la vitrina
+            for (const p of plushies) {
+                drawPlushShape(p, now);
+            }
+
+            // Cable y garra metálica dorada
+            ctx.strokeStyle = "#E8D5AE";
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.moveTo(clawX, 56);
+            ctx.lineTo(clawX, clawY);
+            ctx.stroke();
+
+            // Carro de la garra
+            ctx.fillStyle = "#C9A96A";
+            ctx.strokeStyle = "#FFF5DC";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(clawX - 16, clawY - 8, 32, 16, 5);
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = "#B83227";
+            // Pinzas izquierda y derecha
+            const spread = 18 * clawOpen;
+            ctx.strokeStyle = "#F1D477";
+            ctx.lineWidth = 4;
+            ctx.lineCap = "round";
+
             ctx.beginPath();
-            ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(clawX - 10, clawY + 8);
+            ctx.lineTo(clawX - 10 - spread, clawY + 24);
+            ctx.lineTo(clawX - 4 - spread * 0.6, clawY + 34);
+            ctx.stroke();
 
-            ctx.fillStyle = bakedLevel > 0.5 ? "#F7C948" : "#FFF1A8";
             ctx.beginPath();
-            ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2);
+            ctx.moveTo(clawX + 10, clawY + 8);
+            ctx.lineTo(clawX + 10 + spread, clawY + 24);
+            ctx.lineTo(clawX + 4 + spread * 0.6, clawY + 34);
+            ctx.stroke();
+
+            // Peluche atrapado subiendo con la garra
+            if (grabbedPlush) {
+                grabbedPlush.x = clawX;
+                grabbedPlush.y = clawY + 36;
+                drawPlushShape(grabbedPlush, now);
+            }
+
+            // Ranura y moneda interactiva a la derecha
+            const cx = COIN_BUTTON_BOX.x + 33;
+            const cy = COIN_BUTTON_BOX.y + 33;
+            ctx.fillStyle = "#0E1D17";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(COIN_BUTTON_BOX.x, COIN_BUTTON_BOX.y, COIN_BUTTON_BOX.w, COIN_BUTTON_BOX.h, 12);
             ctx.fill();
+            ctx.stroke();
 
-            const spots = [
-                [-0.35, -0.25], [0.34, -0.22], [0.0, -0.42],
-                [-0.38, 0.22], [0.35, 0.24], [0.0, 0.38],
-                [-0.18, -0.04], [0.20, 0.04]
-            ];
-            toppings.slice(0, spots.length).forEach((t, idx) => {
-                const [sx, sy] = spots[idx];
-                drawIngredientArt(t, cx + sx * r, cy + sy * r, 0.54);
-            });
-        }
+            // Moneda dorada
+            const bounce = coinAnim > 0 ? Math.sin(coinAnim * 0.35) * 4 : 0;
+            ctx.fillStyle = coins > 0 || hasCredit ? "#F1D477" : "#6D6552";
+            ctx.strokeStyle = "#8C621E";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy - 5 + bounce, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
 
-        function drawPopups() {
-            for (let i = popups.length - 1; i >= 0; i--) {
-                const p = popups[i];
-                p.y += p.vy;
-                p.alpha -= 0.014;
-                if (p.alpha <= 0) {
-                    popups.splice(i, 1);
-                    continue;
-                }
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, p.alpha);
-                ctx.fillStyle = p.color;
-                ctx.font = "bold 13px Georgia, serif";
-                ctx.textAlign = "center";
-                ctx.fillText(p.txt, p.x, p.y);
-                ctx.restore();
-            }
-        }
-
-        // ==========================================
-        // ETAPA 1: ATRAPAR INGREDIENTES DESPACIO
-        // ==========================================
-        function spawnFallingItem() {
-            const isBad = Math.random() < 0.22;
-            const pool = isBad ? BAD_TYPES : GOOD_TYPES;
-            const kind = pool[Math.floor(Math.random() * pool.length)];
-            falling.push({
-                kind,
-                bad: isBad,
-                baseX: 60 + Math.random() * (canvas.width - 120),
-                x: 0,
-                y: -22,
-                vy: 1.25 + Math.random() * 0.65,
-                phase: Math.random() * Math.PI * 2
-            });
-        }
-
-        function updateCatch() {
-            if (keys.left) trayX -= 4.5;
-            if (keys.right) trayX += 4.5;
-            trayX = Math.max(trayW / 2 + 12, Math.min(canvas.width - trayW / 2 - 12, trayX));
-
-            spawnTick++;
-            if (spawnTick >= 54) {
-                spawnTick = 0;
-                spawnFallingItem();
-            }
-
-            for (let i = falling.length - 1; i >= 0; i--) {
-                const it = falling[i];
-                it.y += it.vy;
-                it.x = it.baseX + Math.sin(animClock * 0.04 + it.phase) * 14;
-
-                if (Math.abs(it.x - trayX) < trayW / 2 + 12 && it.y >= trayY - 18 && it.y <= trayY + 14) {
-                    falling.splice(i, 1);
-                    if (it.bad) {
-                        addPopup(it.x, trayY - 22, "¡Ups! Cosas raras no", "#FF9EA6");
-                        setStatus(BAD_QUIPS[it.kind]);
-                    } else {
-                        caughtToppings.push(it.kind);
-                        updateHud();
-                        addPopup(it.x, trayY - 22, "¡Rico! +1", "#F1D477");
-                        setStatus(GOOD_QUIPS[it.kind] + ` (${caughtToppings.length}/${TARGET_INGREDIENTS})`);
-
-                        if (caughtToppings.length >= TARGET_INGREDIENTS) {
-                            stage = "ready_bake";
-                            falling = [];
-                            updateHud();
-                            showCta(
-                                "¡Qué bien quedó armada!",
-                                "Ya tienes los 8 ingredientes. Presiona el botón para encender el horno y hornearla.",
-                                "🔥 Hornear"
-                            );
-                            setStatus("¡Lista para hornear! Presiona «Hornear» cuando quieras.");
-                            return;
-                        }
-                    }
-                    continue;
-                }
-
-                if (it.y > canvas.height + 25) {
-                    falling.splice(i, 1);
-                }
-            }
-        }
-
-        function drawCatchScene() {
-            ctx.fillStyle = "#172E24";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.strokeStyle = "rgba(201, 169, 106, 0.08)";
-            ctx.lineWidth = 1;
-            for (let x = 0; x < canvas.width; x += 44) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += 44) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-            }
-
-            drawPizzaCircle(86, 82, 48, caughtToppings, 0);
-            ctx.fillStyle = "#E8D5AE";
+            ctx.fillStyle = "#20392D";
             ctx.font = "bold 12px Georgia, serif";
             ctx.textAlign = "center";
-            ctx.fillText("Tu pizza", 86, 144);
+            ctx.fillText("🪙", cx, cy - 1 + bounce);
 
-            for (const it of falling) {
-                const ix = it.x || it.baseX;
-                drawIngredientArt(it.kind, ix, it.y, 1.05);
-            }
-
-            ctx.fillStyle = "#C9A96A";
-            ctx.beginPath();
-            ctx.roundRect(trayX - trayW / 2, trayY, trayW, 13, 6);
-            ctx.fill();
-
-            ctx.fillStyle = "#E6B873";
-            ctx.beginPath();
-            ctx.ellipse(trayX, trayY - 2, trayW * 0.44, 7, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#8C5828";
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-
-            drawPopups();
+            ctx.fillStyle = "#E8D5AE";
+            ctx.font = "10px Georgia, serif";
+            ctx.fillText(hasCredit ? "ACTIVA" : "MONEDA", cx, cy + 23);
         }
 
-        // ==========================================
-        // ETAPA 2: ANIMACIÓN DEL HORNO CON CALMA
-        // ==========================================
-        function updateBaking() {
-            bakeFrame++;
-            updateHud();
+        function updateClaw() {
+            if (coinAnim > 0) coinAnim--;
 
-            if (bakeFrame === 35) {
-                setStatus("Presionando el interruptor del horno... ¡se enciende el calor!");
-            } else if (bakeFrame === 95) {
-                setStatus("Deslizando la pizza suavemente hacia la rejilla...");
-            } else if (bakeFrame === 190) {
-                setStatus("El quesito se está derritiendo y la orilla se dora bonito...");
-            }
-
-            if (bakeFrame >= BAKE_TOTAL_FRAMES) {
-                stage = "ready_deliver";
-                updateHud();
-                showCta(
-                    "¡Pizza horneada a la perfección!",
-                    "El queso está burbujeando y huele riquísimo. Ahora súbete a la moto y llévala con el buhito.",
-                    "🛵 Entregar"
-                );
-                setStatus("¡Ya está lista! Pulsa «Entregar» para dar el paseo en moto hasta la casita.");
-            }
-        }
-
-        function drawBakingScene() {
-            ctx.fillStyle = "#152920";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = "#4A2E20";
-            ctx.fillRect(0, 345, canvas.width, 75);
-
-            const ox = 205, oy = 68, ow = 290, oh = 277;
-            ctx.fillStyle = "#243B31";
-            ctx.strokeStyle = "#C9A96A";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.roundRect(ox, oy, ow, oh, 16);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#112019";
-            ctx.fillRect(ox + 14, oy + 14, ow - 28, 42);
-
-            [ox + 45, ox + 85].forEach((kx) => {
-                ctx.fillStyle = "#C9A96A";
-                ctx.beginPath();
-                ctx.arc(kx, oy + 35, 10, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            const btnX = ox + 225, btnY = oy + 35;
-            const buttonPressed = bakeFrame >= 36;
-            const pressDepth = (bakeFrame >= 30 && bakeFrame <= 48) ? 3 : 0;
-
-            ctx.fillStyle = buttonPressed ? "#FF6B35" : "#641E28";
-            ctx.strokeStyle = "#F1D477";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(btnX, btnY + pressDepth, 13, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#F1E8D5";
-            ctx.font = "bold 10px monospace";
-            ctx.textAlign = "center";
-            ctx.fillText(buttonPressed ? "ON" : "PUSH", btnX, btnY + 3 + pressDepth);
-
-            const ix = ox + 24, iy = oy + 72, iw = ow - 48, ih = 180;
-            ctx.fillStyle = "#0D1712";
-            ctx.fillRect(ix, iy, iw, ih);
-
-            if (buttonPressed) {
-                const heatAlpha = 0.20 + 0.12 * Math.sin(bakeFrame * 0.12);
-                ctx.fillStyle = `rgba(255, 115, 36, ${heatAlpha.toFixed(2)})`;
-                ctx.fillRect(ix, iy, iw, ih);
-            }
-
-            ctx.strokeStyle = "#806039";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(ix + 10, iy + 128);
-            ctx.lineTo(ix + iw - 10, iy + 128);
-            ctx.stroke();
-
-            let pizzaX = ix + iw / 2;
-            let pizzaY = iy + 114;
-            let paddleX = -999;
-
-            if (bakeFrame < 50) {
-                pizzaX = 110;
-                pizzaY = 235;
-                paddleX = pizzaX;
-            } else if (bakeFrame < 130) {
-                const t = (bakeFrame - 50) / 80;
-                const ease = 1 - Math.pow(1 - t, 3);
-                pizzaX = 110 + ease * ((ix + iw / 2) - 110);
-                pizzaY = 235 + ease * ((iy + 114) - 235);
-                paddleX = pizzaX;
-            } else if (bakeFrame < 165) {
-                const t = (bakeFrame - 130) / 35;
-                paddleX = (ix + iw / 2) - t * 320;
-            }
-
-            const bakedRatio = bakeFrame < 130 ? 0 : Math.min(1, (bakeFrame - 130) / (BAKE_TOTAL_FRAMES - 130));
-
-            if (paddleX > -120) {
-                ctx.fillStyle = "#B8844C";
-                ctx.fillRect(paddleX - 150, pizzaY + 6, 150, 7);
-                ctx.beginPath();
-                ctx.ellipse(paddleX, pizzaY + 8, 44, 9, 0, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            ctx.save();
-            ctx.translate(pizzaX, pizzaY);
-            ctx.scale(1, 0.36);
-            drawPizzaCircle(0, 0, 44, caughtToppings, bakedRatio);
-            ctx.restore();
-
-            if (bakedRatio > 0.35) {
-                ctx.strokeStyle = "rgba(255, 244, 214, 0.55)";
-                ctx.lineWidth = 2;
-                for (let s = -1; s <= 1; s++) {
-                    const sx = pizzaX + s * 22;
-                    const wave = Math.sin(bakeFrame * 0.1 + s) * 4;
-                    ctx.beginPath();
-                    ctx.moveTo(sx, pizzaY - 16);
-                    ctx.quadraticCurveTo(sx + wave, pizzaY - 34, sx - wave, pizzaY - 50);
-                    ctx.stroke();
+            if (clawState === "idle") {
+                if (keys.left) clawX -= 4.2;
+                if (keys.right) clawX += 4.2;
+                clawX = Math.max(75, Math.min(445, clawX));
+            } else if (clawState === "moving_down") {
+                clawY += 3.6;
+                if (clawY >= maxDropY) {
+                    clawY = maxDropY;
+                    clawState = "closing";
                 }
-            }
-
-            const doorOpen = bakeFrame >= 42 && bakeFrame <= 160;
-            if (!doorOpen) {
-                ctx.fillStyle = "rgba(201, 232, 224, 0.12)";
-                ctx.strokeStyle = "#C9A96A";
-                ctx.lineWidth = 2.5;
-                ctx.strokeRect(ix, iy, iw, ih);
-                ctx.fillRect(ix, iy, iw, ih);
-            } else {
-                ctx.fillStyle = "rgba(201, 232, 224, 0.22)";
-                ctx.strokeStyle = "#C9A96A";
-                ctx.lineWidth = 2.5;
-                ctx.fillRect(ix, iy + ih, iw, 26);
-                ctx.strokeRect(ix, iy + ih, iw, 26);
-            }
-
-            if (bakeFrame <= 56) {
-                const handOffset = bakeFrame < 28
-                    ? (28 - bakeFrame) * 2.5
-                    : bakeFrame > 44
-                        ? (bakeFrame - 44) * 4.5
-                        : 0;
-                const hx = btnX + 18 + handOffset;
-                const hy = btnY + 14 + handOffset * 0.6;
-
-                ctx.fillStyle = "#F2A166";
-                ctx.strokeStyle = "#5A2812";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(hx - 18, hy - 14, 22, 9, 4);
-                ctx.fill();
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(hx + 6, hy - 6, 13, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-            }
-        }
-
-        // ==========================================
-        // ETAPA 3: PASEO EN MOTO SUAVE CON ESTRELLITAS Y OBSTÁCULOS
-        // ==========================================
-        function shiftLane(delta) {
-            if (stage !== "moto") return;
-            motoLane = Math.max(0, Math.min(2, motoLane + delta));
-        }
-
-        function spawnRoadEntity() {
-            const lane = Math.floor(Math.random() * 3);
-            const isStar = Math.random() < 0.36;
-            if (isStar) {
-                roadItems.push({
-                    lane,
-                    x: LANES[lane],
-                    y: -35,
-                    kind: "estrella",
-                    collected: false
-                });
-            } else {
-                const obsTypes = ["cono", "bache", "charco"];
-                const kind = obsTypes[Math.floor(Math.random() * obsTypes.length)];
-                roadItems.push({
-                    lane,
-                    x: LANES[lane],
-                    y: -35,
-                    kind,
-                    hit: false
-                });
-            }
-        }
-
-        function updateMoto() {
-            roadOffset = (roadOffset + motoSpeed) % 48;
-            distance += motoSpeed * 0.42;
-            updateHud();
-
-            const targetX = LANES[motoLane];
-            motoX += (targetX - motoX) * 0.16;
-
-            if (bumpTimer > 0) bumpTimer--;
-
-            if (distance < TARGET_DISTANCE - 250) {
-                roadTick++;
-                if (roadTick >= 66) { // Espaciado cómodo para esquivar sin estrés
-                    roadTick = 0;
-                    spawnRoadEntity();
-                }
-            }
-
-            for (let i = roadItems.length - 1; i >= 0; i--) {
-                const it = roadItems[i];
-                it.y += motoSpeed;
-
-                if (it.kind === "estrella") {
-                    if (!it.collected && Math.abs(it.x - motoX) < 34 && Math.abs(it.y - motoY) < 34) {
-                        it.collected = true;
-                        bonusStars++;
-                        updateHud();
-                        addPopup(motoX, motoY - 36, "¡Estrellita extra! ⭐", "#F1D477");
-                        setStatus(`¡Atrapaste una estrellita! Llevas ${bonusStars} en el paseo.`);
-                        roadItems.splice(i, 1);
-                        continue;
+            } else if (clawState === "closing") {
+                clawOpen -= 0.06;
+                if (clawOpen <= 0.25) {
+                    clawOpen = 0.25;
+                    // Revisar si hay un peluche cerca de la garra
+                    const candidate = plushies.find(p => !p.caught && Math.abs(p.x - clawX) < 30);
+                    if (candidate) {
+                        grabbedPlush = candidate;
+                        setStatus(`¡Atrapaste un ${candidate.name}! Subiendo...`);
+                    } else {
+                        setStatus("¡Por poquito! La garra no alcanzó peluche esta vez.");
                     }
-                } else {
-                    if (!it.hit && Math.abs(it.x - motoX) < 32 && Math.abs(it.y - motoY) < 34) {
-                        it.hit = true;
-                        hitsCount++;
-                        bumpTimer = 24;
-                        updateHud();
-                        addPopup(motoX, motoY - 36, "¡Bachecito! Sin prisa", "#FFD180");
-                        setStatus("¡Pasaste por un bachecito! La moto sigue firme, vamos tranquilos.");
+                    clawState = "moving_up";
+                }
+            } else if (clawState === "moving_up") {
+                clawY -= 3.4;
+                if (clawY <= topY) {
+                    clawY = topY;
+                    clawOpen = 1;
+                    clawState = "idle";
+
+                    if (grabbedPlush) {
+                        // Pequeña probabilidad tierna de que se suelte si iba muy al borde
+                        if (Math.random() < 0.14) {
+                            const name = grabbedPlush.name;
+                            grabbedPlush = null;
+                            setStatus(`¡Ups! Se resbaló el ${name} justo antes de caer. ¡Inténtalo de nuevo!`);
+                        } else {
+                            const won = grabbedPlush;
+                            won.caught = true;
+                            grabbedPlush = null;
+                            collected.push(won.name);
+                            updateUi();
+                            setStatus(`¡Premio! Sacaste: ${won.name}.`);
+                            document.getElementById("prizeTitle").textContent = `¡${won.name}!`;
+                            document.getElementById("prizeMsg").textContent = won.msg;
+                            document.getElementById("prizeCard").classList.add("show");
+                        }
                     }
-                }
-
-                if (it.y > canvas.height + 50) {
-                    roadItems.splice(i, 1);
+                    updateUi();
                 }
             }
-
-            if (distance >= TARGET_DISTANCE) {
-                stage = "arrived";
-                document.getElementById("laneControls").classList.remove("show");
-                updateHud();
-                document.getElementById("finalSummary").textContent =
-                    `Llegaste hasta la casita del buhito con la pizza calientita y recogiste ${bonusStars} ${bonusStars === 1 ? "estrellita" : "estrellitas"} en el camino.`;
-                document.getElementById("rewardCard").classList.add("show");
-                setStatus("¡Llegaste a la casita del buhito! Qué bonito paseo.");
-            }
         }
-
-        function drawStarBonus(x, y) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(Math.sin(animClock * 0.06) * 0.15);
-            ctx.fillStyle = "#F1D477";
-            ctx.strokeStyle = "#8C621E";
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            for (let i = 0; i < 10; i++) {
-                const rad = i % 2 === 0 ? 15 : 7;
-                const ang = (i * Math.PI) / 5 - Math.PI / 2;
-                const px = Math.cos(ang) * rad;
-                const py = Math.sin(ang) * rad;
-                if (i === 0) ctx.moveTo(px, py);
-                else ctx.lineTo(px, py);
-            }
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        function drawObstacle(ob) {
-            ctx.save();
-            ctx.translate(ob.x, ob.y);
-
-            if (ob.kind === "cono") {
-                ctx.fillStyle = "#E86A24";
-                ctx.strokeStyle = "#5C2408";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(0, -17);
-                ctx.lineTo(-13, 13);
-                ctx.lineTo(13, 13);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = "#FFF8E7";
-                ctx.fillRect(-6, -3, 12, 4.5);
-            } else if (ob.kind === "bache") {
-                ctx.fillStyle = "#181C1A";
-                ctx.strokeStyle = "#525C57";
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.ellipse(0, 0, 23, 12, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-            } else if (ob.kind === "charco") {
-                ctx.fillStyle = "#2E6F85";
-                ctx.strokeStyle = "#79C2D9";
-                ctx.lineWidth = 1.8;
-                ctx.beginPath();
-                ctx.ellipse(0, 0, 24, 11, 0.15, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-            }
-
-            ctx.restore();
-        }
-
-        function drawOwlHouseAtTop(yPos) {
-            ctx.save();
-            ctx.translate(330, yPos);
-
-            ctx.fillStyle = "#2A543B";
-            ctx.fillRect(-205, -75, 410, 95);
-
-            ctx.fillStyle = "#F1E3C6";
-            ctx.strokeStyle = "#6E472B";
-            ctx.lineWidth = 3;
-            ctx.fillRect(-75, -62, 150, 74);
-            ctx.strokeRect(-75, -62, 150, 74);
-
-            ctx.fillStyle = "#7A2835";
-            ctx.beginPath();
-            ctx.moveTo(-92, -60);
-            ctx.lineTo(0, -108);
-            ctx.lineTo(92, -60);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#4A2C18";
-            ctx.fillRect(-16, -34, 32, 46);
-
-            ctx.fillStyle = "#FFD86B";
-            ctx.fillRect(-56, -42, 24, 22);
-            ctx.fillRect(32, -42, 24, 22);
-
-            ctx.fillStyle = "#9B7EBD";
-            ctx.beginPath();
-            ctx.ellipse(38, -2, 15, 17, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#FFFDF7";
-            ctx.beginPath();
-            ctx.arc(33, -6, 4.5, 0, Math.PI * 2);
-            ctx.arc(43, -6, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#271A33";
-            ctx.beginPath();
-            ctx.arc(33, -6, 2.2, 0, Math.PI * 2);
-            ctx.arc(43, -6, 2.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#F4A236";
-            ctx.beginPath();
-            ctx.moveTo(38, -3); ctx.lineTo(35, 1); ctx.lineTo(41, 1); ctx.fill();
-
-            ctx.restore();
-        }
-
-        function drawDeliveryMoto(x, y) {
-            const shake = bumpTimer > 0 ? Math.sin(bumpTimer * 0.9) * 4 : 0;
-            const sway = Math.sin(animClock * 0.08) * 1.2;
-            ctx.save();
-            ctx.translate(x + shake, y + sway);
-
-            ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-            ctx.beginPath();
-            ctx.ellipse(0, 26, 20, 8, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#181A1B";
-            ctx.fillRect(-7, 12, 14, 18);
-            ctx.fillRect(-6, -32, 12, 14);
-
-            ctx.fillStyle = "#A82834";
-            ctx.strokeStyle = "#F1D477";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.roundRect(-14, -22, 28, 38, 10);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.strokeStyle = "#E8D5AE";
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            ctx.moveTo(-20, -18);
-            ctx.lineTo(20, -18);
-            ctx.stroke();
-
-            ctx.fillStyle = "#FFF3B0";
-            ctx.beginPath();
-            ctx.arc(0, -25, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#F28544";
-            ctx.beginPath();
-            ctx.arc(0, -6, 11, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#F5E8D3";
-            ctx.beginPath();
-            ctx.arc(0, -7, 11.5, Math.PI, 0);
-            ctx.fill();
-
-            ctx.fillStyle = "#F7E7CE";
-            ctx.strokeStyle = "#8C2D38";
-            ctx.lineWidth = 2;
-            ctx.fillRect(-15, 6, 30, 20);
-            ctx.strokeRect(-15, 6, 30, 20);
-            ctx.fillStyle = "#B83227";
-            ctx.beginPath();
-            ctx.arc(0, 16, 5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-        }
-
-        function drawMotoScene() {
-            ctx.fillStyle = "#1A3829";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            for (let i = 0; i < 6; i++) {
-                const ty = ((i * 85 + roadOffset * 1.6) % 480) - 30;
-                [65, 595].forEach((tx) => {
-                    ctx.fillStyle = "#28593E";
-                    ctx.beginPath();
-                    ctx.arc(tx, ty, 18, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-            }
-
-            ctx.fillStyle = "#2A3033";
-            ctx.fillRect(125, 0, 410, canvas.height);
-
-            ctx.fillStyle = "#C9A96A";
-            ctx.fillRect(121, 0, 6, canvas.height);
-            ctx.fillRect(533, 0, 6, canvas.height);
-
-            ctx.strokeStyle = "rgba(241, 232, 213, 0.55)";
-            ctx.lineWidth = 3;
-            ctx.setLineDash([22, 26]);
-            ctx.lineDashOffset = -roadOffset;
-            [262, 398].forEach((lx) => {
-                ctx.beginPath();
-                ctx.moveTo(lx, 0);
-                ctx.lineTo(lx, canvas.height);
-                ctx.stroke();
-            });
-            ctx.setLineDash([]);
-
-            const remaining = TARGET_DISTANCE - distance;
-            if (remaining < 240) {
-                const houseY = 120 - remaining * 0.85;
-                drawOwlHouseAtTop(houseY);
-            }
-
-            for (const it of roadItems) {
-                if (it.kind === "estrella") drawStarBonus(it.x, it.y);
-                else drawObstacle(it);
-            }
-
-            drawDeliveryMoto(motoX, motoY);
-            drawPopups();
-        }
-
-        // ==========================================
-        // CONTROLES
-        // ==========================================
-        canvas.addEventListener("pointermove", (e) => {
-            if (stage === "catch") {
-                const rect = canvas.getBoundingClientRect();
-                trayX = (e.clientX - rect.left) * (canvas.width / rect.width);
-            }
-        });
 
         canvas.addEventListener("pointerdown", (e) => {
             const rect = canvas.getBoundingClientRect();
             const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-            if (stage === "catch") {
-                trayX = x;
-            } else if (stage === "moto") {
-                if (x < canvas.width / 2) shiftLane(-1);
-                else shiftLane(1);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            if (
+                x >= COIN_BUTTON_BOX.x && x <= COIN_BUTTON_BOX.x + COIN_BUTTON_BOX.w &&
+                y >= COIN_BUTTON_BOX.y && y <= COIN_BUTTON_BOX.y + COIN_BUTTON_BOX.h
+            ) {
+                insertCoin();
+                return;
+            }
+
+            if (clawState === "idle" && hasCredit) {
+                clawX = Math.max(75, Math.min(445, x));
             }
         });
+
+        function bindHold(btnId, dir) {
+            const btn = document.getElementById(btnId);
+            btn.addEventListener("pointerdown", (e) => {
+                e.preventDefault();
+                keys[dir] = true;
+                btn.setPointerCapture(e.pointerId);
+            });
+            ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => {
+                btn.addEventListener(ev, () => {
+                    keys[dir] = false;
+                });
+            });
+        }
+
+        bindHold("btnLeft", "left");
+        bindHold("btnRight", "right");
 
         window.addEventListener("keydown", (e) => {
             if (e.code === "ArrowLeft" || e.code === "KeyA") {
                 e.preventDefault();
-                if (!keys.left && stage === "moto") shiftLane(-1);
                 keys.left = true;
             }
             if (e.code === "ArrowRight" || e.code === "KeyD") {
                 e.preventDefault();
-                if (!keys.right && stage === "moto") shiftLane(1);
                 keys.right = true;
+            }
+            if (e.code === "Space" || e.code === "ArrowDown" || e.code === "KeyS") {
+                if (hasCredit && clawState === "idle") {
+                    e.preventDefault();
+                    dropClaw();
+                }
             }
         });
 
@@ -8647,40 +8096,22 @@ elif st.session_state.pantalla == "dia":
             if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
         });
 
-        function loop() {
-            animClock++;
+        function loop(now) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            if (stage === "idle") {
-                drawCatchScene();
-            } else if (stage === "catch") {
-                updateCatch();
-                drawCatchScene();
-            } else if (stage === "ready_bake") {
-                drawCatchScene();
-            } else if (stage === "baking") {
-                updateBaking();
-                drawBakingScene();
-            } else if (stage === "ready_deliver") {
-                drawBakingScene();
-            } else if (stage === "moto") {
-                updateMoto();
-                drawMotoScene();
-            } else if (stage === "arrived") {
-                drawMotoScene();
-            }
-
+            updateClaw();
+            drawMachine(now);
             requestAnimationFrame(loop);
         }
 
-        resetFullGame();
-        loop();
+        spawnPlushies();
+        updateUi();
+        requestAnimationFrame(loop);
         </script>
         </body>
         </html>
         """
 
-        st.components.v1.html(html_dia14, height=640, scrolling=True)
+        st.components.v1.html(html_dia14, height=690, scrolling=False)
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
 # =========================
