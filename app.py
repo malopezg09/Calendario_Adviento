@@ -7483,7 +7483,7 @@ elif st.session_state.pantalla == "dia":
             .wrap {
                 max-width: 680px;
                 margin: auto;
-                padding: 4px 6px 12px;
+                padding: 4px 6px 14px;
             }
 
             .hud {
@@ -7546,7 +7546,7 @@ elif st.session_state.pantalla == "dia":
                 color: #F5E8D3;
                 border: 1.5px solid #C9A96A;
                 border-radius: 11px;
-                padding: 9px 16px;
+                padding: 9px 15px;
                 font-family: Georgia, serif;
                 font-size: 13.5px;
                 font-weight: bold;
@@ -7586,6 +7586,28 @@ elif st.session_state.pantalla == "dia":
                 font-size: 13.5px;
                 line-height: 1.45;
                 color: #F1E8D5;
+            }
+
+            .photo-preview {
+                display: none;
+                margin-top: 10px;
+                background: #182C23;
+                border: 1.5px solid #C9A96A;
+                border-radius: 13px;
+                padding: 10px;
+            }
+
+            .photo-preview.show {
+                display: block;
+            }
+
+            .photo-preview img {
+                max-width: 240px;
+                width: 100%;
+                border-radius: 10px;
+                border: 1.5px solid #C9A96A;
+                display: block;
+                margin: 6px auto 2px;
             }
 
             .finish-card {
@@ -7639,6 +7661,9 @@ elif st.session_state.pantalla == "dia":
                 <button class="btn-sim" type="button" id="btnAction" onclick="handleMainAction()" disabled>
                     Continuar →
                 </button>
+                <button class="btn-sim btn-alt" type="button" onclick="takePizzaPhoto()">
+                    📸 Tomar y guardar foto
+                </button>
                 <button class="btn-sim btn-alt" type="button" onclick="resetSim()">
                     ↻ Empezar de nuevo
                 </button>
@@ -7648,13 +7673,18 @@ elif st.session_state.pantalla == "dia":
                 La mesa está limpia al centro: toca o arrastra sobre la harina, los huevos, el agua y la mantequilla para llevarlos y amasar desde cero.
             </div>
 
+            <div class="photo-preview" id="photoPreview">
+                <div style="font-size:12.5px; color:#E8D5AE;">Foto guardada de tu pizza:</div>
+                <img id="photoImg" alt="Foto de la pizza" />
+            </div>
+
             <div class="finish-card" id="finishCard">
                 <h3>¡Qué buena pizza!</h3>
                 <p id="finishSummary">
                     Se que pronto llegará el día donde cocinemos juntos una pizza, mi amor.
                 </p>
                 <p style="font-style:italic; color:#762D3D; margin-bottom:0;">
-                    Por el momnento debemos compartir una pizza cuando nos veamos.
+                    Para mientras, cuando nos veamos debemos comer una pizza juntos y tomar café, obvio microbio.
                 </p>
             </div>
         </div>
@@ -7677,7 +7707,7 @@ elif st.session_state.pantalla == "dia":
 
         const DOUGH_CX = 330;
         const DOUGH_CY = 266;
-        let kneadProgress = 0; // 0 a 100 (solo crece al añadir ingredientes y amasar)
+        let kneadProgress = 0;
         let lastPointer = null;
         let flourDust = [];
 
@@ -7707,6 +7737,22 @@ elif st.session_state.pantalla == "dia":
 
         function setGuide(msg) {
             document.getElementById("guideBox").textContent = msg;
+        }
+
+        function takePizzaPhoto() {
+            const dataUrl = canvas.toDataURL("image/png");
+            const img = document.getElementById("photoImg");
+            img.src = dataUrl;
+            document.getElementById("photoPreview").classList.add("show");
+
+            const link = document.createElement("a");
+            link.href = dataUrl;
+            link.download = "mi-pizza-dia-14.png";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setGuide("¡Foto tomada y guardada! También quedó aquí abajo por si quieres verla.");
         }
 
         function updateHud() {
@@ -7763,13 +7809,13 @@ elif st.session_state.pantalla == "dia":
                 prog.innerHTML = `Porciones: <b>${TOTAL_SLICES - slicesEaten}/${TOTAL_SLICES}</b>`;
                 extra.innerHTML = `Ambiente: <b>Acogedor</b>`;
                 btn.disabled = false;
-                btn.textContent = slicesEaten < TOTAL_SLICES ? "🍕 Comer una porción juntos" : "Ver recuerdo final →";
+                btn.textContent = slicesEaten < TOTAL_SLICES ? "🍕 Comer una porción juntos" : "Ver mensaje final →";
             } else {
-                badge.textContent = "CENA COMPLETADA";
-                prog.innerHTML = `Porciones: <b>Disfrutadas</b>`;
+                badge.textContent = "LISTO";
+                prog.innerHTML = `Porciones: <b>${TOTAL_SLICES - slicesEaten}/${TOTAL_SLICES}</b>`;
                 extra.innerHTML = `Pepperoni: <b>${pepperonis.length}</b>`;
                 btn.disabled = true;
-                btn.textContent = "¡Qué noche!";
+                btn.textContent = "¡Qué buena!";
             }
         }
 
@@ -7823,16 +7869,15 @@ elif st.session_state.pantalla == "dia":
                 }
                 updateHud();
                 if (slicesEaten < TOTAL_SLICES) {
-                    setGuide(`Disfrutaron una rebanada juntos (${slicesEaten}/${TOTAL_SLICES}). ¡Sigue comiendo con calma!`);
+                    setGuide(`Una porción menos (${slicesEaten}/${TOTAL_SLICES}). ¡Sigue comiendo con calma!`);
                 } else {
-                    setGuide("¡Se comieron todas las porciones felices y contentos! Pulsa el botón para terminar.");
-                    document.getElementById("btnAction").textContent = "Ver recuerdo final →";
+                    setGuide("¡Listo! Pulsa el botón para ver el mensaje final.");
+                    document.getElementById("btnAction").textContent = "Ver mensaje final →";
                 }
             } else {
                 stage = "done";
                 updateHud();
-                setGuide("Una cena tranquila y especial para recordar.");
-                document.getElementById("finishSummary");
+                setGuide("Puedes tomar y guardar una foto de la escena si quieres.");
                 document.getElementById("finishCard").classList.add("show");
             }
         }
@@ -7857,13 +7902,11 @@ elif st.session_state.pantalla == "dia":
             owlHappyTimer = 0;
             hearts = [];
             document.getElementById("finishCard").classList.remove("show");
+            document.getElementById("photoPreview").classList.remove("show");
             updateHud();
             setGuide("La mesa está limpia al centro: toca o arrastra sobre la harina, los huevos, el agua y la mantequilla para llevarlos y amasar desde cero.");
         }
 
-        // ==========================================
-        // MESA Y BODEGÓN DE FONDO
-        // ==========================================
         function drawWoodenTable(showPantry) {
             const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
             grad.addColorStop(0, "#4A2E1B");
@@ -7973,11 +8016,7 @@ elif st.session_state.pantalla == "dia":
             ctx.restore();
         }
 
-        // ==========================================
-        // DIBUJO DE PIZZA DESDE CERO Y PORCIONES
-        // ==========================================
         function drawPizzaOnTable(cx, cy, radius, bakedAmt = 0, eatenCount = 0) {
-            // Al inicio en etapa "dough", si kneadProgress === 0 no hay masa en el centro
             if (stage === "dough" && kneadProgress <= 0.5) {
                 ctx.save();
                 ctx.strokeStyle = "rgba(232, 213, 174, 0.25)";
@@ -8009,12 +8048,10 @@ elif st.session_state.pantalla == "dia":
 
             const stretchFactor = stage === "dough" ? (0.28 + (kneadProgress / 100) * 0.72) : 1;
             const r = radius * stretchFactor;
-
-            // Dibujamos porción por porción para que al "comer" desaparezcan rebanadas reales
             const sliceAngle = (Math.PI * 2) / TOTAL_SLICES;
 
             for (let s = 0; s < TOTAL_SLICES; s++) {
-                if (s < eatenCount) continue; // Esta porción ya se comió
+                if (s < eatenCount) continue;
 
                 const a0 = s * sliceAngle - Math.PI / 2;
                 const a1 = a0 + sliceAngle;
@@ -8061,7 +8098,6 @@ elif st.session_state.pantalla == "dia":
 
                 ctx.restore();
 
-                // Borde de cada porción
                 ctx.strokeStyle = bakedAmt > 0.35 ? "#6E3B10" : "#8C6539";
                 ctx.lineWidth = 2;
                 ctx.beginPath();
@@ -8070,7 +8106,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.stroke();
             }
 
-            // Hebritas de queso y pepperonis visibles en porciones no comidas
             const visibleShreds = Math.floor((cheeseProgress / 100) * cheeseShreds.length);
             for (let i = 0; i < visibleShreds; i++) {
                 const sh = cheeseShreds[i];
@@ -8115,7 +8150,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.restore();
             }
 
-            // Líneas de corte realizadas con el cortapizzas
             for (let c = 0; c < cutLines; c++) {
                 const angle = (c * Math.PI) / TARGET_CUTS;
                 const dx = Math.cos(angle) * r;
@@ -8134,7 +8168,6 @@ elif st.session_state.pantalla == "dia":
             ctx.translate(x, y);
             ctx.rotate(-0.45);
 
-            // Mango
             ctx.fillStyle = "#641E28";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 2;
@@ -8143,7 +8176,6 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Soporte metálico
             ctx.strokeStyle = "#E8D5AE";
             ctx.lineWidth = 3;
             ctx.beginPath();
@@ -8151,7 +8183,6 @@ elif st.session_state.pantalla == "dia":
             ctx.lineTo(-4, 0);
             ctx.stroke();
 
-            // Rueda circular cortadora
             ctx.fillStyle = "#D8DFE3";
             ctx.strokeStyle = "#6B767D";
             ctx.lineWidth = 2;
@@ -8163,9 +8194,6 @@ elif st.session_state.pantalla == "dia":
             ctx.restore();
         }
 
-        // ==========================================
-        // ESCENA DE HORNO Y CENA ACOGEDORA CON EL BUHITO
-        // ==========================================
         function drawOvenScene() {
             const heatRatio = bakeProgress / 100;
             const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -8221,7 +8249,6 @@ elif st.session_state.pantalla == "dia":
         }
 
         function drawCozyDinnerScene() {
-            // Fondo cálido de cena romántica/acogedora
             const room = ctx.createLinearGradient(0, 0, 0, canvas.height);
             room.addColorStop(0, "#192E24");
             room.addColorStop(0.55, "#261A12");
@@ -8229,19 +8256,16 @@ elif st.session_state.pantalla == "dia":
             ctx.fillStyle = room;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Luz cálida de vela en el centro
             const candleGlow = ctx.createRadialGradient(330, 210, 12, 330, 210, 250);
             candleGlow.addColorStop(0, "rgba(255, 210, 120, 0.26)");
             candleGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
             ctx.fillStyle = candleGlow;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Buhito sentado al otro lado de la mesa
             const owlBounce = owlHappyTimer > 0 ? Math.sin(owlHappyTimer * 0.35) * 4 : Math.sin(timeTick * 0.04) * 1.5;
             ctx.save();
             ctx.translate(330, 118 + owlBounce);
 
-            // Cuerpo del buhito
             ctx.fillStyle = "#9B7EBD";
             ctx.strokeStyle = "#2E1F3D";
             ctx.lineWidth = 2.5;
@@ -8250,20 +8274,17 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Orejitas de pluma
             ctx.beginPath();
             ctx.moveTo(-24, -22); ctx.lineTo(-14, -42); ctx.lineTo(-4, -28);
             ctx.moveTo(24, -22); ctx.lineTo(14, -42); ctx.lineTo(4, -28);
             ctx.fill();
             ctx.stroke();
 
-            // Barriguita crema
             ctx.fillStyle = "#F5E8CE";
             ctx.beginPath();
             ctx.ellipse(0, 18, 21, 22, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Ojos grandes y tiernos
             ctx.fillStyle = "#FFFDF7";
             ctx.beginPath();
             ctx.arc(-11, -6, 9, 0, Math.PI * 2);
@@ -8276,7 +8297,6 @@ elif st.session_state.pantalla == "dia":
             ctx.arc(11, -6, 4.2, 0, Math.PI * 2);
             ctx.fill();
 
-            // Piquito
             ctx.fillStyle = "#F4A236";
             ctx.beginPath();
             ctx.moveTo(0, -1); ctx.lineTo(-6, 6); ctx.lineTo(6, 6);
@@ -8285,7 +8305,6 @@ elif st.session_state.pantalla == "dia":
 
             ctx.restore();
 
-            // Mesa de cena cálida en primer plano
             const tableGrad = ctx.createLinearGradient(0, 175, 0, canvas.height);
             tableGrad.addColorStop(0, "#5C3820");
             tableGrad.addColorStop(1, "#361E0F");
@@ -8302,7 +8321,6 @@ elif st.session_state.pantalla == "dia":
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // Velita encendida a la izquierda de la pizza
             const flicker = Math.sin(timeTick * 0.22) * 2;
             ctx.fillStyle = "#FFF5DC";
             ctx.fillRect(156, 232, 14, 24);
@@ -8311,14 +8329,12 @@ elif st.session_state.pantalla == "dia":
             ctx.ellipse(163, 223 + flicker * 0.4, 5, 9, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Pizza cortada en el centro de la mesa
             ctx.save();
             ctx.translate(330, 292);
             ctx.scale(1, 0.82);
             drawPizzaOnTable(0, 0, 96, 1, slicesEaten);
             ctx.restore();
 
-            // Corazoncitos flotantes al comer juntos
             for (let i = hearts.length - 1; i >= 0; i--) {
                 const h = hearts[i];
                 h.y += h.vy;
@@ -8337,9 +8353,6 @@ elif st.session_state.pantalla == "dia":
             }
         }
 
-        // ==========================================
-        // CONTROLES TÁCTILES / RATÓN
-        // ==========================================
         function getCanvasPos(e) {
             const rect = canvas.getBoundingClientRect();
             return {
@@ -8397,7 +8410,7 @@ elif st.session_state.pantalla == "dia":
             const dx = pos.x - DOUGH_CX;
             const dy = pos.y - DOUGH_CY;
             if (Math.hypot(dx, dy) <= 92) {
-                const tooClose = pepperonis.some(p => Math.hypot(p.x - dx, p.y - dy) < 25);
+                const tooClose = pepperonis.some(p => Math.hypot(p.x - dx, p.y - dy) < 22);
                 if (!tooClose) {
                     pepperonis.push({
                         x: dx,
@@ -8406,7 +8419,7 @@ elif st.session_state.pantalla == "dia":
                     });
                     updateHud();
                     if (pepperonis.length >= MAX_PEP) {
-                        setGuide("¡9 rodajas de pepperoni listas! Pulsa «Meter al horno →».");
+                        setGuide(`¡${MAX_PEP} rodajas de pepperoni listas! Pulsa «Meter al horno →».`);
                     }
                 }
             }
@@ -8422,7 +8435,7 @@ elif st.session_state.pantalla == "dia":
                     cutLines++;
                     updateHud();
                     if (cutLines >= TARGET_CUTS) {
-                        setGuide("¡Pizza cortada en 6 porciones listas para compartir! Pulsa «Servir cena con el buhito →».");
+                        setGuide("¡Pizza cortada en 6 porciones! Pulsa «Servir cena con el buhito →».");
                     } else {
                         setGuide(`Corte ${cutLines}/${TARGET_CUTS} hecho con el cortapizzas. ¡Haz otro corte!`);
                     }
@@ -8470,7 +8483,7 @@ elif st.session_state.pantalla == "dia":
                         kneadProgress = Math.min(100, kneadProgress + moveDist * 0.16);
                         updateHud();
                         if (kneadProgress >= 100) {
-                            setGuide("¡Masa formada y estirada desde cero! Pulsa «Untar salsa →».");
+                            setGuide("¡Masa formada y estirada! Pulsa «Untar salsa →».");
                         }
                     }
                 }
@@ -8553,7 +8566,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia14, height=860, scrolling=False)
+        st.components.v1.html(html_dia14, height=940, scrolling=False)
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
