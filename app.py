@@ -7455,10 +7455,10 @@ elif st.session_state.pantalla == "dia":
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 14: NUESTRA CENA DE PIZZA
+            DÍA 14: PIZZAAA
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Haz la masa desde cero, ármala con calma, fornala, córtala y disfrútenla juntos en una cena acogedora.
+            Es hora de que por fin me cocines una pizza. PD: no se que ingredientes lleva la masa, ahí te puse varios.
         </p>
         """, unsafe_allow_html=True)
 
@@ -7626,7 +7626,7 @@ elif st.session_state.pantalla == "dia":
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="step-badge" id="stepBadge">1 · MASA DESDE CERO</span>
+                <span class="step-badge" id="stepBadge">1 · MASA</span>
                 <span id="hudProgress">Progreso: <b>0%</b></span>
                 <span id="hudExtra">Base: <b>Vacía al inicio</b></span>
             </div>
@@ -7649,12 +7649,12 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="finish-card" id="finishCard">
-                <h3>¡Qué bonita cena compartieron!</h3>
+                <h3>¡Qué buena pizza!</h3>
                 <p id="finishSummary">
-                    Prepararon la pizza desde cero, la cortaron juntos y disfrutaron de cada rebanada con calma.
+                    Se que pronto llegará el día donde cocinemos juntos una pizza, mi amor.
                 </p>
                 <p style="font-style:italic; color:#762D3D; margin-bottom:0;">
-                    Vale oficial del Día 14: una pizza compartida juntos en la vida real cuando nos veamos.
+                    Por el momnento debemos compartir una pizza cuando nos veamos.
                 </p>
             </div>
         </div>
@@ -7687,7 +7687,7 @@ elif st.session_state.pantalla == "dia":
         let cheeseProgress = 0;
         let cheeseShreds = [];
 
-        const MAX_PEP = 9;
+        const MAX_PEP = 15;
         let pepperonis = [];
 
         let bakeProgress = 0;
@@ -7785,7 +7785,7 @@ elif st.session_state.pantalla == "dia":
             } else if (stage === "cheese" && cheeseProgress >= 100) {
                 stage = "pepperoni";
                 updateHud();
-                setGuide("Toca o arrastra sobre la pizza para poner 9 rodajas de pepperoni.");
+                setGuide("Toca o arrastra sobre la pizza para poner rodajas de pepperoni.");
             } else if (stage === "pepperoni" && pepperonis.length >= MAX_PEP) {
                 stage = "baking";
                 bakeProgress = 0;
