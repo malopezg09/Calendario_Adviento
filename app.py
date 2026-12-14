@@ -7449,16 +7449,16 @@ elif st.session_state.pantalla == "dia":
 
 #------------------------------
 # =========================
-    # DÍA 14 - PIZZERÍA COMPLETA + HORNO ANIMADO + REPARTO EN MOTO AL BUHITO
+    # DÍA 14 - PIZZERÍA TRANQUILA + HORNO + PASEO EN MOTO AL BUHITO
     # =========================
     elif dia == 14:
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 14: PIZZERÍA EXPRESS PARA EL BUHITO
+            DÍA 14: PIZZERÍA TRANQUILA PARA EL BUHITO
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Prepara la pizza desde cero, hornéala y llévala en moto esquivando obstáculos hasta la casita del buhito.
+            Sin prisas: arma tu pizza con calma, hornéala y da un paseo en moto hasta la casita del buhito.
         </p>
         """, unsafe_allow_html=True)
 
@@ -7536,7 +7536,7 @@ elif st.session_state.pantalla == "dia":
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                background: rgba(14, 29, 23, 0.62);
+                background: rgba(14, 29, 23, 0.58);
                 backdrop-filter: blur(2px);
                 padding: 16px;
                 z-index: 8;
@@ -7551,7 +7551,7 @@ elif st.session_state.pantalla == "dia":
                 border: 2px solid #C9A96A;
                 border-radius: 16px;
                 padding: 20px 22px;
-                max-width: 390px;
+                max-width: 395px;
                 box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
             }
 
@@ -7565,7 +7565,7 @@ elif st.session_state.pantalla == "dia":
                 margin: 0 0 14px;
                 color: #F1E8D5;
                 font-size: 14px;
-                line-height: 1.5;
+                line-height: 1.55;
             }
 
             .btn-main {
@@ -7602,14 +7602,14 @@ elif st.session_state.pantalla == "dia":
             }
 
             .lane-btn {
-                width: 118px;
+                width: 122px;
                 height: 48px;
                 background: #223B30;
                 color: #F1E8D5;
                 border: 1.5px solid #C9A96A;
                 border-radius: 12px;
                 font-family: Georgia, serif;
-                font-size: 16px;
+                font-size: 15px;
                 font-weight: bold;
                 cursor: pointer;
                 touch-action: manipulation;
@@ -7673,20 +7673,19 @@ elif st.session_state.pantalla == "dia":
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="phase-pill" id="phasePill">LISTO PARA EMPEZAR</span>
-                <span id="hudStatLeft">🍕 Ingredientes: <b>0 / 10</b></span>
-                <span id="hudStatRight">🛣️ Distancia: <b>0%</b></span>
+                <span class="phase-pill" id="phasePill">PIZZERÍA TRANQUILA</span>
+                <span id="hudStatLeft">🍕 Ingredientes: <b>0 / 8</b></span>
+                <span id="hudStatRight">✨ Extras: <b>0</b></span>
             </div>
 
             <div class="canvas-shell">
                 <canvas id="gameCanvas" width="660" height="420"></canvas>
 
-                <!-- Superposición de botones de transición entre etapas -->
                 <div class="center-cta" id="ctaOverlay">
                     <div class="cta-card">
-                        <h3 id="ctaTitle">¿Listo para abrir la pizzería?</h3>
+                        <h3 id="ctaTitle">¿Empezamos la pizza?</h3>
                         <p id="ctaDesc">
-                            Atrapa 10 ingredientes frescos para armar la pizza del buhito y evita las cosas raras.
+                            Tómate tu tiempo para atrapar 8 ingredientes ricos. Todo va a paso tranquilo y divertido.
                         </p>
                         <button class="btn-main" type="button" id="ctaButton" onclick="handleCtaClick()">
                             🍕 Iniciar pizza
@@ -7701,20 +7700,20 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="status-box" id="statusBox">
-                Presiona «Iniciar pizza» cuando estés listo para cocinar.
+                Presiona «Iniciar pizza» cuando quieras empezar sin prisas.
             </div>
 
             <div class="reward-card" id="rewardCard">
                 <div style="font-size:36px;">🛵🍕🦉♥</div>
-                <h3>¡Pizza entregada en la puerta del buhito!</h3>
+                <h3>¡El buhito ya tiene su pizza!</h3>
                 <p id="finalSummary">
-                    Llegaste con la pizza calientita hasta su casita después de esquivar todos los obstáculos.
+                    Llegaste con calma y estilo hasta la casita del buhito.
                 </p>
                 <p style="font-style:italic; color:#762D3D; margin-bottom:8px;">
                     Vale oficial del Día 14: una pizza de verdad compartida juntos cuando nos veamos.
                 </p>
                 <button class="btn-main" type="button" onclick="resetFullGame()">
-                    ↻ Jugar otra vez
+                    ↻ Preparar otra pizza
                 </button>
             </div>
         </div>
@@ -7723,43 +7722,62 @@ elif st.session_state.pantalla == "dia":
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
 
-        // Etapas:
         // "idle" -> "catch" -> "ready_bake" -> "baking" -> "ready_deliver" -> "moto" -> "arrived"
         let stage = "idle";
+        let animClock = 0;
 
-        // --- ETAPA 1: ATRAPAR INGREDIENTES ---
-        const TARGET_INGREDIENTS = 10;
+        // --- ETAPA 1: ATRAPAR INGREDIENTES CON CALMA ---
+        const TARGET_INGREDIENTS = 8;
         const GOOD_TYPES = ["pepperoni", "queso", "champi", "albahaca", "aceituna"];
         const BAD_TYPES = ["calcetin", "sardina"];
 
+        const GOOD_QUIPS = {
+            pepperoni: "¡Uff, rodaja de pepperoni directo a la masa!",
+            queso: "¡Qué delicia! Un trocito de queso extra.",
+            champi: "¡Champiñón fresquito acomodado con estilo!",
+            albahaca: "¡Toque de albahaca para que huela increíble!",
+            aceituna: "¡Aceituna lista! Cada vez se ve más rica."
+        };
+
+        const BAD_QUIPS = {
+            calcetin: "¡Jajaja! Cayó un calcetín perdido, ni modo, seguimos tranquilos.",
+            sardina: "¡Guácala, una lata de sardinas! Mejor la dejamos pasar."
+        };
+
         let caughtToppings = [];
         let falling = [];
+        let popups = [];
         let spawnTick = 0;
         let trayX = 330;
         const trayY = 368;
-        const trayW = 114;
+        const trayW = 124;
         let keys = {};
 
-        // --- ETAPA 2: ANIMACIÓN DE HORNO ---
+        // --- ETAPA 2: HORNO PAUSADO Y DETALLADO ---
         let bakeFrame = 0;
-        const BAKE_TOTAL_FRAMES = 220; // ~3.6 segundos de animación clara
+        const BAKE_TOTAL_FRAMES = 320; // ~5.3 segundos tranquilos para disfrutar la escena
 
-        // --- ETAPA 3: ENTREGA EN MOTO HASTA LA CASA ---
+        // --- ETAPA 3: PASEO EN MOTO SUAVE CON EXTRAS Y OBSTÁCULOS ---
         const LANES = [195, 330, 465];
         let motoLane = 1;
         let motoX = LANES[1];
-        const motoY = 335;
+        const motoY = 334;
         let roadOffset = 0;
         let distance = 0;
-        const TARGET_DISTANCE = 1500;
-        let motoSpeed = 5.4;
-        let obstacles = [];
-        let obstacleTick = 0;
+        const TARGET_DISTANCE = 1800;
+        const motoSpeed = 2.75; // Velocidad suave y cómoda
+        let roadItems = [];
+        let roadTick = 0;
         let bumpTimer = 0;
+        let bonusStars = 0;
         let hitsCount = 0;
 
         function setStatus(txt) {
             document.getElementById("statusBox").textContent = txt;
+        }
+
+        function addPopup(x, y, txt, color = "#F1D477") {
+            popups.push({ x, y, txt, color, alpha: 1, vy: -0.9 });
         }
 
         function showCta(title, desc, btnText) {
@@ -7781,17 +7799,17 @@ elif st.session_state.pantalla == "dia":
             if (stage === "idle" || stage === "catch" || stage === "ready_bake") {
                 pill.textContent = "ETAPA 1 · ARMAR PIZZA";
                 left.innerHTML = `🍕 Ingredientes: <b>${caughtToppings.length} / ${TARGET_INGREDIENTS}</b>`;
-                right.innerHTML = `👨‍🍳 Estado: <b>${caughtToppings.length >= TARGET_INGREDIENTS ? "Lista para hornear" : "Preparando"}</b>`;
+                right.innerHTML = `👨‍🍳 Ritmo: <b>Tranquilo</b>`;
             } else if (stage === "baking" || stage === "ready_deliver") {
                 const pct = Math.min(100, Math.round((bakeFrame / BAKE_TOTAL_FRAMES) * 100));
                 pill.textContent = "ETAPA 2 · HORNO";
-                left.innerHTML = `🔥 Horneado: <b>${pct}%</b>`;
-                right.innerHTML = `🍕 Pizza: <b>${stage === "ready_deliver" ? "Dorada y lista" : "En el horno"}</b>`;
+                left.innerHTML = `🔥 Horneando: <b>${pct}%</b>`;
+                right.innerHTML = `🧀 Queso: <b>${pct > 60 ? "Derretido" : "Entrando en calor"}</b>`;
             } else {
                 const distPct = Math.min(100, Math.round((distance / TARGET_DISTANCE) * 100));
-                pill.textContent = "ETAPA 3 · REPARTO EN MOTO";
-                left.innerHTML = `🛵 Choques: <b>${hitsCount}</b>`;
-                right.innerHTML = `🏠 Camino a casa: <b>${distPct}%</b>`;
+                pill.textContent = "ETAPA 3 · PASEO EN MOTO";
+                left.innerHTML = `🏠 Casita del buhito: <b>${distPct}%</b>`;
+                right.innerHTML = `⭐ Estrellitas: <b>${bonusStars}</b>`;
             }
         }
 
@@ -7800,29 +7818,32 @@ elif st.session_state.pantalla == "dia":
                 stage = "catch";
                 caughtToppings = [];
                 falling = [];
+                popups = [];
                 spawnTick = 0;
                 hideCta();
                 updateHud();
-                setStatus("Mueve la masa (ratón, dedo o flechas ◀ ▶) para atrapar 10 ingredientes buenos.");
+                setStatus("Mueve la masa con el ratón, el dedo o las flechas ◀ ▶ para atrapar 8 ingredientes.");
             } else if (stage === "ready_bake") {
                 stage = "baking";
                 bakeFrame = 0;
                 hideCta();
                 updateHud();
-                setStatus("Presionando botón de encendido y metiendo la pizza al horno...");
+                setStatus("Apretando el botón del horno y deslizando la pizza con calma...");
             } else if (stage === "ready_deliver") {
                 stage = "moto";
                 motoLane = 1;
                 motoX = LANES[1];
                 distance = 0;
-                obstacles = [];
-                obstacleTick = 0;
+                roadItems = [];
+                popups = [];
+                roadTick = 0;
                 bumpTimer = 0;
+                bonusStars = 0;
                 hitsCount = 0;
                 hideCta();
                 document.getElementById("laneControls").classList.add("show");
                 updateHud();
-                setStatus("¡Acelera! Esquiva los conos, baches y charcos con ◀ ▶ hasta llegar a la casita del buhito.");
+                setStatus("¡Paseo en moto! Recoge estrellitas ⭐ y esquiva conos o baches con calma hasta la casita.");
             }
         }
 
@@ -7830,24 +7851,26 @@ elif st.session_state.pantalla == "dia":
             stage = "idle";
             caughtToppings = [];
             falling = [];
+            popups = [];
             bakeFrame = 0;
             distance = 0;
-            obstacles = [];
-            hitsCount = 0;
+            roadItems = [];
             bumpTimer = 0;
+            bonusStars = 0;
+            hitsCount = 0;
             document.getElementById("laneControls").classList.remove("show");
             document.getElementById("rewardCard").classList.remove("show");
             updateHud();
             showCta(
-                "¿Listo para abrir la pizzería?",
-                "Atrapa 10 ingredientes frescos para armar la pizza del buhito y evita las cosas raras.",
+                "¿Empezamos la pizza?",
+                "Tómate tu tiempo para atrapar 8 ingredientes ricos. Todo va a paso tranquilo y divertido.",
                 "🍕 Iniciar pizza"
             );
-            setStatus("Presiona «Iniciar pizza» cuando estés listo para cocinar.");
+            setStatus("Presiona «Iniciar pizza» cuando quieras empezar sin prisas.");
         }
 
         // ==========================================
-        // DIBUJO DE INGREDIENTES ILUSTRADOS (SIN EMOJIS)
+        // ILUSTRACIONES DE INGREDIENTES (SIN EMOJIS)
         // ==========================================
         function drawIngredientArt(type, x, y, scale = 1) {
             ctx.save();
@@ -7886,13 +7909,11 @@ elif st.session_state.pantalla == "dia":
                 ctx.arc(5, 4, 2, 0, Math.PI * 2);
                 ctx.fill();
             } else if (type === "champi") {
-                // Tallo
                 ctx.fillStyle = "#E8DEC8";
                 ctx.strokeStyle = "#7D6B52";
                 ctx.lineWidth = 1.8;
                 ctx.fillRect(-5, 1, 10, 11);
                 ctx.strokeRect(-5, 1, 10, 11);
-                // Sombrero
                 ctx.fillStyle = "#C7B293";
                 ctx.beginPath();
                 ctx.arc(0, 2, 14, Math.PI, 0);
@@ -7924,7 +7945,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
                 ctx.fill();
             } else if (type === "calcetin") {
-                // Obstáculo malo: calcetín viejo
                 ctx.fillStyle = "#7A8278";
                 ctx.strokeStyle = "#383D37";
                 ctx.lineWidth = 2;
@@ -7939,7 +7959,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.lineTo(5, -9);
                 ctx.stroke();
             } else if (type === "sardina") {
-                // Obstáculo malo: lata abierta
                 ctx.fillStyle = "#8C9BA5";
                 ctx.strokeStyle = "#3E4A52";
                 ctx.lineWidth = 2;
@@ -7955,7 +7974,6 @@ elif st.session_state.pantalla == "dia":
         }
 
         function drawPizzaCircle(cx, cy, r, toppings, bakedLevel = 0) {
-            // Masa / corteza
             ctx.fillStyle = bakedLevel > 0.5 ? "#C98236" : "#E6B873";
             ctx.strokeStyle = "#6E431B";
             ctx.lineWidth = 3;
@@ -7964,53 +7982,71 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Salsa de tomate
             ctx.fillStyle = "#B83227";
             ctx.beginPath();
             ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2);
             ctx.fill();
 
-            // Queso base
             ctx.fillStyle = bakedLevel > 0.5 ? "#F7C948" : "#FFF1A8";
             ctx.beginPath();
             ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2);
             ctx.fill();
 
-            // Ingredientes atrapados encima
             const spots = [
-                [-0.36, -0.26], [0.34, -0.24], [0.0, -0.44],
-                [-0.40, 0.20], [0.36, 0.22], [0.0, 0.38],
-                [-0.18, -0.04], [0.20, 0.02], [-0.14, 0.24], [0.16, -0.32]
+                [-0.35, -0.25], [0.34, -0.22], [0.0, -0.42],
+                [-0.38, 0.22], [0.35, 0.24], [0.0, 0.38],
+                [-0.18, -0.04], [0.20, 0.04]
             ];
             toppings.slice(0, spots.length).forEach((t, idx) => {
                 const [sx, sy] = spots[idx];
-                drawIngredientArt(t, cx + sx * r, cy + sy * r, 0.52);
+                drawIngredientArt(t, cx + sx * r, cy + sy * r, 0.54);
             });
         }
 
+        function drawPopups() {
+            for (let i = popups.length - 1; i >= 0; i--) {
+                const p = popups[i];
+                p.y += p.vy;
+                p.alpha -= 0.014;
+                if (p.alpha <= 0) {
+                    popups.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.font = "bold 13px Georgia, serif";
+                ctx.textAlign = "center";
+                ctx.fillText(p.txt, p.x, p.y);
+                ctx.restore();
+            }
+        }
+
         // ==========================================
-        // ETAPA 1: LÓGICA Y DIBUJO DE ATRAPAR
+        // ETAPA 1: ATRAPAR INGREDIENTES DESPACIO
         // ==========================================
         function spawnFallingItem() {
-            const isBad = Math.random() < 0.27;
+            const isBad = Math.random() < 0.22;
             const pool = isBad ? BAD_TYPES : GOOD_TYPES;
             const kind = pool[Math.floor(Math.random() * pool.length)];
             falling.push({
                 kind,
                 bad: isBad,
-                x: 45 + Math.random() * (canvas.width - 90),
+                baseX: 60 + Math.random() * (canvas.width - 120),
+                x: 0,
                 y: -22,
-                vy: 2.3 + Math.random() * 1.4
+                vy: 1.25 + Math.random() * 0.65,
+                phase: Math.random() * Math.PI * 2
             });
         }
 
         function updateCatch() {
-            if (keys.left) trayX -= 6.5;
-            if (keys.right) trayX += 6.5;
+            if (keys.left) trayX -= 4.5;
+            if (keys.right) trayX += 4.5;
             trayX = Math.max(trayW / 2 + 12, Math.min(canvas.width - trayW / 2 - 12, trayX));
 
             spawnTick++;
-            if (spawnTick >= 30) {
+            if (spawnTick >= 54) {
                 spawnTick = 0;
                 spawnFallingItem();
             }
@@ -8018,34 +8054,29 @@ elif st.session_state.pantalla == "dia":
             for (let i = falling.length - 1; i >= 0; i--) {
                 const it = falling[i];
                 it.y += it.vy;
+                it.x = it.baseX + Math.sin(animClock * 0.04 + it.phase) * 14;
 
-                if (Math.abs(it.x - trayX) < trayW / 2 + 10 && it.y >= trayY - 18 && it.y <= trayY + 14) {
+                if (Math.abs(it.x - trayX) < trayW / 2 + 12 && it.y >= trayY - 18 && it.y <= trayY + 14) {
                     falling.splice(i, 1);
                     if (it.bad) {
-                        if (caughtToppings.length > 0) {
-                            caughtToppings.pop();
-                        }
-                        updateHud();
-                        setStatus(
-                            it.kind === "calcetin"
-                                ? "¡Uy! Cayó un calcetín y quitó 1 ingrediente. ¡Esquívalos!"
-                                : "¡Puaj! Una lata de sardinas cayó en la masa (-1 ingrediente)."
-                        );
+                        addPopup(it.x, trayY - 22, "¡Ups! Cosas raras no", "#FF9EA6");
+                        setStatus(BAD_QUIPS[it.kind]);
                     } else {
                         caughtToppings.push(it.kind);
                         updateHud();
-                        setStatus(`¡Ingrediente añadido! (${caughtToppings.length}/${TARGET_INGREDIENTS})`);
+                        addPopup(it.x, trayY - 22, "¡Rico! +1", "#F1D477");
+                        setStatus(GOOD_QUIPS[it.kind] + ` (${caughtToppings.length}/${TARGET_INGREDIENTS})`);
 
                         if (caughtToppings.length >= TARGET_INGREDIENTS) {
                             stage = "ready_bake";
                             falling = [];
                             updateHud();
                             showCta(
-                                "¡Pizza lista para el horno!",
-                                "Ya reuniste los 10 ingredientes. Presiona el botón para encender el horno y hornearla.",
+                                "¡Qué bien quedó armada!",
+                                "Ya tienes los 8 ingredientes. Presiona el botón para encender el horno y hornearla.",
                                 "🔥 Hornear"
                             );
-                            setStatus("¡Ingredientes completos! Pulsa «Hornear» para meter la pizza al horno.");
+                            setStatus("¡Lista para hornear! Presiona «Hornear» cuando quieras.");
                             return;
                         }
                     }
@@ -8059,11 +8090,9 @@ elif st.session_state.pantalla == "dia":
         }
 
         function drawCatchScene() {
-            // Fondo de cocina cálida
             ctx.fillStyle = "#172E24";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Azulejos suaves de fondo
             ctx.strokeStyle = "rgba(201, 169, 106, 0.08)";
             ctx.lineWidth = 1;
             for (let x = 0; x < canvas.width; x += 44) {
@@ -8073,19 +8102,17 @@ elif st.session_state.pantalla == "dia":
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // Vista previa de la pizza armándose arriba a la izquierda
             drawPizzaCircle(86, 82, 48, caughtToppings, 0);
             ctx.fillStyle = "#E8D5AE";
             ctx.font = "bold 12px Georgia, serif";
             ctx.textAlign = "center";
             ctx.fillText("Tu pizza", 86, 144);
 
-            // Ingredientes cayendo
             for (const it of falling) {
-                drawIngredientArt(it.kind, it.x, it.y, 1.05);
+                const ix = it.x || it.baseX;
+                drawIngredientArt(it.kind, ix, it.y, 1.05);
             }
 
-            // Base de masa / pala que mueve el jugador
             ctx.fillStyle = "#C9A96A";
             ctx.beginPath();
             ctx.roundRect(trayX - trayW / 2, trayY, trayW, 13, 6);
@@ -8098,23 +8125,34 @@ elif st.session_state.pantalla == "dia":
             ctx.strokeStyle = "#8C5828";
             ctx.lineWidth = 1.5;
             ctx.stroke();
+
+            drawPopups();
         }
 
         // ==========================================
-        // ETAPA 2: ANIMACIÓN DEL HORNO (PRESIONAR BOTÓN + METER PIZZA)
+        // ETAPA 2: ANIMACIÓN DEL HORNO CON CALMA
         // ==========================================
         function updateBaking() {
             bakeFrame++;
             updateHud();
+
+            if (bakeFrame === 35) {
+                setStatus("Presionando el interruptor del horno... ¡se enciende el calor!");
+            } else if (bakeFrame === 95) {
+                setStatus("Deslizando la pizza suavemente hacia la rejilla...");
+            } else if (bakeFrame === 190) {
+                setStatus("El quesito se está derritiendo y la orilla se dora bonito...");
+            }
+
             if (bakeFrame >= BAKE_TOTAL_FRAMES) {
                 stage = "ready_deliver";
                 updateHud();
                 showCta(
-                    "¡Pizza recién horneada!",
-                    "Huele delicioso y el queso está burbujeando. Ahora súbete a la moto y llévala hasta la casita del buhito.",
+                    "¡Pizza horneada a la perfección!",
+                    "El queso está burbujeando y huele riquísimo. Ahora súbete a la moto y llévala con el buhito.",
                     "🛵 Entregar"
                 );
-                setStatus("¡Listo! Presiona «Entregar» para salir en moto hacia la casa del buhito.");
+                setStatus("¡Ya está lista! Pulsa «Entregar» para dar el paseo en moto hasta la casita.");
             }
         }
 
@@ -8122,11 +8160,9 @@ elif st.session_state.pantalla == "dia":
             ctx.fillStyle = "#152920";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Mesón inferior
             ctx.fillStyle = "#4A2E20";
             ctx.fillRect(0, 345, canvas.width, 75);
 
-            // Cuerpo principal del horno grande centrado
             const ox = 205, oy = 68, ow = 290, oh = 277;
             ctx.fillStyle = "#243B31";
             ctx.strokeStyle = "#C9A96A";
@@ -8136,11 +8172,9 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Panel superior de control del horno
             ctx.fillStyle = "#112019";
             ctx.fillRect(ox + 14, oy + 14, ow - 28, 42);
 
-            // Perillas decorativas
             [ox + 45, ox + 85].forEach((kx) => {
                 ctx.fillStyle = "#C9A96A";
                 ctx.beginPath();
@@ -8148,10 +8182,9 @@ elif st.session_state.pantalla == "dia":
                 ctx.fill();
             });
 
-            // Botón de encendido del horno (se presiona en los primeros frames)
             const btnX = ox + 225, btnY = oy + 35;
-            const buttonPressed = bakeFrame >= 24;
-            const pressDepth = (bakeFrame >= 20 && bakeFrame <= 36) ? 3 : 0;
+            const buttonPressed = bakeFrame >= 36;
+            const pressDepth = (bakeFrame >= 30 && bakeFrame <= 48) ? 3 : 0;
 
             ctx.fillStyle = buttonPressed ? "#FF6B35" : "#641E28";
             ctx.strokeStyle = "#F1D477";
@@ -8166,19 +8199,16 @@ elif st.session_state.pantalla == "dia":
             ctx.textAlign = "center";
             ctx.fillText(buttonPressed ? "ON" : "PUSH", btnX, btnY + 3 + pressDepth);
 
-            // Cámara interior del horno
             const ix = ox + 24, iy = oy + 72, iw = ow - 48, ih = 180;
             ctx.fillStyle = "#0D1712";
             ctx.fillRect(ix, iy, iw, ih);
 
-            // Resplandor de calor naranja dentro del horno
             if (buttonPressed) {
-                const heatAlpha = 0.22 + 0.14 * Math.sin(bakeFrame * 0.18);
+                const heatAlpha = 0.20 + 0.12 * Math.sin(bakeFrame * 0.12);
                 ctx.fillStyle = `rgba(255, 115, 36, ${heatAlpha.toFixed(2)})`;
                 ctx.fillRect(ix, iy, iw, ih);
             }
 
-            // Rejilla del horno
             ctx.strokeStyle = "#806039";
             ctx.lineWidth = 3;
             ctx.beginPath();
@@ -8186,31 +8216,27 @@ elif st.session_state.pantalla == "dia":
             ctx.lineTo(ix + iw - 10, iy + 128);
             ctx.stroke();
 
-            // Movimiento de la pizza entrando con pala (frames 35 a 95)
             let pizzaX = ix + iw / 2;
             let pizzaY = iy + 114;
             let paddleX = -999;
 
-            if (bakeFrame < 35) {
+            if (bakeFrame < 50) {
                 pizzaX = 110;
                 pizzaY = 235;
                 paddleX = pizzaX;
-            } else if (bakeFrame < 90) {
-                const t = (bakeFrame - 35) / 55;
+            } else if (bakeFrame < 130) {
+                const t = (bakeFrame - 50) / 80;
                 const ease = 1 - Math.pow(1 - t, 3);
                 pizzaX = 110 + ease * ((ix + iw / 2) - 110);
                 pizzaY = 235 + ease * ((iy + 114) - 235);
                 paddleX = pizzaX;
-            } else if (bakeFrame < 120) {
-                // La pala se retira hacia la izquierda
-                const t = (bakeFrame - 90) / 30;
+            } else if (bakeFrame < 165) {
+                const t = (bakeFrame - 130) / 35;
                 paddleX = (ix + iw / 2) - t * 320;
             }
 
-            // Nivel de dorado progresivo
-            const bakedRatio = bakeFrame < 90 ? 0 : Math.min(1, (bakeFrame - 90) / (BAKE_TOTAL_FRAMES - 90));
+            const bakedRatio = bakeFrame < 130 ? 0 : Math.min(1, (bakeFrame - 130) / (BAKE_TOTAL_FRAMES - 130));
 
-            // Pala de madera si aún está metiendo la pizza
             if (paddleX > -120) {
                 ctx.fillStyle = "#B8844C";
                 ctx.fillRect(paddleX - 150, pizzaY + 6, 150, 7);
@@ -8219,20 +8245,18 @@ elif st.session_state.pantalla == "dia":
                 ctx.fill();
             }
 
-            // Pizza vista en perspectiva dentro del horno
             ctx.save();
             ctx.translate(pizzaX, pizzaY);
             ctx.scale(1, 0.36);
             drawPizzaCircle(0, 0, 44, caughtToppings, bakedRatio);
             ctx.restore();
 
-            // Vaporcito cuando ya está dorándose
-            if (bakedRatio > 0.45) {
+            if (bakedRatio > 0.35) {
                 ctx.strokeStyle = "rgba(255, 244, 214, 0.55)";
                 ctx.lineWidth = 2;
                 for (let s = -1; s <= 1; s++) {
                     const sx = pizzaX + s * 22;
-                    const wave = Math.sin(bakeFrame * 0.15 + s) * 4;
+                    const wave = Math.sin(bakeFrame * 0.1 + s) * 4;
                     ctx.beginPath();
                     ctx.moveTo(sx, pizzaY - 16);
                     ctx.quadraticCurveTo(sx + wave, pizzaY - 34, sx - wave, pizzaY - 50);
@@ -8240,8 +8264,7 @@ elif st.session_state.pantalla == "dia":
                 }
             }
 
-            // Puerta de cristal del horno (abierta mientras entra, cerrada mientras hornea)
-            const doorOpen = bakeFrame >= 28 && bakeFrame <= 115;
+            const doorOpen = bakeFrame >= 42 && bakeFrame <= 160;
             if (!doorOpen) {
                 ctx.fillStyle = "rgba(201, 232, 224, 0.12)";
                 ctx.strokeStyle = "#C9A96A";
@@ -8249,7 +8272,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.strokeRect(ix, iy, iw, ih);
                 ctx.fillRect(ix, iy, iw, ih);
             } else {
-                // Puerta abatida hacia abajo
                 ctx.fillStyle = "rgba(201, 232, 224, 0.22)";
                 ctx.strokeStyle = "#C9A96A";
                 ctx.lineWidth = 2.5;
@@ -8257,12 +8279,11 @@ elif st.session_state.pantalla == "dia":
                 ctx.strokeRect(ix, iy + ih, iw, 26);
             }
 
-            // Mano animada presionando el botón al inicio (frames 0 a 42)
-            if (bakeFrame <= 42) {
-                const handOffset = bakeFrame < 20
-                    ? (20 - bakeFrame) * 3.2
-                    : bakeFrame > 32
-                        ? (bakeFrame - 32) * 5
+            if (bakeFrame <= 56) {
+                const handOffset = bakeFrame < 28
+                    ? (28 - bakeFrame) * 2.5
+                    : bakeFrame > 44
+                        ? (bakeFrame - 44) * 4.5
                         : 0;
                 const hx = btnX + 18 + handOffset;
                 const hy = btnY + 14 + handOffset * 0.6;
@@ -8270,12 +8291,10 @@ elif st.session_state.pantalla == "dia":
                 ctx.fillStyle = "#F2A166";
                 ctx.strokeStyle = "#5A2812";
                 ctx.lineWidth = 2;
-                // Dedo índice apuntando al botón
                 ctx.beginPath();
                 ctx.roundRect(hx - 18, hy - 14, 22, 9, 4);
                 ctx.fill();
                 ctx.stroke();
-                // Palma
                 ctx.beginPath();
                 ctx.arc(hx + 6, hy - 6, 13, 0, Math.PI * 2);
                 ctx.fill();
@@ -8284,71 +8303,82 @@ elif st.session_state.pantalla == "dia":
         }
 
         // ==========================================
-        // ETAPA 3: ENTREGA EN MOTO ESQUIVANDO OBSTÁCULOS HASTA LA CASA
+        // ETAPA 3: PASEO EN MOTO SUAVE CON ESTRELLITAS Y OBSTÁCULOS
         // ==========================================
         function shiftLane(delta) {
             if (stage !== "moto") return;
             motoLane = Math.max(0, Math.min(2, motoLane + delta));
         }
 
-        function spawnRoadObstacle() {
+        function spawnRoadEntity() {
             const lane = Math.floor(Math.random() * 3);
-            const types = ["cono", "bache", "caja", "charco"];
-            const kind = types[Math.floor(Math.random() * types.length)];
-            obstacles.push({
-                lane,
-                x: LANES[lane],
-                y: -35,
-                kind,
-                hit: false
-            });
+            const isStar = Math.random() < 0.36;
+            if (isStar) {
+                roadItems.push({
+                    lane,
+                    x: LANES[lane],
+                    y: -35,
+                    kind: "estrella",
+                    collected: false
+                });
+            } else {
+                const obsTypes = ["cono", "bache", "charco"];
+                const kind = obsTypes[Math.floor(Math.random() * obsTypes.length)];
+                roadItems.push({
+                    lane,
+                    x: LANES[lane],
+                    y: -35,
+                    kind,
+                    hit: false
+                });
+            }
         }
 
         function updateMoto() {
-            const progress = distance / TARGET_DISTANCE;
-            const currentSpeed = motoSpeed + progress * 2.4;
-
-            roadOffset = (roadOffset + currentSpeed) % 48;
-            distance += currentSpeed * 0.45;
+            roadOffset = (roadOffset + motoSpeed) % 48;
+            distance += motoSpeed * 0.42;
             updateHud();
 
-            // Suavizar cambio de carril
             const targetX = LANES[motoLane];
-            motoX += (targetX - motoX) * 0.24;
+            motoX += (targetX - motoX) * 0.16;
 
             if (bumpTimer > 0) bumpTimer--;
 
-            // Generar obstáculos hasta poco antes de llegar a la casa
-            if (distance < TARGET_DISTANCE - 220) {
-                obstacleTick++;
-                const interval = Math.max(30, 52 - Math.floor(progress * 18));
-                if (obstacleTick >= interval) {
-                    obstacleTick = 0;
-                    spawnRoadObstacle();
+            if (distance < TARGET_DISTANCE - 250) {
+                roadTick++;
+                if (roadTick >= 66) { // Espaciado cómodo para esquivar sin estrés
+                    roadTick = 0;
+                    spawnRoadEntity();
                 }
             }
 
-            for (let i = obstacles.length - 1; i >= 0; i--) {
-                const ob = obstacles[i];
-                ob.y += currentSpeed;
+            for (let i = roadItems.length - 1; i >= 0; i--) {
+                const it = roadItems[i];
+                it.y += motoSpeed;
 
-                if (!ob.hit && Math.abs(ob.x - motoX) < 34 && Math.abs(ob.y - motoY) < 36) {
-                    ob.hit = true;
-                    hitsCount++;
-                    bumpTimer = 28;
-                    distance = Math.max(0, distance - 65);
-                    updateHud();
-                    const msgs = {
-                        cono: "¡Cuidado con el cono! La moto dio un saltito, sigue esquivando.",
-                        bache: "¡Bache en la calle! Sujeta bien la caja de pizza.",
-                        caja: "¡Esquiva las cajas sueltas en la vía!",
-                        charco: "¡Splash! Pasaste por un charco, acelera de nuevo."
-                    };
-                    setStatus(msgs[ob.kind]);
+                if (it.kind === "estrella") {
+                    if (!it.collected && Math.abs(it.x - motoX) < 34 && Math.abs(it.y - motoY) < 34) {
+                        it.collected = true;
+                        bonusStars++;
+                        updateHud();
+                        addPopup(motoX, motoY - 36, "¡Estrellita extra! ⭐", "#F1D477");
+                        setStatus(`¡Atrapaste una estrellita! Llevas ${bonusStars} en el paseo.`);
+                        roadItems.splice(i, 1);
+                        continue;
+                    }
+                } else {
+                    if (!it.hit && Math.abs(it.x - motoX) < 32 && Math.abs(it.y - motoY) < 34) {
+                        it.hit = true;
+                        hitsCount++;
+                        bumpTimer = 24;
+                        updateHud();
+                        addPopup(motoX, motoY - 36, "¡Bachecito! Sin prisa", "#FFD180");
+                        setStatus("¡Pasaste por un bachecito! La moto sigue firme, vamos tranquilos.");
+                    }
                 }
 
-                if (ob.y > canvas.height + 50) {
-                    obstacles.splice(i, 1);
+                if (it.y > canvas.height + 50) {
+                    roadItems.splice(i, 1);
                 }
             }
 
@@ -8357,12 +8387,32 @@ elif st.session_state.pantalla == "dia":
                 document.getElementById("laneControls").classList.remove("show");
                 updateHud();
                 document.getElementById("finalSummary").textContent =
-                    hitsCount === 0
-                        ? "¡Conducción impecable! Llegaste sin un solo tropiezo con la pizza perfecta hasta la puerta del buhito."
-                        : `Esquivaste el tráfico y llegaste hasta la casita del buhito (con ${hitsCount} ${hitsCount === 1 ? "bache" : "baches"} en el camino, ¡pero la pizza sobrevivió!).`;
+                    `Llegaste hasta la casita del buhito con la pizza calientita y recogiste ${bonusStars} ${bonusStars === 1 ? "estrellita" : "estrellitas"} en el camino.`;
                 document.getElementById("rewardCard").classList.add("show");
-                setStatus("¡Llegaste a la casita del buhito! Entrega completada.");
+                setStatus("¡Llegaste a la casita del buhito! Qué bonito paseo.");
             }
+        }
+
+        function drawStarBonus(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(Math.sin(animClock * 0.06) * 0.15);
+            ctx.fillStyle = "#F1D477";
+            ctx.strokeStyle = "#8C621E";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const rad = i % 2 === 0 ? 15 : 7;
+                const ang = (i * Math.PI) / 5 - Math.PI / 2;
+                const px = Math.cos(ang) * rad;
+                const py = Math.sin(ang) * rad;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
         }
 
         function drawObstacle(ob) {
@@ -8374,37 +8424,28 @@ elif st.session_state.pantalla == "dia":
                 ctx.strokeStyle = "#5C2408";
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.moveTo(0, -18);
-                ctx.lineTo(-14, 14);
-                ctx.lineTo(14, 14);
+                ctx.moveTo(0, -17);
+                ctx.lineTo(-13, 13);
+                ctx.lineTo(13, 13);
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
                 ctx.fillStyle = "#FFF8E7";
-                ctx.fillRect(-7, -3, 14, 5);
+                ctx.fillRect(-6, -3, 12, 4.5);
             } else if (ob.kind === "bache") {
                 ctx.fillStyle = "#181C1A";
                 ctx.strokeStyle = "#525C57";
                 ctx.lineWidth = 2.5;
                 ctx.beginPath();
-                ctx.ellipse(0, 0, 24, 13, 0, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, 23, 12, 0, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.stroke();
-            } else if (ob.kind === "caja") {
-                ctx.fillStyle = "#B88246";
-                ctx.strokeStyle = "#593918";
-                ctx.lineWidth = 2;
-                ctx.fillRect(-16, -14, 32, 28);
-                ctx.strokeRect(-16, -14, 32, 28);
-                ctx.beginPath();
-                ctx.moveTo(-16, 0); ctx.lineTo(16, 0);
                 ctx.stroke();
             } else if (ob.kind === "charco") {
                 ctx.fillStyle = "#2E6F85";
                 ctx.strokeStyle = "#79C2D9";
                 ctx.lineWidth = 1.8;
                 ctx.beginPath();
-                ctx.ellipse(0, 0, 25, 12, 0.15, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, 24, 11, 0.15, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
             }
@@ -8416,18 +8457,15 @@ elif st.session_state.pantalla == "dia":
             ctx.save();
             ctx.translate(330, yPos);
 
-            // Jardín / entrada de la casita
             ctx.fillStyle = "#2A543B";
             ctx.fillRect(-205, -75, 410, 95);
 
-            // Cuerpo de la casita acogedora
             ctx.fillStyle = "#F1E3C6";
             ctx.strokeStyle = "#6E472B";
             ctx.lineWidth = 3;
             ctx.fillRect(-75, -62, 150, 74);
             ctx.strokeRect(-75, -62, 150, 74);
 
-            // Techo a dos aguas
             ctx.fillStyle = "#7A2835";
             ctx.beginPath();
             ctx.moveTo(-92, -60);
@@ -8437,16 +8475,13 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Puerta abierta
             ctx.fillStyle = "#4A2C18";
             ctx.fillRect(-16, -34, 32, 46);
 
-            // Ventanitas iluminadas
             ctx.fillStyle = "#FFD86B";
             ctx.fillRect(-56, -42, 24, 22);
             ctx.fillRect(32, -42, 24, 22);
 
-            // Buhito esperando feliz frente a la puerta
             ctx.fillStyle = "#9B7EBD";
             ctx.beginPath();
             ctx.ellipse(38, -2, 15, 17, 0, 0, Math.PI * 2);
@@ -8469,22 +8504,20 @@ elif st.session_state.pantalla == "dia":
         }
 
         function drawDeliveryMoto(x, y) {
-            const shake = bumpTimer > 0 ? Math.sin(bumpTimer * 1.1) * 5 : 0;
+            const shake = bumpTimer > 0 ? Math.sin(bumpTimer * 0.9) * 4 : 0;
+            const sway = Math.sin(animClock * 0.08) * 1.2;
             ctx.save();
-            ctx.translate(x + shake, y);
+            ctx.translate(x + shake, y + sway);
 
-            // Sombra en el asfalto
             ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
             ctx.beginPath();
             ctx.ellipse(0, 26, 20, 8, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Llanta trasera y delantera
             ctx.fillStyle = "#181A1B";
             ctx.fillRect(-7, 12, 14, 18);
             ctx.fillRect(-6, -32, 12, 14);
 
-            // Carrocería de la moto roja de reparto
             ctx.fillStyle = "#A82834";
             ctx.strokeStyle = "#F1D477";
             ctx.lineWidth = 2;
@@ -8493,7 +8526,6 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Manubrio
             ctx.strokeStyle = "#E8D5AE";
             ctx.lineWidth = 3.5;
             ctx.beginPath();
@@ -8501,24 +8533,20 @@ elif st.session_state.pantalla == "dia":
             ctx.lineTo(20, -18);
             ctx.stroke();
 
-            // Luz delantera
             ctx.fillStyle = "#FFF3B0";
             ctx.beginPath();
             ctx.arc(0, -25, 4.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // Zorrito repartidor con casco
             ctx.fillStyle = "#F28544";
             ctx.beginPath();
             ctx.arc(0, -6, 11, 0, Math.PI * 2);
             ctx.fill();
-            // Casco dorado/crema
             ctx.fillStyle = "#F5E8D3";
             ctx.beginPath();
             ctx.arc(0, -7, 11.5, Math.PI, 0);
             ctx.fill();
 
-            // Caja térmica de pizza atrás
             ctx.fillStyle = "#F7E7CE";
             ctx.strokeStyle = "#8C2D38";
             ctx.lineWidth = 2;
@@ -8533,13 +8561,11 @@ elif st.session_state.pantalla == "dia":
         }
 
         function drawMotoScene() {
-            // Pasto a los lados de la carretera
             ctx.fillStyle = "#1A3829";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Árboles decorativos pasando a los lados
             for (let i = 0; i < 6; i++) {
-                const ty = ((i * 85 + roadOffset * 1.8) % 480) - 30;
+                const ty = ((i * 85 + roadOffset * 1.6) % 480) - 30;
                 [65, 595].forEach((tx) => {
                     ctx.fillStyle = "#28593E";
                     ctx.beginPath();
@@ -8548,16 +8574,13 @@ elif st.session_state.pantalla == "dia":
                 });
             }
 
-            // Carretera de 3 carriles
             ctx.fillStyle = "#2A3033";
             ctx.fillRect(125, 0, 410, canvas.height);
 
-            // Bordes dorado-crema de la carretera
             ctx.fillStyle = "#C9A96A";
             ctx.fillRect(121, 0, 6, canvas.height);
             ctx.fillRect(533, 0, 6, canvas.height);
 
-            // Líneas punteadas entre carriles
             ctx.strokeStyle = "rgba(241, 232, 213, 0.55)";
             ctx.lineWidth = 3;
             ctx.setLineDash([22, 26]);
@@ -8570,24 +8593,23 @@ elif st.session_state.pantalla == "dia":
             });
             ctx.setLineDash([]);
 
-            // Casita del buhito apareciendo al acercarse al final
             const remaining = TARGET_DISTANCE - distance;
             if (remaining < 240) {
                 const houseY = 120 - remaining * 0.85;
                 drawOwlHouseAtTop(houseY);
             }
 
-            // Obstáculos en la vía
-            for (const ob of obstacles) {
-                drawObstacle(ob);
+            for (const it of roadItems) {
+                if (it.kind === "estrella") drawStarBonus(it.x, it.y);
+                else drawObstacle(it);
             }
 
-            // Moto repartidora
             drawDeliveryMoto(motoX, motoY);
+            drawPopups();
         }
 
         // ==========================================
-        // CONTROLES DE TECLADO Y PUNTERO
+        // CONTROLES
         // ==========================================
         canvas.addEventListener("pointermove", (e) => {
             if (stage === "catch") {
@@ -8625,10 +8647,8 @@ elif st.session_state.pantalla == "dia":
             if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
         });
 
-        // ==========================================
-        // BUCLE PRINCIPAL
-        // ==========================================
         function loop() {
+            animClock++;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             if (stage === "idle") {
