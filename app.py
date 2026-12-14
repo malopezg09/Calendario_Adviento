@@ -7449,16 +7449,16 @@ elif st.session_state.pantalla == "dia":
 
 #------------------------------
     # =========================
-    # DÍA 14 - MÁQUINA DE GARRA DE PELUCHES CON MONEDAS
+    # DÍA 14 - SELLOS MISTERIOSOS (CON SORPRESAS Y FALLOS GRACIOSOS)
     # =========================
     elif dia == 14:
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 14: MÁQUINA DE PELUCHES
+            DÍA 14: SELLOS MISTERIOSOS
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Mete una moneda dorada en la ranura, apunta la garra y atrapa peluches con sorpresas.
+            Toca o rasca cada sello a tu ritmo: algunos esconden sorpresas o retos, y en otros... bueno, puede fallar.
         </p>
         """, unsafe_allow_html=True)
 
@@ -7495,7 +7495,7 @@ elif st.session_state.pantalla == "dia":
                 border: 2px solid #C9A96A;
                 border-radius: 12px;
                 padding: 10px 14px;
-                margin-bottom: 10px;
+                margin-bottom: 12px;
                 font-size: 13.5px;
                 color: #E8D5AE;
             }
@@ -7507,611 +7507,378 @@ elif st.session_state.pantalla == "dia":
                 padding: 4px 12px;
             }
 
-            .canvas-shell {
-                position: relative;
-                max-width: 560px;
+            .board {
+                max-width: 540px;
                 margin: 0 auto;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+                background: linear-gradient(155deg, #1E362B, #13251D);
                 border: 2.5px solid #C9A96A;
                 border-radius: 16px;
+                padding: 14px;
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+            }
+
+            .stamp-slot {
+                position: relative;
+                min-height: 112px;
+                border-radius: 13px;
+                border: 1.5px solid #806039;
+                background: #11221A;
                 overflow: hidden;
-                background: #12261E;
-                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 8px;
             }
 
-            canvas {
-                display: block;
+            .reveal-box {
                 width: 100%;
-                height: auto;
-                cursor: pointer;
-                touch-action: none;
-            }
-
-            .controls-row {
-                max-width: 560px;
-                margin: 10px auto 6px;
+                height: 100%;
+                min-height: 94px;
+                border-radius: 10px;
+                padding: 8px 6px;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                gap: 8px;
-            }
-
-            .coin-row {
-                display: flex;
                 justify-content: center;
-                flex-wrap: wrap;
-                gap: 8px;
+                gap: 4px;
             }
 
-            .pad-row {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 10px;
-                flex-wrap: wrap;
-            }
-
-            .btn-ui {
-                background: #20392D;
-                color: #F1E8D5;
+            .reveal-box.win {
+                background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
+                color: #20392D;
                 border: 1.5px solid #C9A96A;
-                border-radius: 11px;
-                padding: 10px 15px;
-                font-family: Georgia, serif;
-                font-size: 14px;
+            }
+
+            .reveal-box.fail {
+                background: linear-gradient(155deg, #3B1B22, #251015);
+                color: #F5D5DC;
+                border: 1.5px solid #9E4758;
+            }
+
+            .reveal-badge {
+                font-size: 10px;
+                letter-spacing: 0.8px;
                 font-weight: bold;
+                text-transform: uppercase;
+                opacity: 0.85;
+            }
+
+            .reveal-title {
+                font-size: 13px;
+                font-weight: bold;
+                line-height: 1.25;
+            }
+
+            .reveal-sub {
+                font-size: 11.5px;
+                line-height: 1.35;
+            }
+
+            .seal-cover {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(145deg, #641E28, #47131B);
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
                 cursor: pointer;
-                transition: background 0.15s ease, transform 0.1s ease;
+                transition: transform 0.14s ease, opacity 0.25s ease;
             }
 
-            .btn-ui:hover:not(:disabled) {
-                background: #2E5241;
-                transform: translateY(-1px);
+            .seal-cover:hover {
+                transform: scale(1.02);
             }
 
-            .btn-ui:disabled {
-                opacity: 0.42;
-                cursor: not-allowed;
+            .seal-cover.opened {
+                opacity: 0;
+                pointer-events: none;
             }
 
-            .btn-coin {
-                background: #641E28;
-                color: #F5E8D3;
-            }
-
-            .btn-coin:hover:not(:disabled) {
-                background: #842D38;
-            }
-
-            .btn-drop {
-                background: #C9A96A;
-                color: #142A21;
-                border-color: #FFF5DC;
-                padding: 10px 20px;
-            }
-
-            .btn-drop:hover:not(:disabled) {
-                background: #DEC185;
-            }
-
-            .status-box {
-                max-width: 560px;
-                margin: 8px auto 0;
-                min-height: 42px;
+            .seal-ring {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                border: 2px dashed #E8D5AE;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background: #20392D;
-                border: 1.5px solid #C9A96A;
-                border-radius: 12px;
-                padding: 8px 14px;
-                font-size: 13.5px;
-                line-height: 1.45;
-                color: #F1E8D5;
+                font-size: 16px;
+                font-weight: bold;
+                color: #F5E8D3;
+                background: rgba(201, 169, 106, 0.14);
             }
 
-            .prize-card {
+            .seal-label {
+                font-size: 11px;
+                color: #E8D5AE;
+                letter-spacing: 0.5px;
+            }
+
+            .detail-panel {
                 display: none;
-                max-width: 560px;
+                max-width: 540px;
                 margin: 12px auto 0;
                 background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
                 color: #20392D;
                 border: 2px solid #C9A96A;
-                border-radius: 16px;
-                padding: 18px 16px;
-                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
-                animation: popPrize 0.3s ease;
+                border-radius: 15px;
+                padding: 16px 18px;
+                box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+                animation: fadePop 0.25s ease;
             }
 
-            .prize-card.show {
+            .detail-panel.show {
                 display: block;
             }
 
-            @keyframes popPrize {
-                from { opacity: 0; transform: translateY(8px); }
+            .detail-panel.fail-theme {
+                background: linear-gradient(155deg, #3A1A21, #230F14);
+                color: #F7DCE2;
+                border-color: #B55668;
+            }
+
+            @keyframes fadePop {
+                from { opacity: 0; transform: translateY(6px); }
                 to { opacity: 1; transform: translateY(0); }
             }
 
-            .prize-card h3 {
-                margin: 4px 0 6px;
-                color: #641E28;
-                font-size: 19px;
+            .detail-panel h3 {
+                margin: 0 0 6px;
+                font-size: 18px;
             }
 
-            .prize-card p {
-                margin: 0 0 10px;
-                color: #20392D;
+            .detail-panel p {
+                margin: 0;
                 font-size: 14.5px;
                 line-height: 1.55;
             }
 
-            .bag-strip {
-                max-width: 560px;
-                margin: 10px auto 0;
-                font-size: 13px;
-                color: #E8D5AE;
+            .actions-bar {
+                margin-top: 12px;
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .btn-reset {
+                background: #20392D;
+                color: #F1E8D5;
+                border: 1.5px solid #C9A96A;
+                border-radius: 11px;
+                padding: 9px 16px;
+                font-family: Georgia, serif;
+                font-size: 13.5px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: background 0.18s ease, transform 0.1s ease;
+            }
+
+            .btn-reset:hover {
+                background: #2E5241;
+                transform: translateY(-1px);
+            }
+
+            @media (max-width: 480px) {
+                .board {
+                    gap: 8px;
+                    padding: 10px;
+                }
+                .stamp-slot {
+                    min-height: 104px;
+                }
+                .reveal-title {
+                    font-size: 12px;
+                }
+                .reveal-sub {
+                    font-size: 10.5px;
+                }
             }
         </style>
         </head>
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="hud-pill">🪙 Monedas: <b id="coinsText">3</b></span>
-                <span class="hud-pill">🎟️ Tiro: <b id="creditText">Sin moneda</b></span>
-                <span class="hud-pill">🧸 Atrapados: <b id="caughtText">0</b></span>
+                <span class="hud-pill">🏷️ Abiertos: <b id="openedStat">0 / 9</b></span>
+                <span class="hud-pill">✨ Sorpresas: <b id="winStat">0</b></span>
+                <span class="hud-pill">😅 Fallos: <b id="failStat">0</b></span>
             </div>
 
-            <div class="canvas-shell">
-                <canvas id="clawCanvas" width="560" height="410"></canvas>
+            <div class="board" id="stampBoard"></div>
+
+            <div class="detail-panel" id="detailPanel">
+                <h3 id="detailTitle"></h3>
+                <p id="detailText"></p>
             </div>
 
-            <div class="controls-row">
-                <div class="coin-row">
-                    <button class="btn-ui btn-coin" type="button" id="btnInsertCoin" onclick="insertCoin()">
-                        🪙 Meter moneda
-                    </button>
-                    <button class="btn-ui" type="button" id="btnRefillCoins" onclick="refillCoins()">
-                        ✨ Sacar más monedas
-                    </button>
-                </div>
-
-                <div class="pad-row">
-                    <button class="btn-ui" type="button" id="btnLeft">◀</button>
-                    <button class="btn-ui btn-drop" type="button" id="btnDrop" onclick="dropClaw()" disabled>
-                        ▼ Bajar garra
-                    </button>
-                    <button class="btn-ui" type="button" id="btnRight">▶</button>
-                </div>
-            </div>
-
-            <div class="status-box" id="statusBox">
-                Toca «Meter moneda» o haz clic sobre la moneda dorada para activar la garra.
-            </div>
-
-            <div class="prize-card" id="prizeCard">
-                <h3 id="prizeTitle">¡Peluche atrapado!</h3>
-                <p id="prizeMsg"></p>
-                <button class="btn-ui btn-coin" type="button" onclick="closePrize()">
-                    Seguir jugando
+            <div class="actions-bar">
+                <button class="btn-reset" type="button" onclick="buildBoard()">
+                    ↻ Mezclar sellos de nuevo
                 </button>
-            </div>
-
-            <div class="bag-strip" id="bagStrip">
-                Colección de hoy: todavía vacía — ¡atrapa tu primer peluche!
             </div>
         </div>
 
         <script>
-        const canvas = document.getElementById("clawCanvas");
-        const ctx = canvas.getContext("2d");
-
-        const PLUSH_TYPES = [
+        const POOL_WIN = [
             {
-                id: "buho",
-                name: "Buhito de felpa",
-                color: "#9B7EBD",
-                accent: "#F6EFE2",
-                msg: "El buhito te manda un abrazo suave y dice que hoy estás haciendo lo mejor que puedes."
+                badge: "SORPRESA",
+                title: "¡Un abrazo a distancia!",
+                text: "Este sello sí funcionó: te mando un abrazo apretadito y un pensamiento bonito para hoy."
             },
             {
-                id: "zorro",
-                name: "Zorrito dormilón",
-                color: "#E87A3E",
-                accent: "#FFF7EB",
-                msg: "Un zorrito calientito para acompañarte en tus ratos tranquilos. ¡Siempre a tu lado!"
+                badge: "PREGUNTA RÁPIDA",
+                title: "¿Cuál es tu plan ideal?",
+                text: "Si hoy pudiéramos teletransportarnos a cualquier lugar tranquilo juntos, ¿a dónde irías primero?"
             },
             {
-                id: "estrella",
-                name: "Estrellita dorada",
-                color: "#F1D477",
-                accent: "#FFF9E2",
-                msg: "Una estrellita para iluminar tus días y recordarte lo especial que eres."
+                badge: "MINI-RETO",
+                title: "Reto de sonrisa",
+                text: "Sonríe ahorita mismo aunque sea solo para ti. Cuenta como reto cumplido con honores."
             },
             {
-                id: "corazon",
-                name: "Corazoncito de terciopelo",
-                color: "#9E2A3B",
-                accent: "#F9DCE1",
-                msg: "Este corazoncito lleva mucho cariño guardado especialmente para ti."
+                badge: "DETALLE",
+                title: "Algo que me gusta de ti",
+                text: "Me encanta lo auténtico que eres y lo bien que sabes hacer sentir cómodos a los demás."
             },
             {
-                id: "osito",
-                name: "Osito miel",
-                color: "#C48B5A",
-                accent: "#F7E9D7",
-                msg: "Un osito suavecito para cuando necesites un descanso sin prisas."
+                badge: "VALE SUAVE",
+                title: "Vale por elegir música",
+                text: "Hoy tú mandas en la playlist: pon esa canción que te sube el ánimo sin pensarlo."
+            },
+            {
+                badge: "SORPRESA",
+                title: "Estrellita de buena suerte",
+                text: "Sello dorado activado: que lo que quede de tu día venga ligero y con cosas buenas."
             }
         ];
 
-        let coins = 3;
-        let hasCredit = false;
-        let coinAnim = 0;
-        let collected = [];
-
-        // Estados de la garra: "idle" | "moving_down" | "closing" | "moving_up"
-        let clawState = "idle";
-        let clawX = 280;
-        let clawY = 74;
-        const topY = 74;
-        const maxDropY = 282;
-        let clawOpen = 1; // 1 = abierta, 0.25 = cerrada
-        let grabbedPlush = null;
-
-        let keys = {};
-        let plushies = [];
-
-        const COIN_BUTTON_BOX = { x: 468, y: 312, w: 66, h: 66 };
-
-        function spawnPlushies() {
-            plushies = [];
-            const cols = [105, 195, 285, 375, 455];
-            for (let i = 0; i < 6; i++) {
-                const tpl = PLUSH_TYPES[i % PLUSH_TYPES.length];
-                plushies.push({
-                    ...tpl,
-                    x: cols[i % cols.length] + (i === 5 ? -45 : 0),
-                    y: i === 5 ? 255 : 298,
-                    r: 22,
-                    caught: false,
-                    bobPhase: i * 1.1
-                });
+        const POOL_FAIL = [
+            {
+                badge: "FALLÓ",
+                title: "¡Sello dormido!",
+                text: "Este sello se quedó profundamente dormido y no quiso abrirse como es debido. ¡Intenta con otro!"
+            },
+            {
+                badge: "FALLÓ",
+                title: "¡Falsa alarma!",
+                text: "Parecía que había un tesoro escondido... pero solo salió un bostezo gigante. ¡Sigue buscando!"
+            },
+            {
+                badge: "FALLÓ",
+                title: "Tinta agotada",
+                text: "El sello intentó revelarse pero se le acabó la magia a medio camino. ¡Qué mala suerte!"
+            },
+            {
+                badge: "FALLÓ",
+                title: "¡Trampa de papel!",
+                text: "Este sello era puro suspenso sin premio. Prometo que los de al lado sí tienen algo."
             }
+        ];
+
+        let slotsData = [];
+        let openedCount = 0;
+        let winCount = 0;
+        let failCount = 0;
+
+        function shuffle(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
         }
 
-        function setStatus(txt) {
-            document.getElementById("statusBox").textContent = txt;
+        function updateHud() {
+            document.getElementById("openedStat").textContent = `${openedCount} / 9`;
+            document.getElementById("winStat").textContent = winCount;
+            document.getElementById("failStat").textContent = failCount;
         }
 
-        function updateUi() {
-            document.getElementById("coinsText").textContent = coins;
-            document.getElementById("creditText").textContent = hasCredit ? "¡Lista! Mueve y baja" : "Sin moneda";
-            document.getElementById("caughtText").textContent = collected.length;
-            document.getElementById("btnInsertCoin").disabled = coins <= 0 || hasCredit || clawState !== "idle";
-            document.getElementById("btnDrop").disabled = !hasCredit || clawState !== "idle";
-
-            if (collected.length > 0) {
-                document.getElementById("bagStrip").textContent =
-                    "Colección de hoy: " + collected.join(" · ");
+        function showDetail(item) {
+            const panel = document.getElementById("detailPanel");
+            panel.classList.remove("fail-theme");
+            if (item.isFail) {
+                panel.classList.add("fail-theme");
             }
+            document.getElementById("detailTitle").textContent = item.title;
+            document.getElementById("detailText").textContent = item.text;
+            panel.classList.add("show");
         }
 
-        function insertCoin() {
-            if (coins <= 0 || hasCredit || clawState !== "idle") return;
-            coins--;
-            hasCredit = true;
-            coinAnim = 35;
-            updateUi();
-            setStatus("¡Clinc! Moneda aceptada. Usa ◀ ▶ (o flechas) y presiona «Bajar garra».");
+        function openSlot(index) {
+            const item = slotsData[index];
+            if (!item || item.opened) return;
+
+            item.opened = true;
+            openedCount++;
+            if (item.isFail) failCount++;
+            else winCount++;
+
+            const cover = document.getElementById(`cover-${index}`);
+            if (cover) cover.classList.add("opened");
+
+            updateHud();
+            showDetail(item);
         }
 
-        function refillCoins() {
-            coins += 3;
-            updateUi();
-            setStatus("¡Aparecieron 3 monedas doradas más! Sigue jugando cuando quieras.");
-        }
+        function buildBoard() {
+            openedCount = 0;
+            winCount = 0;
+            failCount = 0;
+            updateHud();
+            document.getElementById("detailPanel").classList.remove("show");
 
-        function dropClaw() {
-            if (!hasCredit || clawState !== "idle") return;
-            hasCredit = false;
-            clawState = "moving_down";
-            updateUi();
-            setStatus("Bajando la garra...");
-        }
+            // 6 sellos con sorpresa/reto y 3 sellos que fallan
+            const wins = shuffle(POOL_WIN).slice(0, 6).map(x => ({ ...x, isFail: false, opened: false }));
+            const fails = shuffle(POOL_FAIL).slice(0, 3).map(x => ({ ...x, isFail: true, opened: false }));
+            slotsData = shuffle(wins.concat(fails));
 
-        function closePrize() {
-            document.getElementById("prizeCard").classList.remove("show");
-            if (plushies.every(p => p.caught)) {
-                spawnPlushies();
-                setStatus("¡Atrapaste todos los peluches de la vitrina! Se llenó de nuevo para seguir jugando.");
-            }
-        }
+            const board = document.getElementById("stampBoard");
+            board.innerHTML = "";
 
-        function drawPlushShape(p, now) {
-            if (p.caught) return;
-            const bob = Math.sin(now * 0.003 + p.bobPhase) * 2.2;
-            ctx.save();
-            ctx.translate(p.x, p.y + bob);
+            slotsData.forEach((item, idx) => {
+                const slot = document.createElement("div");
+                slot.className = "stamp-slot";
 
-            // Cuerpo / cabeza redondita
-            ctx.fillStyle = p.color;
-            ctx.strokeStyle = "#241914";
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+                const reveal = document.createElement("div");
+                reveal.className = "reveal-box " + (item.isFail ? "fail" : "win");
+                reveal.innerHTML = `
+                    <div class="reveal-badge">${item.badge}</div>
+                    <div class="reveal-title">${item.title}</div>
+                    <div class="reveal-sub">${item.text}</div>
+                `;
+                reveal.onclick = () => showDetail(item);
 
-            // Detalles según tipo
-            if (p.id === "buho" || p.id === "zorro" || p.id === "osito") {
-                // Orejitas
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(-13, -15, 7, 0, Math.PI * 2);
-                ctx.arc(13, -15, 7, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-            }
+                const cover = document.createElement("div");
+                cover.className = "seal-cover";
+                cover.id = `cover-${idx}`;
+                cover.innerHTML = `
+                    <div class="seal-ring">#${idx + 1}</div>
+                    <div class="seal-label">Tocar sello</div>
+                `;
+                cover.onclick = () => openSlot(idx);
 
-            // Barriguita / carita clara
-            ctx.fillStyle = p.accent;
-            ctx.beginPath();
-            ctx.ellipse(0, 5, 12, 9, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Ojitos
-            ctx.fillStyle = "#1E1612";
-            ctx.beginPath();
-            ctx.arc(-6, -3, 2.6, 0, Math.PI * 2);
-            ctx.arc(6, -3, 2.6, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-        }
-
-        function drawMachine(now) {
-            // Fondo interior de la vitrina
-            ctx.fillStyle = "#142A21";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Luces decorativas arriba
-            for (let i = 0; i < 9; i++) {
-                const lx = 55 + i * 56;
-                const on = Math.sin(now * 0.004 + i) > -0.2;
-                ctx.fillStyle = on ? "#F1D477" : "#4A3E28";
-                ctx.beginPath();
-                ctx.arc(lx, 24, 5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Riel superior de la garra
-            ctx.fillStyle = "#2A473A";
-            ctx.strokeStyle = "#C9A96A";
-            ctx.lineWidth = 2;
-            ctx.fillRect(45, 44, 470, 12);
-            ctx.strokeRect(45, 44, 470, 12);
-
-            // Base de peluches
-            ctx.fillStyle = "#294236";
-            ctx.fillRect(40, 318, 390, 12);
-
-            // Chute de premios a la izquierda
-            ctx.fillStyle = "#0E1D17";
-            ctx.strokeStyle = "#C9A96A";
-            ctx.lineWidth = 2;
-            ctx.fillRect(42, 330, 88, 62);
-            ctx.strokeRect(42, 330, 88, 62);
-            ctx.fillStyle = "#E8D5AE";
-            ctx.font = "bold 10px Georgia, serif";
-            ctx.textAlign = "center";
-            ctx.fillText("PREMIOS", 86, 365);
-
-            // Peluches en la vitrina
-            for (const p of plushies) {
-                drawPlushShape(p, now);
-            }
-
-            // Cable y garra metálica dorada
-            ctx.strokeStyle = "#E8D5AE";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(clawX, 56);
-            ctx.lineTo(clawX, clawY);
-            ctx.stroke();
-
-            // Carro de la garra
-            ctx.fillStyle = "#C9A96A";
-            ctx.strokeStyle = "#FFF5DC";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.roundRect(clawX - 16, clawY - 8, 32, 16, 5);
-            ctx.fill();
-            ctx.stroke();
-
-            // Pinzas izquierda y derecha
-            const spread = 18 * clawOpen;
-            ctx.strokeStyle = "#F1D477";
-            ctx.lineWidth = 4;
-            ctx.lineCap = "round";
-
-            ctx.beginPath();
-            ctx.moveTo(clawX - 10, clawY + 8);
-            ctx.lineTo(clawX - 10 - spread, clawY + 24);
-            ctx.lineTo(clawX - 4 - spread * 0.6, clawY + 34);
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(clawX + 10, clawY + 8);
-            ctx.lineTo(clawX + 10 + spread, clawY + 24);
-            ctx.lineTo(clawX + 4 + spread * 0.6, clawY + 34);
-            ctx.stroke();
-
-            // Peluche atrapado subiendo con la garra
-            if (grabbedPlush) {
-                grabbedPlush.x = clawX;
-                grabbedPlush.y = clawY + 36;
-                drawPlushShape(grabbedPlush, now);
-            }
-
-            // Ranura y moneda interactiva a la derecha
-            const cx = COIN_BUTTON_BOX.x + 33;
-            const cy = COIN_BUTTON_BOX.y + 33;
-            ctx.fillStyle = "#0E1D17";
-            ctx.strokeStyle = "#C9A96A";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.roundRect(COIN_BUTTON_BOX.x, COIN_BUTTON_BOX.y, COIN_BUTTON_BOX.w, COIN_BUTTON_BOX.h, 12);
-            ctx.fill();
-            ctx.stroke();
-
-            // Moneda dorada
-            const bounce = coinAnim > 0 ? Math.sin(coinAnim * 0.35) * 4 : 0;
-            ctx.fillStyle = coins > 0 || hasCredit ? "#F1D477" : "#6D6552";
-            ctx.strokeStyle = "#8C621E";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(cx, cy - 5 + bounce, 16, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#20392D";
-            ctx.font = "bold 12px Georgia, serif";
-            ctx.textAlign = "center";
-            ctx.fillText("🪙", cx, cy - 1 + bounce);
-
-            ctx.fillStyle = "#E8D5AE";
-            ctx.font = "10px Georgia, serif";
-            ctx.fillText(hasCredit ? "ACTIVA" : "MONEDA", cx, cy + 23);
-        }
-
-        function updateClaw() {
-            if (coinAnim > 0) coinAnim--;
-
-            if (clawState === "idle") {
-                if (keys.left) clawX -= 4.2;
-                if (keys.right) clawX += 4.2;
-                clawX = Math.max(75, Math.min(445, clawX));
-            } else if (clawState === "moving_down") {
-                clawY += 3.6;
-                if (clawY >= maxDropY) {
-                    clawY = maxDropY;
-                    clawState = "closing";
-                }
-            } else if (clawState === "closing") {
-                clawOpen -= 0.06;
-                if (clawOpen <= 0.25) {
-                    clawOpen = 0.25;
-                    // Revisar si hay un peluche cerca de la garra
-                    const candidate = plushies.find(p => !p.caught && Math.abs(p.x - clawX) < 30);
-                    if (candidate) {
-                        grabbedPlush = candidate;
-                        setStatus(`¡Atrapaste un ${candidate.name}! Subiendo...`);
-                    } else {
-                        setStatus("¡Por poquito! La garra no alcanzó peluche esta vez.");
-                    }
-                    clawState = "moving_up";
-                }
-            } else if (clawState === "moving_up") {
-                clawY -= 3.4;
-                if (clawY <= topY) {
-                    clawY = topY;
-                    clawOpen = 1;
-                    clawState = "idle";
-
-                    if (grabbedPlush) {
-                        // Pequeña probabilidad tierna de que se suelte si iba muy al borde
-                        if (Math.random() < 0.14) {
-                            const name = grabbedPlush.name;
-                            grabbedPlush = null;
-                            setStatus(`¡Ups! Se resbaló el ${name} justo antes de caer. ¡Inténtalo de nuevo!`);
-                        } else {
-                            const won = grabbedPlush;
-                            won.caught = true;
-                            grabbedPlush = null;
-                            collected.push(won.name);
-                            updateUi();
-                            setStatus(`¡Premio! Sacaste: ${won.name}.`);
-                            document.getElementById("prizeTitle").textContent = `¡${won.name}!`;
-                            document.getElementById("prizeMsg").textContent = won.msg;
-                            document.getElementById("prizeCard").classList.add("show");
-                        }
-                    }
-                    updateUi();
-                }
-            }
-        }
-
-        canvas.addEventListener("pointerdown", (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
-
-            if (
-                x >= COIN_BUTTON_BOX.x && x <= COIN_BUTTON_BOX.x + COIN_BUTTON_BOX.w &&
-                y >= COIN_BUTTON_BOX.y && y <= COIN_BUTTON_BOX.y + COIN_BUTTON_BOX.h
-            ) {
-                insertCoin();
-                return;
-            }
-
-            if (clawState === "idle" && hasCredit) {
-                clawX = Math.max(75, Math.min(445, x));
-            }
-        });
-
-        function bindHold(btnId, dir) {
-            const btn = document.getElementById(btnId);
-            btn.addEventListener("pointerdown", (e) => {
-                e.preventDefault();
-                keys[dir] = true;
-                btn.setPointerCapture(e.pointerId);
-            });
-            ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => {
-                btn.addEventListener(ev, () => {
-                    keys[dir] = false;
-                });
+                slot.appendChild(reveal);
+                slot.appendChild(cover);
+                board.appendChild(slot);
             });
         }
 
-        bindHold("btnLeft", "left");
-        bindHold("btnRight", "right");
-
-        window.addEventListener("keydown", (e) => {
-            if (e.code === "ArrowLeft" || e.code === "KeyA") {
-                e.preventDefault();
-                keys.left = true;
-            }
-            if (e.code === "ArrowRight" || e.code === "KeyD") {
-                e.preventDefault();
-                keys.right = true;
-            }
-            if (e.code === "Space" || e.code === "ArrowDown" || e.code === "KeyS") {
-                if (hasCredit && clawState === "idle") {
-                    e.preventDefault();
-                    dropClaw();
-                }
-            }
-        });
-
-        window.addEventListener("keyup", (e) => {
-            if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
-            if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
-        });
-
-        function loop(now) {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            updateClaw();
-            drawMachine(now);
-            requestAnimationFrame(loop);
-        }
-
-        spawnPlushies();
-        updateUi();
-        requestAnimationFrame(loop);
+        buildBoard();
         </script>
         </body>
         </html>
         """
 
-        st.components.v1.html(html_dia14, height=690, scrolling=False)
+        st.components.v1.html(html_dia14, height=660, scrolling=False)
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
 # =========================
