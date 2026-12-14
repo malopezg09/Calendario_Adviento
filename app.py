@@ -7832,8 +7832,7 @@ elif st.session_state.pantalla == "dia":
                 stage = "done";
                 updateHud();
                 setGuide("Una cena tranquila y especial para recordar.");
-                document.getElementById("finishSummary").textContent =
-                    `Hicieron la masa desde cero, pusieron ${pepperonis.length} rodajas de pepperoni, la cortaron y compartieron toda la pizza juntos con el buhito.`;
+                document.getElementById("finishSummary");
                 document.getElementById("finishCard").classList.add("show");
             }
         }
