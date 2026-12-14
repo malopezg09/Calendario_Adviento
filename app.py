@@ -7446,6 +7446,622 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia13, height=620, scrolling=False)
+
+#------------------------------
+# =========================
+    # DÍA 14 - PIZZA CAÓTICA Y ENTREGA AL BUHITO
+    # =========================
+    elif dia == 14:
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 14: MISIÓN PIZZA PARA EL BUHITO
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Primero atrapa ingredientes para armar una pizza deliciosa, y luego llévala sana y salva hasta el buhito.
+        </p>
+        """, unsafe_allow_html=True)
+
+        html_dia14 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            .wrap {
+                max-width: 680px;
+                margin: auto;
+                padding: 6px;
+            }
+
+            .hud {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                background: linear-gradient(145deg, #20392D, #142A21);
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                padding: 10px 14px;
+                margin-bottom: 10px;
+                font-size: 13.5px;
+                color: #E8D5AE;
+            }
+
+            .badge-phase {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 999px;
+                padding: 4px 12px;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            canvas {
+                display: block;
+                width: 100%;
+                height: auto;
+                background: #12261E;
+                border: 2.5px solid #C9A96A;
+                border-radius: 15px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+                touch-action: none;
+                cursor: pointer;
+            }
+
+            .status-box {
+                margin-top: 10px;
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #20392D;
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 9px 14px;
+                font-size: 14px;
+                line-height: 1.45;
+                color: #F1E8D5;
+            }
+
+            .dpad {
+                display: none;
+                grid-template-columns: repeat(3, 58px);
+                grid-template-rows: repeat(2, 48px);
+                justify-content: center;
+                gap: 6px;
+                margin: 10px auto 4px;
+            }
+
+            .dpad.show {
+                display: grid;
+            }
+
+            .dpad button {
+                background: #223B30;
+                color: #F1E8D5;
+                border: 1.5px solid #C9A96A;
+                border-radius: 10px;
+                font-size: 20px;
+                cursor: pointer;
+                touch-action: none;
+            }
+
+            .dpad button:active {
+                background: #335746;
+            }
+
+            .dpad .up { grid-column: 2; grid-row: 1; }
+            .dpad .left { grid-column: 1; grid-row: 2; }
+            .dpad .down { grid-column: 2; grid-row: 2; }
+            .dpad .right { grid-column: 3; grid-row: 2; }
+
+            .reward-card {
+                display: none;
+                margin-top: 14px;
+                background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
+                color: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 16px;
+                padding: 20px 18px;
+                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+                animation: popCard 0.35s ease;
+            }
+
+            .reward-card.show {
+                display: block;
+            }
+
+            @keyframes popCard {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            .reward-card h3 {
+                margin: 6px 0 8px;
+                color: #641E28;
+                font-size: 21px;
+            }
+
+            .reward-card p {
+                margin: 0 0 12px;
+                color: #20392D;
+                font-size: 15px;
+                line-height: 1.6;
+            }
+
+            .btn-action {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1.5px solid #C9A96A;
+                border-radius: 11px;
+                padding: 10px 18px;
+                font-family: Georgia, serif;
+                font-size: 14px;
+                font-weight: bold;
+                cursor: pointer;
+                margin-top: 8px;
+            }
+
+            .btn-action:hover {
+                background: #842D38;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="hud">
+                <span class="badge-phase" id="phaseBadge">FASE 1 · ARMAR PIZZA</span>
+                <span>🍕 Ingredientes: <b id="ingCount">0</b> / 8</span>
+                <span>🔥 Calor de la pizza: <b id="heatPct">100%</b></span>
+            </div>
+
+            <canvas id="pizzaCanvas" width="660" height="410"></canvas>
+
+            <div class="dpad" id="dpad">
+                <button class="up" data-dir="up">▲</button>
+                <button class="left" data-dir="left">◀</button>
+                <button class="down" data-dir="down">▼</button>
+                <button class="right" data-dir="right">▶</button>
+            </div>
+
+            <div class="status-box" id="statusBox">
+                Mueve tu charola (ratón, dedo o flechas) para atrapar 8 ingredientes y evitar lo raro.
+            </div>
+
+            <div class="reward-card" id="rewardCard">
+                <div style="font-size:36px;">🍕🦉♥</div>
+                <h3>¡Entrega exitosa al buhito!</h3>
+                <p id="summaryText">
+                    El buhito recibió su pizza calientita y quedó encantado.
+                </p>
+                <p style="font-style:italic; color:#762D3D; margin-bottom:6px;">
+                    Vale oficial del Día 14: una pizza de verdad cuando nos veamos, sin que se caiga ni una rebanada.
+                </p>
+                <button class="btn-action" type="button" onclick="resetMission()">
+                    ↻ Preparar otra pizza
+                </button>
+            </div>
+        </div>
+
+        <script>
+        const canvas = document.getElementById("pizzaCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const TARGET_ING = 8;
+        const GOOD_ITEMS = [
+            { kind: "queso", label: "🧀", color: "#FFF2A6" },
+            { kind: "pepperoni", label: "🍕", color: "#C93B2B" },
+            { kind: "champi", label: "🍄", color: "#D6C3A5" },
+            { kind: "albahaca", label: "🌿", color: "#55A65B" }
+        ];
+        const BAD_ITEMS = [
+            { kind: "calcetin", label: "🧦", msg: "¡Puaj! Casi cae un calcetín a la pizza." },
+            { kind: "aji", label: "🌶️", msg: "¡Ay, pica! Casi cae un ají extra picante." }
+        ];
+
+        let phase = "catch"; // "catch" -> "deliver" -> "done"
+        let caughtList = [];
+        let fallingItems = [];
+        let spawnTimer = 0;
+        let heat = 100;
+
+        // Fase 1: charola atrapadora
+        let trayX = canvas.width / 2;
+        const trayY = 358;
+        const trayW = 104;
+
+        // Fase 2: reparto hacia el buhito
+        let cart = { x: 85, y: 205, r: 22 };
+        const owlPos = { x: 565, y: 205 };
+        let hazards = [
+            { x: 215, y: 145, r: 22, msg: "¡Ups! Un charco en el camino, pero la pizza aguanta." },
+            { x: 315, y: 265, r: 22, msg: "¡Bache! Casi baila el queso, seguimos firme." },
+            { x: 425, y: 155, r: 22, msg: "¡Casi se resbala una rebanada! Ya casi llegas." }
+        ];
+        let cooldownHit = 0;
+        let pressed = {};
+
+        function setStatus(txt) {
+            document.getElementById("statusBox").textContent = txt;
+        }
+
+        function updateHud() {
+            document.getElementById("ingCount").textContent = Math.min(caughtList.length, TARGET_ING);
+            document.getElementById("heatPct").textContent = Math.max(40, Math.round(heat)) + "%";
+            document.getElementById("phaseBadge").textContent =
+                phase === "catch"
+                    ? "FASE 1 · ARMAR PIZZA"
+                    : phase === "deliver"
+                        ? "FASE 2 · LLEVAR AL BUHITO"
+                        : "ENTREGADA ♥";
+        }
+
+        function spawnFalling() {
+            const isBad = Math.random() < 0.28;
+            const pool = isBad ? BAD_ITEMS : GOOD_ITEMS;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            fallingItems.push({
+                x: 45 + Math.random() * (canvas.width - 90),
+                y: -20,
+                vy: 2.1 + Math.random() * 1.4,
+                bad: isBad,
+                ...pick
+            });
+        }
+
+        function startDeliverPhase() {
+            phase = "deliver";
+            fallingItems = [];
+            cart = { x: 85, y: 205, r: 22 };
+            cooldownHit = 0;
+            document.getElementById("dpad").classList.add("show");
+            updateHud();
+            setStatus("¡Pizza armada! Llévala hasta el buhito a la derecha esquivando los charcos y baches.");
+        }
+
+        function finishDelivery() {
+            phase = "done";
+            document.getElementById("dpad").classList.remove("show");
+            updateHud();
+            const names = caughtList.map(i => i.label).join(" ");
+            document.getElementById("summaryText").textContent =
+                `Preparaste una pizza con ${names} y llegó al ${Math.max(40, Math.round(heat))}% de calor hasta el buhito.`;
+            document.getElementById("rewardCard").classList.add("show");
+            setStatus("¡Misión cumplida! El buhito ya está disfrutando su pizza.");
+        }
+
+        function resetMission() {
+            phase = "catch";
+            caughtList = [];
+            fallingItems = [];
+            spawnTimer = 0;
+            heat = 100;
+            trayX = canvas.width / 2;
+            pressed = {};
+            document.getElementById("dpad").classList.remove("show");
+            document.getElementById("rewardCard").classList.remove("show");
+            updateHud();
+            setStatus("Mueve tu charola (ratón, dedo o flechas) para atrapar 8 ingredientes y evitar lo raro.");
+        }
+
+        function drawPizzaBase(cx, cy, radius, toppings) {
+            // Corteza dorada
+            ctx.fillStyle = "#D99B52";
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#6E431B";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Salsa y queso
+            ctx.fillStyle = "#F4D06F";
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * 0.82, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ingredientes colocados
+            const coords = [
+                [-0.35, -0.25], [0.32, -0.22], [0.0, -0.42],
+                [-0.38, 0.22], [0.35, 0.25], [0.0, 0.36],
+                [-0.12, 0.02], [0.16, 0.05]
+            ];
+            toppings.slice(0, coords.length).forEach((item, idx) => {
+                const [ox, oy] = coords[idx];
+                ctx.font = Math.max(12, Math.round(radius * 0.36)) + "px serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(item.label, cx + ox * radius, cy + oy * radius);
+            });
+        }
+
+        function drawOwlReceiver(x, y, happy) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Orejitas / mechones
+            ctx.fillStyle = "#9B7EBD";
+            ctx.beginPath();
+            ctx.moveTo(-22, -24); ctx.lineTo(-28, -42); ctx.lineTo(-8, -30); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(22, -24); ctx.lineTo(28, -42); ctx.lineTo(8, -30); ctx.fill();
+
+            // Cuerpo del buhito
+            ctx.fillStyle = "#A98BCD";
+            ctx.strokeStyle = "#3A284C";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 32, 36, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Barriguita clara
+            ctx.fillStyle = "#F6EFE2";
+            ctx.beginPath();
+            ctx.ellipse(0, 10, 20, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ojos
+            ctx.fillStyle = "#FFFDF7";
+            ctx.beginPath();
+            ctx.arc(-11, -8, 8.5, 0, Math.PI * 2);
+            ctx.arc(11, -8, 8.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#271A33";
+            ctx.beginPath();
+            ctx.arc(-10, -8, 4, 0, Math.PI * 2);
+            ctx.arc(12, -8, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Piquito
+            ctx.fillStyle = "#F4A236";
+            ctx.beginPath();
+            ctx.moveTo(0, -2); ctx.lineTo(-5, 5); ctx.lineTo(5, 5); ctx.fill();
+
+            if (happy) {
+                ctx.fillStyle = "#F1D477";
+                ctx.font = "20px Georgia, serif";
+                ctx.textAlign = "center";
+                ctx.fillText("♥", 0, -48);
+            }
+
+            ctx.restore();
+        }
+
+        function updateCatchPhase() {
+            if (pressed.left) trayX -= 6;
+            if (pressed.right) trayX += 6;
+            trayX = Math.max(trayW / 2 + 12, Math.min(canvas.width - trayW / 2 - 12, trayX));
+
+            spawnTimer++;
+            if (spawnTimer >= 34) {
+                spawnTimer = 0;
+                spawnFalling();
+            }
+
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+                const it = fallingItems[i];
+                it.y += it.vy;
+
+                const hitX = Math.abs(it.x - trayX) < trayW / 2 + 12;
+                const hitY = it.y >= trayY - 18 && it.y <= trayY + 14;
+
+                if (hitX && hitY) {
+                    fallingItems.splice(i, 1);
+                    if (it.bad) {
+                        heat = Math.max(55, heat - 6);
+                        updateHud();
+                        setStatus(it.msg);
+                    } else {
+                        caughtList.push(it);
+                        updateHud();
+                        setStatus(`¡Atrapaste ${it.label}! (${caughtList.length}/${TARGET_ING})`);
+                        if (caughtList.length >= TARGET_ING) {
+                            startDeliverPhase();
+                            return;
+                        }
+                    }
+                    continue;
+                }
+
+                if (it.y > canvas.height + 25) {
+                    fallingItems.splice(i, 1);
+                }
+            }
+        }
+
+        function drawCatchPhase() {
+            // Fondo cálido de cocina
+            ctx.fillStyle = "#172E24";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Pizza en progreso arriba a la izquierda
+            drawPizzaBase(92, 82, 46, caughtList);
+            ctx.fillStyle = "#E8D5AE";
+            ctx.font = "bold 12px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Tu pizza", 92, 142);
+
+            // Objetos cayendo
+            for (const it of fallingItems) {
+                ctx.font = "26px serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(it.label, it.x, it.y);
+            }
+
+            // Charola del jugador
+            ctx.fillStyle = "#C9A96A";
+            ctx.beginPath();
+            ctx.roundRect(trayX - trayW / 2, trayY, trayW, 14, 7);
+            ctx.fill();
+            ctx.strokeStyle = "#FFF5DC";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+
+        function updateDeliverPhase() {
+            let dx = 0, dy = 0;
+            if (pressed.left) dx -= 1;
+            if (pressed.right) dx += 1;
+            if (pressed.up) dy -= 1;
+            if (pressed.down) dy += 1;
+
+            if (dx || dy) {
+                const len = Math.hypot(dx, dy);
+                cart.x += (dx / len) * 3.6;
+                cart.y += (dy / len) * 3.6;
+                cart.x = Math.max(40, Math.min(canvas.width - 45, cart.x));
+                cart.y = Math.max(45, Math.min(canvas.height - 45, cart.y));
+            }
+
+            if (cooldownHit > 0) cooldownHit--;
+
+            for (const h of hazards) {
+                const d = Math.hypot(cart.x - h.x, cart.y - h.y);
+                if (d < cart.r + h.r - 4 && cooldownHit === 0) {
+                    cooldownHit = 45;
+                    heat = Math.max(45, heat - 8);
+                    updateHud();
+                    setStatus(h.msg);
+                }
+            }
+
+            const distOwl = Math.hypot(cart.x - owlPos.x, cart.y - owlPos.y);
+            if (distOwl < 54) {
+                finishDelivery();
+            }
+        }
+
+        function drawDeliverPhase() {
+            // Sendero de reparto
+            ctx.fillStyle = "#183026";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#3B2D22";
+            ctx.beginPath();
+            ctx.roundRect(45, 115, 570, 180, 36);
+            ctx.fill();
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Charcos / baches
+            hazards.forEach((h, idx) => {
+                ctx.fillStyle = idx === 1 ? "#5C4332" : "#2D5B6B";
+                ctx.beginPath();
+                ctx.ellipse(h.x, h.y, h.r + 4, h.r - 4, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = "18px serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(idx === 1 ? "🪨" : "💧", h.x, h.y);
+            });
+
+            // Buhito esperando a la derecha
+            drawOwlReceiver(owlPos.x, owlPos.y, phase === "done");
+            ctx.fillStyle = "#E8D5AE";
+            ctx.font = "bold 12px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Buhito", owlPos.x, owlPos.y + 52);
+
+            // Pizza llevada en charola
+            const shake = cooldownHit > 0 ? Math.sin(cooldownHit * 0.9) * 5 : 0;
+            drawPizzaBase(cart.x + shake, cart.y, 24, caughtList);
+        }
+
+        function getPointerX(e) {
+            const rect = canvas.getBoundingClientRect();
+            return (e.clientX - rect.left) * (canvas.width / rect.width);
+        }
+
+        canvas.addEventListener("pointermove", (e) => {
+            if (phase === "catch") {
+                trayX = getPointerX(e);
+            }
+        });
+
+        canvas.addEventListener("pointerdown", (e) => {
+            if (phase === "catch") {
+                trayX = getPointerX(e);
+            }
+        });
+
+        document.querySelectorAll("#dpad button").forEach((btn) => {
+            const dir = btn.dataset.dir;
+            btn.addEventListener("pointerdown", (e) => {
+                e.preventDefault();
+                pressed[dir] = true;
+                btn.setPointerCapture(e.pointerId);
+            });
+            ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => {
+                btn.addEventListener(ev, () => {
+                    pressed[dir] = false;
+                });
+            });
+        });
+
+        window.addEventListener("keydown", (e) => {
+            const map = {
+                ArrowLeft: "left", KeyA: "left",
+                ArrowRight: "right", KeyD: "right",
+                ArrowUp: "up", KeyW: "up",
+                ArrowDown: "down", KeyS: "down"
+            };
+            if (map[e.code]) {
+                e.preventDefault();
+                pressed[map[e.code]] = true;
+            }
+        });
+
+        window.addEventListener("keyup", (e) => {
+            const map = {
+                ArrowLeft: "left", KeyA: "left",
+                ArrowRight: "right", KeyD: "right",
+                ArrowUp: "up", KeyW: "up",
+                ArrowDown: "down", KeyS: "down"
+            };
+            if (map[e.code]) {
+                pressed[map[e.code]] = false;
+            }
+        });
+
+        function tick() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (phase === "catch") {
+                updateCatchPhase();
+                drawCatchPhase();
+            } else {
+                if (phase === "deliver") updateDeliverPhase();
+                drawDeliverPhase();
+            }
+            requestAnimationFrame(tick);
+        }
+
+        resetMission();
+        tick();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia14, height=660, scrolling=True)
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
 # =========================
