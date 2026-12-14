@@ -7455,10 +7455,10 @@ elif st.session_state.pantalla == "dia":
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 14: PIZZERÍA TRANQUILA PARA EL BUHITO
+            DÍA 14: PIZZERÍA 
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Sin prisas: arma tu pizza con calma, hornéala y da un paseo en moto hasta la casita del buhito.
+            Hoy serás el ratatoullie de las pizzas, wuwuwuwuwuw.
         </p>
         """, unsafe_allow_html=True)
 
@@ -7673,7 +7673,7 @@ elif st.session_state.pantalla == "dia":
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="phase-pill" id="phasePill">PIZZERÍA TRANQUILA</span>
+                <span class="phase-pill" id="phasePill">PIZZERÍA</span>
                 <span id="hudStatLeft">🍕 Ingredientes: <b>0 / 8</b></span>
                 <span id="hudStatRight">✨ Extras: <b>0</b></span>
             </div>
@@ -7685,7 +7685,7 @@ elif st.session_state.pantalla == "dia":
                     <div class="cta-card">
                         <h3 id="ctaTitle">¿Empezamos la pizza?</h3>
                         <p id="ctaDesc">
-                            Tómate tu tiempo para atrapar 8 ingredientes ricos. Todo va a paso tranquilo y divertido.
+                            Tómate tu tiempo para atrapar 8 ingredientes ricos.
                         </p>
                         <button class="btn-main" type="button" id="ctaButton" onclick="handleCtaClick()">
                             🍕 Iniciar pizza
@@ -7700,7 +7700,7 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="status-box" id="statusBox">
-                Presiona «Iniciar pizza» cuando quieras empezar sin prisas.
+                Presiona «Iniciar pizza» cuando quieras empezar.
             </div>
 
             <div class="reward-card" id="rewardCard">
