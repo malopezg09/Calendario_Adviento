@@ -8569,7 +8569,8 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia14, height=940, scrolling=False)
 
 # =========================
-    # DÍA 15 - SALA NAVIDEÑA, ELECCIÓN DE ÁRBOL, CAJA DE PELOTITAS, LUCES Y FOTO
+    # =========================
+    # DÍA 15 - TALLER DE 6 ESFERAS + ÁRBOL EN SALA + CONTROL LED DE SISTEMAS + FOTO
     # =========================
     elif dia == 15:
 
@@ -8578,7 +8579,7 @@ elif st.session_state.pantalla == "dia":
             DÍA 15: NUESTRO ÁRBOL DE NAVIDAD
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Elige tu árbol en la sala, saca pelotitas de la caja, pon luces a tu gusto y guarda una foto al final.
+            Pinta tus 6 esferas personalizadas, cuélgalas en el árbol de la sala, configura el circuito de luces y guarda una foto al final.
         </p>
         """, unsafe_allow_html=True)
 
@@ -8601,7 +8602,7 @@ elif st.session_state.pantalla == "dia":
             }
 
             .wrap {
-                max-width: 680px;
+                max-width: 700px;
                 margin: auto;
                 padding: 4px 6px 14px;
             }
@@ -8630,6 +8631,100 @@ elif st.session_state.pantalla == "dia":
                 font-size: 11.5px;
                 font-weight: bold;
                 letter-spacing: 0.4px;
+            }
+
+            /* PANEL DE PINTURA DE LAS 6 ESFERAS */
+            .paint-stage {
+                background: linear-gradient(155deg, #1E362B, #13251D);
+                border: 2.5px solid #C9A96A;
+                border-radius: 16px;
+                padding: 14px 12px;
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+            }
+
+            .sphere-tabs {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 7px;
+                margin-bottom: 10px;
+            }
+
+            .sp-tab {
+                background: #142A21;
+                color: #E8D5AE;
+                border: 1.5px solid #806039;
+                border-radius: 10px;
+                padding: 6px 11px;
+                font-family: Georgia, serif;
+                font-size: 12.5px;
+                cursor: pointer;
+                transition: all 0.15s ease;
+            }
+
+            .sp-tab.active {
+                background: #641E28;
+                color: #FFF6E0;
+                border-color: #C9A96A;
+                font-weight: bold;
+            }
+
+            .paint-area {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+
+            #paintCanvas {
+                border-radius: 50%;
+                border: 2.5px solid #C9A96A;
+                box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+                touch-action: none;
+                cursor: crosshair;
+                background: #C9303E;
+            }
+
+            .palette-row {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .swatch {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                border: 2px solid #E8D5AE;
+                cursor: pointer;
+                transition: transform 0.12s ease;
+            }
+
+            .swatch.selected {
+                transform: scale(1.18);
+                box-shadow: 0 0 0 2.5px #FFF5DC;
+            }
+
+            .base-btn, .tool-btn {
+                background: #142A21;
+                color: #F1E8D5;
+                border: 1px solid #C9A96A;
+                border-radius: 8px;
+                padding: 5px 10px;
+                font-family: Georgia, serif;
+                font-size: 12px;
+                cursor: pointer;
+            }
+
+            .base-btn:hover, .tool-btn:hover {
+                background: #284B3B;
+            }
+
+            /* ESCENA DE SALA Y ÁRBOL */
+            .tree-stage {
+                display: none;
             }
 
             .tree-selector {
@@ -8664,11 +8759,11 @@ elif st.session_state.pantalla == "dia":
                 border: 2.5px solid #C9A96A;
                 border-radius: 16px;
                 overflow: hidden;
-                background: #14231C;
+                background: #13221B;
                 box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
             }
 
-            canvas {
+            #treeCanvas {
                 display: block;
                 width: 100%;
                 height: auto;
@@ -8676,8 +8771,55 @@ elif st.session_state.pantalla == "dia":
                 cursor: grab;
             }
 
-            canvas:active {
+            #treeCanvas:active {
                 cursor: grabbing;
+            }
+
+            /* CONSOLA DE LUCES DE INGENIERÍA */
+            .led-console {
+                margin-top: 8px;
+                background: linear-gradient(155deg, #101D17, #172A21);
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 8px 12px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                font-family: "Courier New", monospace;
+                font-size: 12px;
+                color: #A6F0C6;
+            }
+
+            .led-tag {
+                color: #F7D36B;
+                font-weight: bold;
+            }
+
+            .led-controls {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                justify-content: center;
+            }
+
+            .led-btn {
+                background: #1D362A;
+                color: #E8F8EE;
+                border: 1px solid #6BBF92;
+                border-radius: 7px;
+                padding: 4px 9px;
+                font-family: "Courier New", monospace;
+                font-size: 11.5px;
+                cursor: pointer;
+            }
+
+            .led-btn.active {
+                background: #641E28;
+                border-color: #F7D36B;
+                color: #FFF5DC;
+                font-weight: bold;
             }
 
             .action-bar {
@@ -8704,11 +8846,6 @@ elif st.session_state.pantalla == "dia":
             .btn-ui:hover:not(:disabled) {
                 background: #842D38;
                 transform: translateY(-1px);
-            }
-
-            .btn-ui:disabled {
-                opacity: 0.42;
-                cursor: not-allowed;
             }
 
             .btn-sec {
@@ -8749,7 +8886,7 @@ elif st.session_state.pantalla == "dia":
             }
 
             .photo-preview img {
-                max-width: 250px;
+                max-width: 260px;
                 width: 100%;
                 border-radius: 10px;
                 border: 1.5px solid #C9A96A;
@@ -8795,47 +8932,96 @@ elif st.session_state.pantalla == "dia":
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="step-badge" id="stepBadge">SALA NAVIDEÑA</span>
-                <span id="hudOrnaments">Adornos: <b>0</b></span>
-                <span id="hudLights">Luces: <b>Cálidas</b></span>
+                <span class="step-badge" id="stepBadge">1 · PINTA TUS 6 ESFERAS</span>
+                <span id="hudMiddle">Esfera activa: <b>#1 de 6</b></span>
+                <span id="hudRight">Diseño personalizado</span>
             </div>
 
-            <div class="tree-selector">
-                <button class="tree-pill active" type="button" id="pillClassic" onclick="selectTree('classic')">
-                    🌲 Pino Clásico
-                </button>
-                <button class="tree-pill" type="button" id="pillSnowy" onclick="selectTree('snowy')">
-                    ❄️ Abeto Nevado
-                </button>
-                <button class="tree-pill" type="button" id="pillTall" onclick="selectTree('tall')">
-                    ✨ Pino Esbelto
-                </button>
+            <!-- FASE 1: TALLER DE PINTURA DE 6 ESFERAS -->
+            <div class="paint-stage" id="paintStage">
+                <div class="sphere-tabs" id="sphereTabs"></div>
+
+                <div class="paint-area">
+                    <canvas id="paintCanvas" width="180" height="180"></canvas>
+
+                    <div class="palette-row">
+                        <span style="font-size:12px; color:#E8D5AE;">Fondo esfera:</span>
+                        <button class="base-btn" type="button" onclick="setSphereBase('#C9303E')">Rojo</button>
+                        <button class="base-btn" type="button" onclick="setSphereBase('#D9A438')">Dorado</button>
+                        <button class="base-btn" type="button" onclick="setSphereBase('#235F82')">Azul</button>
+                        <button class="base-btn" type="button" onclick="setSphereBase('#246346')">Verde</button>
+                        <button class="base-btn" type="button" onclick="setSphereBase('#F3E5C8')">Crema</button>
+                    </div>
+
+                    <div class="palette-row" id="brushPalette">
+                        <span style="font-size:12px; color:#E8D5AE;">Pincel:</span>
+                        <div class="swatch selected" style="background:#FFF8E7;" onclick="pickBrush('#FFF8E7', this)"></div>
+                        <div class="swatch" style="background:#F7D36B;" onclick="pickBrush('#F7D36B', this)"></div>
+                        <div class="swatch" style="background:#9E1B28;" onclick="pickBrush('#9E1B28', this)"></div>
+                        <div class="swatch" style="background:#1D4E38;" onclick="pickBrush('#1D4E38', this)"></div>
+                        <div class="swatch" style="background:#66C7F4;" onclick="pickBrush('#66C7F4', this)"></div>
+                        <div class="swatch" style="background:#2A1A2E;" onclick="pickBrush('#2A1A2E', this)"></div>
+                        <button class="tool-btn" type="button" onclick="toggleBrushSize()" id="sizeBtn">Grosor: Medio</button>
+                        <button class="tool-btn" type="button" onclick="clearCurrentSphere()">Limpiar esfera</button>
+                    </div>
+
+                    <div class="action-bar">
+                        <button class="btn-ui" type="button" onclick="goToTreeRoom()">
+                            Guardar mis 6 esferas e ir al árbol →
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <div class="canvas-box">
-                <canvas id="treeCanvas" width="660" height="430"></canvas>
-            </div>
+            <!-- FASE 2: SALA NAVIDEÑA Y DECORACIÓN DEL ÁRBOL -->
+            <div class="tree-stage" id="treeStage">
+                <div class="tree-selector">
+                    <button class="tree-pill active" type="button" id="pillClassic" onclick="selectTree('classic')">
+                        🌲 Pino Frondoso
+                    </button>
+                    <button class="tree-pill" type="button" id="pillSnowy" onclick="selectTree('snowy')">
+                        ❄️ Abeto Nevado
+                    </button>
+                    <button class="tree-pill" type="button" id="pillTall" onclick="selectTree('tall')">
+                        ✨ Pino Esbelto
+                    </button>
+                </div>
 
-            <div class="action-bar">
-                <button class="btn-ui btn-sec" type="button" onclick="cycleLights()">
-                    💡 Cambiar luces
-                </button>
-                <button class="btn-ui btn-sec" type="button" onclick="undoOrnament()">
-                    ↩ Quitar último
-                </button>
-                <button class="btn-ui" type="button" onclick="finishTree()">
-                    ✨ Terminar árbol
-                </button>
-                <button class="btn-ui btn-sec" type="button" onclick="takeTreePhoto()">
-                    📸 Tomar y guardar foto
-                </button>
-                <button class="btn-ui btn-sec" type="button" onclick="resetTreeScene()">
-                    ↻ Limpiar árbol
-                </button>
+                <div class="canvas-box">
+                    <canvas id="treeCanvas" width="680" height="450"></canvas>
+                </div>
+
+                <!-- CONSOLA DE INGENIERÍA EN SISTEMAS PARA LUCES -->
+                <div class="led-console">
+                    <span class="led-tag">SYS_LED_DRIVER // PWM: <span id="pwmReadout">ONDA_SUAVE</span></span>
+                    <div class="led-controls">
+                        <button class="led-btn active" type="button" id="patWave" onclick="setLedPattern('wave')">ONDA</button>
+                        <button class="led-btn" type="button" id="patBinary" onclick="setLedPattern('binary')">01_BINARIO</button>
+                        <button class="led-btn" type="button" id="patPulse" onclick="setLedPattern('pulse')">SYNC</button>
+                        <button class="led-btn" type="button" id="patOff" onclick="setLedPattern('off')">OFF</button>
+                        <button class="led-btn" type="button" id="colorModeBtn" onclick="toggleLedSpectrum()">RGB / CÁLIDO</button>
+                        <button class="led-btn" type="button" id="hzBtn" onclick="cycleLedHz()">CLK: 1Hz</button>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn-ui btn-sec" type="button" onclick="backToPaint()">
+                        🎨 Editar esferas
+                    </button>
+                    <button class="btn-ui btn-sec" type="button" onclick="undoOrnament()">
+                        ↩ Quitar última
+                    </button>
+                    <button class="btn-ui" type="button" onclick="finishTree()">
+                        ✨ Terminar árbol
+                    </button>
+                    <button class="btn-ui btn-sec" type="button" onclick="takeTreePhoto()">
+                        📸 Tomar y guardar foto
+                    </button>
+                </div>
             </div>
 
             <div class="guide-box" id="guideBox">
-                Arrastra o toca una pelotita de la caja hacia el árbol para colgarla, o ajusta las luces de la sala.
+                Dibuja con el dedo o ratón sobre cada una de tus 6 esferas (rayas, puntos, estrellas o lo que quieras) y luego pásalas al árbol.
             </div>
 
             <div class="photo-preview" id="photoPreview">
@@ -8844,59 +9030,262 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="finish-card" id="finishCard">
-                <h3>¡Qué árbol tan bonito quedó!</h3>
+                <h3>¡Qué árbol tan increíble quedó!</h3>
                 <p id="finishSummary">
-                    La sala se llenó de luz cálida y decoraciones hechas a tu manera.
+                    Decoraste el árbol con tus propias esferas pintadas a mano y configuraste el circuito de luces de la sala.
                 </p>
                 <p style="font-style:italic; color:#762D3D; margin-bottom:0;">
-                    Puedes tomar y guardar una foto de tu árbol cuando quieras.
+                    Guarda la foto de tu árbol cuando quieras para tener el recuerdo del Día 15.
                 </p>
             </div>
         </div>
 
         <script>
-        const canvas = document.getElementById("treeCanvas");
-        const ctx = canvas.getContext("2d");
+        // ==========================================
+        // 1. TALLER DE PINTURA DE LAS 6 ESFERAS
+        // ==========================================
+        const paintCanvas = document.getElementById("paintCanvas");
+        const pctx = paintCanvas.getContext("2d");
 
-        let selectedTree = "classic"; // "classic" | "snowy" | "tall"
-        let lightMode = "warm"; // "warm" | "multi" | "off"
+        const DEFAULT_BASES = ["#C9303E", "#D9A438", "#235F82", "#246346", "#8B263E", "#C9303E"];
+        const spheres = [];
+        let currentSphereIdx = 0;
+        let brushColor = "#FFF8E7";
+        let brushSize = 6;
+        let isPainting = false;
+        let lastPaintPos = null;
+
+        function createSphereBuffers() {
+            for (let i = 0; i < 6; i++) {
+                const off = document.createElement("canvas");
+                off.width = 180;
+                off.height = 180;
+                const octx = off.getContext("2d");
+                spheres.push({
+                    id: i,
+                    baseColor: DEFAULT_BASES[i],
+                    canvas: off,
+                    ctx: octx,
+                    strokes: 0
+                });
+                paintBaseOnBuffer(i, DEFAULT_BASES[i], true);
+            }
+        }
+
+        function paintBaseOnBuffer(idx, color, addStarterPattern) {
+            const sp = spheres[idx];
+            sp.baseColor = color;
+            const c = sp.ctx;
+            c.clearRect(0, 0, 180, 180);
+
+            // Fondo base de la esfera con sombreado esférico realista
+            const grad = c.createRadialGradient(62, 54, 14, 90, 90, 92);
+            grad.addColorStop(0, lightenHex(color, 55));
+            grad.addColorStop(0.55, color);
+            grad.addColorStop(1, darkenHex(color, 55));
+            c.fillStyle = grad;
+            c.fillRect(0, 0, 180, 180);
+
+            // Un detalle inicial sutil para que no se vean vacías si quiere pintar encima
+            if (addStarterPattern) {
+                c.strokeStyle = "rgba(255, 248, 225, 0.32)";
+                c.lineWidth = 3;
+                c.beginPath();
+                c.arc(90, 90, 56, 0.2, Math.PI - 0.2);
+                c.stroke();
+            }
+        }
+
+        function lightenHex(hex, amt) {
+            const num = parseInt(hex.slice(1), 16);
+            const r = Math.min(255, (num >> 16) + amt);
+            const g = Math.min(255, ((num >> 8) & 0x00FF) + amt);
+            const b = Math.min(255, (num & 0x0000FF) + amt);
+            return `rgb(${r},${g},${b})`;
+        }
+
+        function darkenHex(hex, amt) {
+            const num = parseInt(hex.slice(1), 16);
+            const r = Math.max(0, (num >> 16) - amt);
+            const g = Math.max(0, ((num >> 8) & 0x00FF) - amt);
+            const b = Math.max(0, (num & 0x0000FF) - amt);
+            return `rgb(${r},${g},${b})`;
+        }
+
+        function renderSphereEditor() {
+            const sp = spheres[currentSphereIdx];
+            pctx.clearRect(0, 0, 180, 180);
+            pctx.drawImage(sp.canvas, 0, 0);
+
+            // Brillo cristalino superior realista
+            const gloss = pctx.createRadialGradient(60, 50, 4, 64, 54, 42);
+            gloss.addColorStop(0, "rgba(255, 255, 255, 0.55)");
+            gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+            pctx.fillStyle = gloss;
+            pctx.beginPath();
+            pctx.arc(64, 54, 42, 0, Math.PI * 2);
+            pctx.fill();
+        }
+
+        function buildSphereTabs() {
+            const box = document.getElementById("sphereTabs");
+            box.innerHTML = "";
+            for (let i = 0; i < 6; i++) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "sp-tab" + (i === currentSphereIdx ? " active" : "");
+                btn.textContent = `Esfera #${i + 1}`;
+                btn.onclick = () => {
+                    currentSphereIdx = i;
+                    buildSphereTabs();
+                    renderSphereEditor();
+                    document.getElementById("hudMiddle").innerHTML = `Esfera activa: <b>#${i + 1} de 6</b>`;
+                };
+                box.appendChild(btn);
+            }
+        }
+
+        function setSphereBase(col) {
+            paintBaseOnBuffer(currentSphereIdx, col, false);
+            renderSphereEditor();
+        }
+
+        function pickBrush(col, el) {
+            brushColor = col;
+            document.querySelectorAll(".swatch").forEach(s => s.classList.remove("selected"));
+            el.classList.add("selected");
+        }
+
+        function toggleBrushSize() {
+            if (brushSize === 6) {
+                brushSize = 11;
+                document.getElementById("sizeBtn").textContent = "Grosor: Grueso";
+            } else if (brushSize === 11) {
+                brushSize = 3;
+                document.getElementById("sizeBtn").textContent = "Grosor: Fino";
+            } else {
+                brushSize = 6;
+                document.getElementById("sizeBtn").textContent = "Grosor: Medio";
+            }
+        }
+
+        function clearCurrentSphere() {
+            paintBaseOnBuffer(currentSphereIdx, spheres[currentSphereIdx].baseColor, false);
+            renderSphereEditor();
+        }
+
+        function getPaintPos(e) {
+            const rect = paintCanvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (paintCanvas.width / rect.width),
+                y: (e.clientY - rect.top) * (paintCanvas.height / rect.height)
+            };
+        }
+
+        function drawBrushStroke(p0, p1) {
+            const sp = spheres[currentSphereIdx];
+            const c = sp.ctx;
+            c.save();
+            c.strokeStyle = brushColor;
+            c.fillStyle = brushColor;
+            c.lineWidth = brushSize;
+            c.lineCap = "round";
+            c.lineJoin = "round";
+            c.beginPath();
+            c.moveTo(p0.x, p0.y);
+            c.lineTo(p1.x, p1.y);
+            c.stroke();
+            c.restore();
+            sp.strokes++;
+            renderSphereEditor();
+        }
+
+        paintCanvas.addEventListener("pointerdown", (e) => {
+            isPainting = true;
+            const pos = getPaintPos(e);
+            lastPaintPos = pos;
+            drawBrushStroke(pos, { x: pos.x + 0.1, y: pos.y + 0.1 });
+        });
+
+        paintCanvas.addEventListener("pointermove", (e) => {
+            if (!isPainting) return;
+            const pos = getPaintPos(e);
+            if (lastPaintPos) drawBrushStroke(lastPaintPos, pos);
+            lastPaintPos = pos;
+        });
+
+        window.addEventListener("pointerup", () => {
+            isPainting = false;
+            lastPaintPos = null;
+        });
+
+        // ==========================================
+        // 2. ESCENA DE SALA, ÁRBOL REALISTA Y LUCES LED
+        // ==========================================
+        const treeCanvas = document.getElementById("treeCanvas");
+        const ctx = treeCanvas.getContext("2d");
+
+        let selectedTree = "classic";
+        let ledPattern = "wave"; // "wave" | "binary" | "pulse" | "off"
+        let ledSpectrum = "warm"; // "warm" | "rgb"
+        let ledHz = 1;
         let timeTick = 0;
         let isFinished = false;
+        let owlCelebrate = 0;
 
-        // Caja de pelotitas y adornos en la parte inferior derecha
-        const BOX_RECT = { x: 418, y: 302, w: 214, h: 106 };
-
-        const ORNAMENT_TYPES = [
-            { kind: "ball", color: "#C9303E", hi: "#FF9AA4", label: "Roja",   bx: 448, by: 348 },
-            { kind: "ball", color: "#E6B84C", hi: "#FFF0B3", label: "Dorada", bx: 488, by: 348 },
-            { kind: "ball", color: "#2D7A9C", hi: "#AEE4FA", label: "Azul",   bx: 528, by: 348 },
-            { kind: "ball", color: "#F5E8CE", hi: "#FFFFFF", label: "Crema",  bx: 568, by: 348 },
-            { kind: "star", color: "#F7D36B", hi: "#FFF9DC", label: "Estrella",bx: 604, by: 348 },
-            { kind: "bow",  color: "#9E2434", hi: "#F29BA8", label: "Moño",   bx: 468, by: 382 }
+        // Caja abierta con las 6 esferas pintadas
+        const BOX_SLOTS = [
+            { idx: 0, x: 468, y: 344 },
+            { idx: 1, x: 528, y: 344 },
+            { idx: 2, x: 588, y: 344 },
+            { idx: 3, x: 468, y: 394 },
+            { idx: 4, x: 528, y: 394 },
+            { idx: 5, x: 588, y: 394 }
         ];
 
-        let activeTemplate = ORNAMENT_TYPES[0];
-        let draggingOrnament = null;
+        let selectedSphereForTree = 0;
+        let draggingItem = null;
         let placedOrnaments = [];
+        let sparkles = [];
 
-        // Puntos de luces a lo largo del árbol (coordenadas relativas al centro del árbol)
-        const BULB_POINTS = [
-            [-28, -110], [26, -112],
-            [-54, -68], [0, -74], [52, -66],
-            [-78, -22], [-34, -28], [28, -26], [76, -20],
-            [-98, 28], [-50, 22], [6, 26], [56, 20], [96, 28],
-            [-112, 74], [-62, 68], [-8, 74], [52, 68], [108, 74]
+        // Guirnalda de luces distribuida de arriba hacia abajo por todo el árbol
+        const GARLAND_BULBS = [
+            // Nivel superior
+            [-14, -225], [12, -218],
+            // Nivel 2
+            [-36, -182], [-8, -174], [22, -168], [44, -160],
+            // Nivel 3
+            [-62, -130], [-30, -122], [4, -114], [38, -106], [68, -98],
+            // Nivel 4
+            [-86, -74], [-48, -66], [-10, -58], [28, -50], [64, -42], [92, -34],
+            // Nivel inferior
+            [-108, -12], [-66, -4], [-22, 4], [22, 12], [66, 20], [108, 28]
         ];
 
         function setGuide(msg) {
             document.getElementById("guideBox").textContent = msg;
         }
 
-        function updateHud() {
-            document.getElementById("hudOrnaments").innerHTML = `Adornos: <b>${placedOrnaments.length}</b>`;
-            const modeLabel = lightMode === "warm" ? "Cálidas" : lightMode === "multi" ? "Multicolor" : "Apagadas";
-            document.getElementById("hudLights").innerHTML = `Luces: <b>${modeLabel}</b>`;
-            document.getElementById("stepBadge").textContent = isFinished ? "ÁRBOL LISTO" : "SALA NAVIDEÑA";
+        function goToTreeRoom() {
+            document.getElementById("paintStage").style.display = "none";
+            document.getElementById("treeStage").style.display = "block";
+            document.getElementById("stepBadge").textContent = "2 · SALA Y ÁRBOL";
+            updateTreeHud();
+            setGuide("Agarra o toca una de tus 6 esferas pintadas en la caja para colgarla en el árbol, y prueba el controlador LED.");
+        }
+
+        function backToPaint() {
+            document.getElementById("treeStage").style.display = "none";
+            document.getElementById("paintStage").style.display = "block";
+            document.getElementById("stepBadge").textContent = "1 · PINTA TUS 6 ESFERAS";
+            document.getElementById("hudMiddle").innerHTML = `Esfera activa: <b>#${currentSphereIdx + 1} de 6</b>`;
+            document.getElementById("hudRight").textContent = "Diseño personalizado";
+            renderSphereEditor();
+        }
+
+        function updateTreeHud() {
+            document.getElementById("hudMiddle").innerHTML = `Esferas colgadas: <b>${placedOrnaments.length}</b>`;
+            document.getElementById("hudRight").innerHTML = `Regalos al pie: <b>${Math.min(4, Math.floor(placedOrnaments.length / 2))}</b>`;
         }
 
         function selectTree(type) {
@@ -8905,37 +9294,54 @@ elif st.session_state.pantalla == "dia":
                 const el = document.getElementById("pill" + k.charAt(0).toUpperCase() + k.slice(1));
                 if (el) el.classList.toggle("active", k === type);
             });
-            const names = { classic: "Pino Clásico", snowy: "Abeto Nevado", tall: "Pino Esbelto" };
-            setGuide(`Cambiaste a ${names[type]}. Sigue colocando tus pelotitas y luces.`);
         }
 
-        function cycleLights() {
-            if (lightMode === "warm") lightMode = "multi";
-            else if (lightMode === "multi") lightMode = "off";
-            else lightMode = "warm";
-            updateHud();
+        function setLedPattern(pat) {
+            ledPattern = pat;
+            ["patWave", "patBinary", "patPulse", "patOff"].forEach(id => {
+                document.getElementById(id).classList.remove("active");
+            });
+            const map = { wave: "patWave", binary: "patBinary", pulse: "patPulse", off: "patOff" };
+            document.getElementById(map[pat]).classList.add("active");
+            const labels = {
+                wave: "ONDA_SUAVE",
+                binary: "0101_BINARIO",
+                pulse: "SYNC_CLOCK",
+                off: "LOW_POWER_OFF"
+            };
+            document.getElementById("pwmReadout").textContent = labels[pat];
+        }
+
+        function toggleLedSpectrum() {
+            ledSpectrum = ledSpectrum === "warm" ? "rgb" : "warm";
+            document.getElementById("colorModeBtn").textContent =
+                ledSpectrum === "warm" ? "ESPECTRO: CÁLIDO" : "ESPECTRO: RGB";
+        }
+
+        function cycleLedHz() {
+            ledHz = ledHz === 1 ? 2 : ledHz === 2 ? 4 : 1;
+            document.getElementById("hzBtn").textContent = `CLK: ${ledHz}Hz`;
         }
 
         function undoOrnament() {
             if (placedOrnaments.length === 0) return;
             placedOrnaments.pop();
-            updateHud();
-            setGuide("Quitaste el último adorno colocado.");
+            updateTreeHud();
         }
 
         function finishTree() {
             isFinished = true;
-            if (lightMode === "off") lightMode = "warm";
-            updateHud();
-            const treeNames = { classic: "Pino Clásico", snowy: "Abeto Nevado", tall: "Pino Esbelto" };
+            if (ledPattern === "off") setLedPattern("wave");
+            owlCelebrate = 90;
+            const treeNames = { classic: "Pino Frondoso", snowy: "Abeto Nevado", tall: "Pino Esbelto" };
             document.getElementById("finishSummary").textContent =
-                `Decoraste un ${treeNames[selectedTree]} con ${placedOrnaments.length} adorno${placedOrnaments.length === 1 ? "" : "s"} en una sala acogedora.`;
+                `Decoraste un ${treeNames[selectedTree]} con ${placedOrnaments.length} esfera${placedOrnaments.length === 1 ? "" : "s"} pintada${placedOrnaments.length === 1 ? "" : "s"} por ti y configuraste el circuito de luces de la sala.`;
             document.getElementById("finishCard").classList.add("show");
-            setGuide("¡Tu árbol está listo! Puedes tomar y guardar una foto para conservarlo.");
+            setGuide("¡Qué espectáculo de árbol! Puedes tomar y guardar una foto para conservarlo.");
         }
 
         function takeTreePhoto() {
-            const dataUrl = canvas.toDataURL("image/png");
+            const dataUrl = treeCanvas.toDataURL("image/png");
             const img = document.getElementById("photoImg");
             img.src = dataUrl;
             document.getElementById("photoPreview").classList.add("show");
@@ -8950,201 +9356,287 @@ elif st.session_state.pantalla == "dia":
             setGuide("¡Foto tomada y guardada! También quedó visible aquí abajo.");
         }
 
-        function resetTreeScene() {
-            placedOrnaments = [];
-            draggingOrnament = null;
-            isFinished = false;
-            document.getElementById("finishCard").classList.remove("show");
-            document.getElementById("photoPreview").classList.remove("show");
-            updateHud();
-            setGuide("Árbol limpio. Arrastra o toca una pelotita de la caja para decorarlo de nuevo.");
-        }
+        // ==========================================
+        // DIBUJO DETALLADO DE SALA, ÁRBOL, BUHITO Y REGALOS
+        // ==========================================
+        const TREE_CX = 228;
+        const TREE_BASE_Y = 382;
 
-        // ==========================================
-        // DIBUJO DE LA SALA NAVIDEÑA DE FONDO
-        // ==========================================
-        function drawLivingRoom() {
-            // Pared cálida de sala
-            const wall = ctx.createLinearGradient(0, 0, 0, 330);
-            wall.addColorStop(0, "#1E362B");
-            wall.addColorStop(1, "#14251D");
+        function drawDetailedLivingRoom() {
+            // Pared cálida con iluminación ambiental
+            const wall = ctx.createLinearGradient(0, 0, 0, 355);
+            wall.addColorStop(0, "#1D3429");
+            wall.addColorStop(0.65, "#162920");
+            wall.addColorStop(1, "#0F1D17");
             ctx.fillStyle = wall;
-            ctx.fillRect(0, 0, canvas.width, 335);
+            ctx.fillRect(0, 0, treeCanvas.width, 355);
 
-            // Suelo de madera cálida
-            const floor = ctx.createLinearGradient(0, 335, 0, canvas.height);
-            floor.addColorStop(0, "#4A2E1B");
+            // Zócalo de madera
+            ctx.fillStyle = "#3A2212";
+            ctx.fillRect(0, 344, treeCanvas.width, 12);
+
+            // Piso de duela de madera con reflejo
+            const floor = ctx.createLinearGradient(0, 355, 0, treeCanvas.height);
+            floor.addColorStop(0, "#4F311D");
             floor.addColorStop(1, "#2A170B");
             ctx.fillStyle = floor;
-            ctx.fillRect(0, 335, canvas.width, 95);
+            ctx.fillRect(0, 355, treeCanvas.width, 95);
 
-            // Alfombra acogedora bajo el árbol
-            ctx.fillStyle = "rgba(100, 30, 40, 0.72)";
-            ctx.strokeStyle = "#C9A96A";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.ellipse(225, 368, 145, 28, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            // Ventana navideña a la izquierda con noche azulada y copitos
-            ctx.fillStyle = "#122438";
-            ctx.strokeStyle = "#C9A96A";
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.roundRect(42, 42, 112, 138, 12);
-            ctx.fill();
-            ctx.stroke();
-
-            // Cruz de ventana
-            ctx.beginPath();
-            ctx.moveTo(98, 42); ctx.lineTo(98, 180);
-            ctx.moveTo(42, 112); ctx.lineTo(154, 112);
-            ctx.stroke();
-
-            // Copitos suaves en la ventana
-            ctx.fillStyle = "rgba(255, 250, 240, 0.75)";
-            for (let i = 0; i < 6; i++) {
-                const sx = 54 + ((i * 19 + Math.floor(timeTick * 0.25)) % 92);
-                const sy = 54 + ((i * 23 + Math.floor(timeTick * 0.45)) % 112);
-                ctx.beginPath();
-                ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Guirnalda o cuadrito cálido en la pared derecha
-            ctx.fillStyle = "#2A180E";
+            // Alfombra redonda bajo el árbol
+            ctx.fillStyle = "rgba(100, 30, 40, 0.78)";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.roundRect(455, 48, 152, 110, 10);
+            ctx.ellipse(TREE_CX, 396, 152, 26, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
-            // Estrellita dibujada en el cuadro
-            ctx.fillStyle = "#E8D5AE";
-            ctx.font = "bold 12px Georgia, serif";
-            ctx.textAlign = "center";
-            ctx.fillText("FELIZ NAVIDAD", 531, 98);
-            ctx.fillStyle = "#F1D477";
-            ctx.font = "16px Georgia, serif";
-            ctx.fillText("✦  ✦  ✦", 531, 124);
+            // Ventana nocturna con nieve y luna
+            ctx.fillStyle = "#0F2033";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(30, 36, 108, 134, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            // Lunita en la ventana
+            ctx.fillStyle = "#FFF5D6";
+            ctx.beginPath();
+            ctx.arc(110, 64, 11, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(84, 36); ctx.lineTo(84, 170);
+            ctx.moveTo(30, 103); ctx.lineTo(138, 103);
+            ctx.stroke();
+
+            // Buhito acogedor mirando el árbol desde una mesita/repisa derecha
+            const bounce = owlCelebrate > 0 ? Math.sin(owlCelebrate * 0.3) * 4 : Math.sin(timeTick * 0.04) * 1.4;
+            ctx.save();
+            ctx.translate(545, 224 + bounce);
+
+            // Repisa cálida
+            ctx.fillStyle = "#4A2C18";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(-45, 34, 90, 10, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Cuerpo del buhito
+            ctx.fillStyle = "#9B7EBD";
+            ctx.strokeStyle = "#2B1C3A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 26, 30, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Gorrito navideño pequeño
+            ctx.fillStyle = "#B82937";
+            ctx.beginPath();
+            ctx.moveTo(-16, -18);
+            ctx.lineTo(4, -40);
+            ctx.lineTo(16, -18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#FFFDF7";
+            ctx.beginPath();
+            ctx.arc(4, -41, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Barriguita y ojos
+            ctx.fillStyle = "#F5E8CE";
+            ctx.beginPath();
+            ctx.ellipse(0, 14, 16, 17, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#FFFDF7";
+            ctx.beginPath();
+            ctx.arc(-8, -4, 7, 0, Math.PI * 2);
+            ctx.arc(8, -4, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#22152E";
+            ctx.beginPath();
+            ctx.arc(-8, -4, 3.2, 0, Math.PI * 2);
+            ctx.arc(8, -4, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#F4A236";
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(-4.5, 5); ctx.lineTo(4.5, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
         }
 
-        // ==========================================
-        // DIBUJO DEL ÁRBOL ELEGIDO + LUCES + ADORNOS
-        // ==========================================
-        const TREE_CX = 225;
-        const TREE_BASE_Y = 342;
-
-        function drawChosenTree() {
+        function drawRealisticPineTree() {
             ctx.save();
             ctx.translate(TREE_CX, TREE_BASE_Y);
 
-            // Maceta / base acogedora
+            // Base / maceta de madera y dorado
             ctx.fillStyle = "#641E28";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(-34, -22);
-            ctx.lineTo(34, -22);
-            ctx.lineTo(26, 12);
-            ctx.lineTo(-26, 12);
+            ctx.moveTo(-34, -18);
+            ctx.lineTo(34, -18);
+            ctx.lineTo(27, 14);
+            ctx.lineTo(-27, 14);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
 
-            // Tronco
-            ctx.fillStyle = "#4F311C";
-            ctx.fillRect(-11, -38, 22, 18);
+            // Tronco con corteza sombreada
+            const trunkGrad = ctx.createLinearGradient(-14, 0, 14, 0);
+            trunkGrad.addColorStop(0, "#382112");
+            trunkGrad.addColorStop(0.5, "#593620");
+            trunkGrad.addColorStop(1, "#2E1A0E");
+            ctx.fillStyle = trunkGrad;
+            ctx.fillRect(-13, -44, 26, 28);
 
-            // Capas de ramas según tipo de árbol
-            const layers = selectedTree === "tall"
+            // Capas de follaje frondoso con mechones de agujas
+            const tiers = selectedTree === "tall"
                 ? [
-                    { y: -42, w: 122, h: 66 },
-                    { y: -88, w: 102, h: 62 },
-                    { y: -132, w: 80, h: 58 },
-                    { y: -172, w: 56, h: 52 }
+                    { y: -36, w: 126, h: 72 },
+                    { y: -88, w: 106, h: 68 },
+                    { y: -138, w: 84, h: 64 },
+                    { y: -186, w: 62, h: 58 },
+                    { y: -230, w: 40, h: 52 }
                 ]
                 : [
-                    { y: -38, w: 132, h: 64 },
-                    { y: -80, w: 108, h: 60 },
-                    { y: -120, w: 82, h: 56 },
-                    { y: -158, w: 54, h: 50 }
+                    { y: -32, w: 142, h: 70 },
+                    { y: -82, w: 118, h: 66 },
+                    { y: -130, w: 94, h: 62 },
+                    { y: -176, w: 68, h: 56 },
+                    { y: -218, w: 42, h: 50 }
                 ];
 
-            for (let i = 0; i < layers.length; i++) {
-                const l = layers[i];
-                const grad = ctx.createLinearGradient(-l.w, l.y - l.h, l.w, l.y);
+            for (let t = 0; t < tiers.length; t++) {
+                const tier = tiers[t];
+                const g = ctx.createLinearGradient(-tier.w, tier.y - tier.h, tier.w * 0.7, tier.y + 8);
                 if (selectedTree === "snowy") {
-                    grad.addColorStop(0, "#2B5E47");
-                    grad.addColorStop(1, "#163829");
+                    g.addColorStop(0, "#2C634B");
+                    g.addColorStop(0.6, "#1B4231");
+                    g.addColorStop(1, "#0F291E");
                 } else {
-                    grad.addColorStop(0, "#24573D");
-                    grad.addColorStop(1, "#122E20");
+                    g.addColorStop(0, "#296144");
+                    g.addColorStop(0.55, "#19422D");
+                    g.addColorStop(1, "#0E291B");
                 }
 
-                ctx.fillStyle = grad;
-                ctx.strokeStyle = "#0C1F15";
-                ctx.lineWidth = 2;
+                ctx.fillStyle = g;
+                ctx.strokeStyle = "#0A1D13";
+                ctx.lineWidth = 1.8;
+
+                // Contorno dentado de ramas naturales
                 ctx.beginPath();
-                ctx.moveTo(0, l.y - l.h);
-                ctx.lineTo(-l.w, l.y);
-                ctx.quadraticCurveTo(0, l.y + 10, l.w, l.y);
+                ctx.moveTo(0, tier.y - tier.h);
+                const steps = 6;
+                for (let s = 1; s <= steps; s++) {
+                    const frac = s / steps;
+                    const px = -tier.w * frac;
+                    const py = (tier.y - tier.h) + tier.h * frac;
+                    ctx.lineTo(px - 6, py);
+                    ctx.lineTo(px + 8, py + 5);
+                }
+                for (let s = steps; s >= 1; s--) {
+                    const frac = s / steps;
+                    const px = tier.w * frac;
+                    const py = (tier.y - tier.h) + tier.h * frac;
+                    ctx.lineTo(px - 8, py + 5);
+                    ctx.lineTo(px + 6, py);
+                }
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
 
-                // Nieve suave si eligió "Abeto Nevado"
+                // Nieve en puntas de ramas si eligió Abeto Nevado
                 if (selectedTree === "snowy") {
-                    ctx.fillStyle = "rgba(250, 252, 255, 0.78)";
+                    ctx.fillStyle = "rgba(248, 252, 255, 0.82)";
                     ctx.beginPath();
-                    ctx.moveTo(0, l.y - l.h);
-                    ctx.lineTo(-l.w * 0.48, l.y - l.h * 0.45);
-                    ctx.quadraticCurveTo(-l.w * 0.2, l.y - l.h * 0.35, 0, l.y - l.h * 0.55);
-                    ctx.quadraticCurveTo(l.w * 0.2, l.y - l.h * 0.35, l.w * 0.48, l.y - l.h * 0.45);
+                    ctx.moveTo(0, tier.y - tier.h);
+                    ctx.lineTo(-tier.w * 0.46, tier.y - tier.h * 0.45);
+                    ctx.quadraticCurveTo(0, tier.y - tier.h * 0.56, tier.w * 0.46, tier.y - tier.h * 0.45);
                     ctx.closePath();
                     ctx.fill();
                 }
             }
 
-            // Estrella en la punta
-            const topY = layers[layers.length - 1].y - layers[layers.length - 1].h - 10;
-            drawStarShape(0, topY, 15, "#F7D36B", "#FFF9DC");
+            // Cable de la guirnalda de luces de arriba hacia abajo
+            ctx.strokeStyle = "rgba(18, 35, 24, 0.85)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            GARLAND_BULBS.forEach(([gx, gy], idx) => {
+                if (idx === 0) ctx.moveTo(gx, gy);
+                else ctx.lineTo(gx, gy);
+            });
+            ctx.stroke();
 
-            // Luces interactivas del árbol
-            if (lightMode !== "off") {
-                const palette = ["#FFE07D", "#FF6B7A", "#7CE0FF", "#9BF6A8"];
-                BULB_POINTS.forEach(([bx, by], idx) => {
-                    const pulse = 0.65 + 0.35 * Math.sin(timeTick * 0.07 + idx * 0.9);
-                    const col = lightMode === "warm"
-                        ? (idx % 2 === 0 ? "#FFE28A" : "#FFD05B")
-                        : palette[idx % palette.length];
+            // Bombillas LED controladas por el panel de ingeniería
+            const rgbCols = ["#FF5E73", "#FFD15C", "#5CE1E6", "#8CF59B"];
+            GARLAND_BULBS.forEach(([gx, gy], idx) => {
+                let on = false;
+                let alpha = 0.2;
+                const phase = (timeTick * 0.06 * ledHz) + idx * 0.55;
 
-                    ctx.save();
-                    ctx.globalAlpha = pulse;
-                    ctx.fillStyle = col;
-                    ctx.shadowColor = col;
-                    ctx.shadowBlur = 10;
-                    ctx.beginPath();
-                    ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                });
-            }
+                if (ledPattern === "wave") {
+                    alpha = 0.45 + 0.55 * Math.sin(phase);
+                    on = alpha > 0.35;
+                } else if (ledPattern === "binary") {
+                    const bit = Math.floor(timeTick * 0.04 * ledHz + idx) % 2;
+                    on = bit === 1;
+                    alpha = on ? 1 : 0.15;
+                } else if (ledPattern === "pulse") {
+                    alpha = 0.3 + 0.7 * Math.abs(Math.sin(timeTick * 0.045 * ledHz));
+                    on = true;
+                } else {
+                    on = false;
+                    alpha = 0.18;
+                }
+
+                const bulbCol = ledSpectrum === "warm"
+                    ? (idx % 2 === 0 ? "#FFE28A" : "#FFC847")
+                    : rgbCols[idx % rgbCols.length];
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = on ? bulbCol : "#3D4F45";
+                if (on) {
+                    ctx.shadowColor = bulbCol;
+                    ctx.shadowBlur = 12;
+                }
+                ctx.beginPath();
+                ctx.arc(gx, gy, 4.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Estrella dorada en la cima
+            const topTier = tiers[tiers.length - 1];
+            const starY = topTier.y - topTier.h - 10;
+            drawStar(0, starY, 16, isFinished ? 1.15 : 1);
 
             ctx.restore();
         }
 
-        function drawStarShape(cx, cy, r, fillCol, hiCol) {
+        function drawStar(cx, cy, r, scale = 1) {
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.fillStyle = fillCol;
+            ctx.scale(scale, scale);
+            ctx.fillStyle = "#F7D36B";
             ctx.strokeStyle = "#8C6218";
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.5;
+            if (ledPattern !== "off") {
+                ctx.shadowColor = "#FFE484";
+                ctx.shadowBlur = 14;
+            }
             ctx.beginPath();
             for (let i = 0; i < 10; i++) {
-                const rad = i % 2 === 0 ? r : r * 0.46;
+                const rad = i % 2 === 0 ? r : r * 0.45;
                 const ang = (i * Math.PI) / 5 - Math.PI / 2;
                 const x = Math.cos(ang) * rad;
                 const y = Math.sin(ang) * rad;
@@ -9154,176 +9646,248 @@ elif st.session_state.pantalla == "dia":
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-
-            ctx.fillStyle = hiCol;
-            ctx.beginPath();
-            ctx.arc(-2, -2, r * 0.18, 0, Math.PI * 2);
-            ctx.fill();
             ctx.restore();
         }
 
-        function drawOrnamentItem(x, y, tpl, scale = 1) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(scale, scale);
-
-            if (tpl.kind === "ball") {
-                // Ganchito metálico
-                ctx.strokeStyle = "#E8D5AE";
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(0, -13, 3.5, 0, Math.PI * 2);
-                ctx.stroke();
-
-                const g = ctx.createRadialGradient(-4, -4, 2, 0, 0, 12);
-                g.addColorStop(0, tpl.hi);
-                g.addColorStop(0.55, tpl.color);
-                g.addColorStop(1, "#2A1215");
-
-                ctx.fillStyle = g;
-                ctx.strokeStyle = "#1E140E";
+        function drawGiftsUnderTree() {
+            const giftCount = Math.min(4, Math.floor(placedOrnaments.length / 2));
+            const gifts = [
+                { x: 118, y: 374, w: 34, h: 26, box: "#9E2434", rib: "#F7D36B" },
+                { x: 158, y: 380, w: 28, h: 22, box: "#235F82", rib: "#FFF5DC" },
+                { x: 274, y: 378, w: 32, h: 24, box: "#D9A438", rib: "#641E28" },
+                { x: 312, y: 373, w: 36, h: 28, box: "#246346", rib: "#F7D36B" }
+            ];
+            for (let i = 0; i < giftCount; i++) {
+                const g = gifts[i];
+                ctx.fillStyle = g.box;
+                ctx.strokeStyle = "#1B110B";
                 ctx.lineWidth = 1.5;
                 ctx.beginPath();
-                ctx.arc(0, 0, 11, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-            } else if (tpl.kind === "star") {
-                drawStarShape(0, 0, 12, tpl.color, tpl.hi);
-            } else if (tpl.kind === "bow") {
-                ctx.fillStyle = tpl.color;
-                ctx.strokeStyle = "#2E1216";
-                ctx.lineWidth = 1.4;
-                ctx.beginPath();
-                ctx.ellipse(-8, 0, 8, 5.5, -0.25, 0, Math.PI * 2);
-                ctx.ellipse(8, 0, 8, 5.5, 0.25, 0, Math.PI * 2);
+                ctx.roundRect(g.x, g.y, g.w, g.h, 4);
                 ctx.fill();
                 ctx.stroke();
 
-                ctx.fillStyle = tpl.hi;
-                ctx.beginPath();
-                ctx.arc(0, 0, 4, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.fillStyle = g.rib;
+                ctx.fillRect(g.x + g.w / 2 - 2.5, g.y, 5, g.h);
+                ctx.fillRect(g.x, g.y + g.h / 2 - 2.5, g.w, 5);
             }
+        }
 
+        function drawCustomSphere(x, y, sphereIdx, radius, swingAngle = 0) {
+            const sp = spheres[sphereIdx];
+            if (!sp) return;
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(swingAngle);
+
+            // Arillo dorado superior
+            ctx.strokeStyle = "#E8D5AE";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, -radius - 3, 3.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Recorte circular con el dibujo pintado por él
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.clip();
+
+            ctx.drawImage(sp.canvas, -radius, -radius, radius * 2, radius * 2);
+
+            // Brillo esférico
+            const gloss = ctx.createRadialGradient(-radius * 0.35, -radius * 0.35, 2, -radius * 0.3, -radius * 0.3, radius * 0.7);
+            gloss.addColorStop(0, "rgba(255, 255, 255, 0.5)");
+            gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.fillStyle = gloss;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // Borde sutil de la esfera
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = "rgba(25, 16, 10, 0.65)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.stroke();
             ctx.restore();
         }
 
-        function drawOrnamentBox() {
+        function drawCustomSphereBox() {
             ctx.save();
-
-            // Caja abierta con pelotitas dentro
+            // Caja abierta de madera con bordado dorado
             ctx.fillStyle = "#5C371E";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.roundRect(BOX_RECT.x, BOX_RECT.y, BOX_RECT.w, BOX_RECT.h, 12);
+            ctx.roundRect(422, 294, 224, 134, 13);
             ctx.fill();
             ctx.stroke();
 
-            // Interior oscuro de la caja
-            ctx.fillStyle = "#2A170B";
+            ctx.fillStyle = "#29160B";
             ctx.beginPath();
-            ctx.roundRect(BOX_RECT.x + 8, BOX_RECT.y + 18, BOX_RECT.w - 16, BOX_RECT.h - 26, 8);
+            ctx.roundRect(430, 314, 208, 106, 9);
             ctx.fill();
 
             ctx.fillStyle = "#E8D5AE";
             ctx.font = "bold 11px Georgia, serif";
             ctx.textAlign = "center";
-            ctx.fillText("CAJA DE PELOTITAS Y ADORNOS", BOX_RECT.x + BOX_RECT.w / 2, BOX_RECT.y + 13);
+            ctx.fillText("TUS 6 ESFERAS PINTADAS", 534, 308);
 
-            for (const tpl of ORNAMENT_TYPES) {
-                if (activeTemplate.label === tpl.label) {
+            for (const slot of BOX_SLOTS) {
+                if (selectedSphereForTree === slot.idx) {
                     ctx.strokeStyle = "#F7D36B";
                     ctx.lineWidth = 2;
                     ctx.beginPath();
-                    ctx.arc(tpl.bx, tpl.by, 15, 0, Math.PI * 2);
+                    ctx.arc(slot.x, slot.y, 19, 0, Math.PI * 2);
                     ctx.stroke();
                 }
-                drawOrnamentItem(tpl.bx, tpl.by, tpl, 0.95);
+                drawCustomSphere(slot.x, slot.y, slot.idx, 15, 0);
             }
-
             ctx.restore();
         }
 
         // ==========================================
-        // INTERACCIÓN TÁCTIL / RATÓN
+        // INTERACCIÓN EN EL ÁRBOL
         // ==========================================
-        function getPos(e) {
-            const rect = canvas.getBoundingClientRect();
+        function getTreePos(e) {
+            const rect = treeCanvas.getBoundingClientRect();
             return {
-                x: (e.clientX - rect.left) * (canvas.width / rect.width),
-                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+                x: (e.clientX - rect.left) * (treeCanvas.width / rect.width),
+                y: (e.clientY - rect.top) * (treeCanvas.height / rect.height)
             };
         }
 
-        canvas.addEventListener("pointerdown", (e) => {
-            const pos = getPos(e);
+        function spawnSparkles(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const ang = (Math.PI * 2 * i) / 8;
+                sparkles.push({
+                    x,
+                    y,
+                    vx: Math.cos(ang) * 1.4,
+                    vy: Math.sin(ang) * 1.4,
+                    life: 26
+                });
+            }
+        }
 
-            // Revisar si tocó algún adorno dentro de la caja
-            for (const tpl of ORNAMENT_TYPES) {
-                if (Math.hypot(pos.x - tpl.bx, pos.y - tpl.by) <= 18) {
-                    activeTemplate = tpl;
-                    draggingOrnament = { ...tpl, x: pos.x, y: pos.y };
-                    setGuide(`Agarraste «${tpl.label}». Arrastra hacia el árbol o toca donde quieras ponerla.`);
+        treeCanvas.addEventListener("pointerdown", (e) => {
+            const pos = getTreePos(e);
+
+            // 1. Revisar si agarró una esfera de la caja
+            for (const slot of BOX_SLOTS) {
+                if (Math.hypot(pos.x - slot.x, pos.y - slot.y) <= 21) {
+                    selectedSphereForTree = slot.idx;
+                    draggingItem = { sphereIdx: slot.idx, x: pos.x, y: pos.y };
+                    setGuide(`Agarraste tu Esfera #${slot.idx + 1}. Arrástrala hacia una rama del árbol.`);
                     return;
                 }
             }
 
-            // Si ya había una plantilla seleccionada y tocó el árbol directamente
-            if (activeTemplate && pos.x < 405 && pos.y > 125 && pos.y < 345) {
-                placedOrnaments.push({ ...activeTemplate, x: pos.x, y: pos.y });
-                updateHud();
-                setGuide(`Colocaste «${activeTemplate.label}». ¡Sigue decorando o toma tu foto!`);
+            // 2. Revisar si tocó una esfera ya colgada para moverla
+            for (let i = placedOrnaments.length - 1; i >= 0; i--) {
+                const item = placedOrnaments[i];
+                if (Math.hypot(pos.x - item.x, pos.y - item.y) <= 17) {
+                    placedOrnaments.splice(i, 1);
+                    draggingItem = { sphereIdx: item.sphereIdx, x: pos.x, y: pos.y };
+                    updateTreeHud();
+                    return;
+                }
+            }
+
+            // 3. Toque directo sobre el árbol para colgar la esfera seleccionada
+            if (pos.x > 85 && pos.x < 375 && pos.y > 105 && pos.y < 368) {
+                placedOrnaments.push({
+                    sphereIdx: selectedSphereForTree,
+                    x: pos.x,
+                    y: pos.y,
+                    phase: Math.random() * Math.PI * 2
+                });
+                spawnSparkles(pos.x, pos.y);
+                owlCelebrate = 35;
+                updateTreeHud();
             }
         });
 
-        canvas.addEventListener("pointermove", (e) => {
-            if (!draggingOrnament) return;
-            const pos = getPos(e);
-            draggingOrnament.x = pos.x;
-            draggingOrnament.y = pos.y;
+        treeCanvas.addEventListener("pointermove", (e) => {
+            if (!draggingItem) return;
+            const pos = getTreePos(e);
+            draggingItem.x = pos.x;
+            draggingItem.y = pos.y;
         });
 
         window.addEventListener("pointerup", () => {
-            if (draggingOrnament) {
-                if (draggingOrnament.x < 410 && draggingOrnament.y > 120 && draggingOrnament.y < 348) {
+            if (draggingItem) {
+                if (draggingItem.x > 80 && draggingItem.x < 380 && draggingItem.y > 100 && draggingItem.y < 372) {
                     placedOrnaments.push({
-                        ...draggingOrnament
+                        sphereIdx: draggingItem.sphereIdx,
+                        x: draggingItem.x,
+                        y: draggingItem.y,
+                        phase: Math.random() * Math.PI * 2
                     });
-                    updateHud();
-                    setGuide(`¡Colocaste «${draggingOrnament.label}» en el árbol!`);
+                    spawnSparkles(draggingItem.x, draggingItem.y);
+                    owlCelebrate = 35;
+                    updateTreeHud();
                 }
-                draggingOrnament = null;
+                draggingItem = null;
             }
         });
 
-        function render() {
+        function renderTreeLoop() {
             timeTick++;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (owlCelebrate > 0) owlCelebrate--;
 
-            drawLivingRoom();
-            drawChosenTree();
-            drawOrnamentBox();
+            if (document.getElementById("treeStage").style.display === "block") {
+                ctx.clearRect(0, 0, treeCanvas.width, treeCanvas.height);
+                drawDetailedLivingRoom();
+                drawRealisticPineTree();
+                drawGiftsUnderTree();
+                drawCustomSphereBox();
 
-            for (const item of placedOrnaments) {
-                drawOrnamentItem(item.x, item.y, item, 1);
+                // Esferas colgadas con balanceo suave real
+                for (const item of placedOrnaments) {
+                    const swing = Math.sin(timeTick * 0.045 + item.phase) * 0.09;
+                    drawCustomSphere(item.x, item.y, item.sphereIdx, 13.5, swing);
+                }
+
+                // Destellos al colocar
+                for (let i = sparkles.length - 1; i >= 0; i--) {
+                    const s = sparkles[i];
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    s.life--;
+                    if (s.life <= 0) {
+                        sparkles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.fillStyle = `rgba(255, 232, 133, ${(s.life / 26).toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (draggingItem) {
+                    drawCustomSphere(draggingItem.x, draggingItem.y, draggingItem.sphereIdx, 16, 0);
+                }
             }
 
-            if (draggingOrnament) {
-                drawOrnamentItem(draggingOrnament.x, draggingOrnament.y, draggingOrnament, 1.15);
-            }
-
-            requestAnimationFrame(render);
+            requestAnimationFrame(renderTreeLoop);
         }
 
-        updateHud();
-        render();
+        createSphereBuffers();
+        buildSphereTabs();
+        renderSphereEditor();
+        renderTreeLoop();
         </script>
         </body>
         </html>
         """
 
-        st.components.v1.html(html_dia15, height=890, scrolling=False)
+        st.components.v1.html(html_dia15, height=960, scrolling=False)
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
