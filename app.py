@@ -310,7 +310,7 @@ elif st.session_state.pantalla == "calendario":
 
             fecha_dia = date(2026, 12, dia)
 
-            disponible = fecha_actual >= fecha_dia
+            disponible = True
 
             with columnas[columna]:
 
@@ -8567,6 +8567,763 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia14, height=940, scrolling=False)
+
+# =========================
+    # DÍA 15 - SALA NAVIDEÑA, ELECCIÓN DE ÁRBOL, CAJA DE PELOTITAS, LUCES Y FOTO
+    # =========================
+    elif dia == 15:
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 15: NUESTRO ÁRBOL DE NAVIDAD
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Elige tu árbol en la sala, saca pelotitas de la caja, pon luces a tu gusto y guarda una foto al final.
+        </p>
+        """, unsafe_allow_html=True)
+
+        html_dia15 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            .wrap {
+                max-width: 680px;
+                margin: auto;
+                padding: 4px 6px 14px;
+            }
+
+            .hud {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                background: linear-gradient(145deg, #20392D, #142A21);
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                padding: 9px 14px;
+                margin-bottom: 8px;
+                font-size: 13px;
+                color: #E8D5AE;
+            }
+
+            .step-badge {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 999px;
+                padding: 4px 12px;
+                font-size: 11.5px;
+                font-weight: bold;
+                letter-spacing: 0.4px;
+            }
+
+            .tree-selector {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 8px;
+            }
+
+            .tree-pill {
+                background: #1A2F25;
+                color: #E8D5AE;
+                border: 1.5px solid #806039;
+                border-radius: 10px;
+                padding: 6px 12px;
+                font-family: Georgia, serif;
+                font-size: 12.5px;
+                cursor: pointer;
+                transition: all 0.15s ease;
+            }
+
+            .tree-pill.active {
+                background: #641E28;
+                color: #FFF5DC;
+                border-color: #C9A96A;
+                font-weight: bold;
+            }
+
+            .canvas-box {
+                position: relative;
+                border: 2.5px solid #C9A96A;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #14231C;
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+            }
+
+            canvas {
+                display: block;
+                width: 100%;
+                height: auto;
+                touch-action: none;
+                cursor: grab;
+            }
+
+            canvas:active {
+                cursor: grabbing;
+            }
+
+            .action-bar {
+                margin-top: 9px;
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .btn-ui {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1.5px solid #C9A96A;
+                border-radius: 11px;
+                padding: 9px 14px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: background 0.16s ease, transform 0.1s ease;
+            }
+
+            .btn-ui:hover:not(:disabled) {
+                background: #842D38;
+                transform: translateY(-1px);
+            }
+
+            .btn-ui:disabled {
+                opacity: 0.42;
+                cursor: not-allowed;
+            }
+
+            .btn-sec {
+                background: #20392D;
+                color: #F1E8D5;
+            }
+
+            .btn-sec:hover:not(:disabled) {
+                background: #2F5342;
+            }
+
+            .guide-box {
+                margin-top: 9px;
+                min-height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #20392D;
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 8px 14px;
+                font-size: 13.5px;
+                line-height: 1.45;
+                color: #F1E8D5;
+            }
+
+            .photo-preview {
+                display: none;
+                margin-top: 10px;
+                background: #182C23;
+                border: 1.5px solid #C9A96A;
+                border-radius: 13px;
+                padding: 10px;
+            }
+
+            .photo-preview.show {
+                display: block;
+            }
+
+            .photo-preview img {
+                max-width: 250px;
+                width: 100%;
+                border-radius: 10px;
+                border: 1.5px solid #C9A96A;
+                display: block;
+                margin: 6px auto 2px;
+            }
+
+            .finish-card {
+                display: none;
+                margin-top: 10px;
+                background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
+                color: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 15px;
+                padding: 16px;
+                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+                animation: cardIn 0.35s ease;
+            }
+
+            .finish-card.show {
+                display: block;
+            }
+
+            @keyframes cardIn {
+                from { opacity: 0; transform: translateY(8px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            .finish-card h3 {
+                margin: 2px 0 6px;
+                color: #641E28;
+                font-size: 19px;
+            }
+
+            .finish-card p {
+                margin: 0 0 6px;
+                color: #20392D;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="hud">
+                <span class="step-badge" id="stepBadge">SALA NAVIDEÑA</span>
+                <span id="hudOrnaments">Adornos: <b>0</b></span>
+                <span id="hudLights">Luces: <b>Cálidas</b></span>
+            </div>
+
+            <div class="tree-selector">
+                <button class="tree-pill active" type="button" id="pillClassic" onclick="selectTree('classic')">
+                    🌲 Pino Clásico
+                </button>
+                <button class="tree-pill" type="button" id="pillSnowy" onclick="selectTree('snowy')">
+                    ❄️ Abeto Nevado
+                </button>
+                <button class="tree-pill" type="button" id="pillTall" onclick="selectTree('tall')">
+                    ✨ Pino Esbelto
+                </button>
+            </div>
+
+            <div class="canvas-box">
+                <canvas id="treeCanvas" width="660" height="430"></canvas>
+            </div>
+
+            <div class="action-bar">
+                <button class="btn-ui btn-sec" type="button" onclick="cycleLights()">
+                    💡 Cambiar luces
+                </button>
+                <button class="btn-ui btn-sec" type="button" onclick="undoOrnament()">
+                    ↩ Quitar último
+                </button>
+                <button class="btn-ui" type="button" onclick="finishTree()">
+                    ✨ Terminar árbol
+                </button>
+                <button class="btn-ui btn-sec" type="button" onclick="takeTreePhoto()">
+                    📸 Tomar y guardar foto
+                </button>
+                <button class="btn-ui btn-sec" type="button" onclick="resetTreeScene()">
+                    ↻ Limpiar árbol
+                </button>
+            </div>
+
+            <div class="guide-box" id="guideBox">
+                Arrastra o toca una pelotita de la caja hacia el árbol para colgarla, o ajusta las luces de la sala.
+            </div>
+
+            <div class="photo-preview" id="photoPreview">
+                <div style="font-size:12.5px; color:#E8D5AE;">Foto guardada de tu árbol:</div>
+                <img id="photoImg" alt="Foto del árbol navideño" />
+            </div>
+
+            <div class="finish-card" id="finishCard">
+                <h3>¡Qué árbol tan bonito quedó!</h3>
+                <p id="finishSummary">
+                    La sala se llenó de luz cálida y decoraciones hechas a tu manera.
+                </p>
+                <p style="font-style:italic; color:#762D3D; margin-bottom:0;">
+                    Puedes tomar y guardar una foto de tu árbol cuando quieras.
+                </p>
+            </div>
+        </div>
+
+        <script>
+        const canvas = document.getElementById("treeCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let selectedTree = "classic"; // "classic" | "snowy" | "tall"
+        let lightMode = "warm"; // "warm" | "multi" | "off"
+        let timeTick = 0;
+        let isFinished = false;
+
+        // Caja de pelotitas y adornos en la parte inferior derecha
+        const BOX_RECT = { x: 418, y: 302, w: 214, h: 106 };
+
+        const ORNAMENT_TYPES = [
+            { kind: "ball", color: "#C9303E", hi: "#FF9AA4", label: "Roja",   bx: 448, by: 348 },
+            { kind: "ball", color: "#E6B84C", hi: "#FFF0B3", label: "Dorada", bx: 488, by: 348 },
+            { kind: "ball", color: "#2D7A9C", hi: "#AEE4FA", label: "Azul",   bx: 528, by: 348 },
+            { kind: "ball", color: "#F5E8CE", hi: "#FFFFFF", label: "Crema",  bx: 568, by: 348 },
+            { kind: "star", color: "#F7D36B", hi: "#FFF9DC", label: "Estrella",bx: 604, by: 348 },
+            { kind: "bow",  color: "#9E2434", hi: "#F29BA8", label: "Moño",   bx: 468, by: 382 }
+        ];
+
+        let activeTemplate = ORNAMENT_TYPES[0];
+        let draggingOrnament = null;
+        let placedOrnaments = [];
+
+        // Puntos de luces a lo largo del árbol (coordenadas relativas al centro del árbol)
+        const BULB_POINTS = [
+            [-28, -110], [26, -112],
+            [-54, -68], [0, -74], [52, -66],
+            [-78, -22], [-34, -28], [28, -26], [76, -20],
+            [-98, 28], [-50, 22], [6, 26], [56, 20], [96, 28],
+            [-112, 74], [-62, 68], [-8, 74], [52, 68], [108, 74]
+        ];
+
+        function setGuide(msg) {
+            document.getElementById("guideBox").textContent = msg;
+        }
+
+        function updateHud() {
+            document.getElementById("hudOrnaments").innerHTML = `Adornos: <b>${placedOrnaments.length}</b>`;
+            const modeLabel = lightMode === "warm" ? "Cálidas" : lightMode === "multi" ? "Multicolor" : "Apagadas";
+            document.getElementById("hudLights").innerHTML = `Luces: <b>${modeLabel}</b>`;
+            document.getElementById("stepBadge").textContent = isFinished ? "ÁRBOL LISTO" : "SALA NAVIDEÑA";
+        }
+
+        function selectTree(type) {
+            selectedTree = type;
+            ["classic", "snowy", "tall"].forEach(k => {
+                const el = document.getElementById("pill" + k.charAt(0).toUpperCase() + k.slice(1));
+                if (el) el.classList.toggle("active", k === type);
+            });
+            const names = { classic: "Pino Clásico", snowy: "Abeto Nevado", tall: "Pino Esbelto" };
+            setGuide(`Cambiaste a ${names[type]}. Sigue colocando tus pelotitas y luces.`);
+        }
+
+        function cycleLights() {
+            if (lightMode === "warm") lightMode = "multi";
+            else if (lightMode === "multi") lightMode = "off";
+            else lightMode = "warm";
+            updateHud();
+        }
+
+        function undoOrnament() {
+            if (placedOrnaments.length === 0) return;
+            placedOrnaments.pop();
+            updateHud();
+            setGuide("Quitaste el último adorno colocado.");
+        }
+
+        function finishTree() {
+            isFinished = true;
+            if (lightMode === "off") lightMode = "warm";
+            updateHud();
+            const treeNames = { classic: "Pino Clásico", snowy: "Abeto Nevado", tall: "Pino Esbelto" };
+            document.getElementById("finishSummary").textContent =
+                `Decoraste un ${treeNames[selectedTree]} con ${placedOrnaments.length} adorno${placedOrnaments.length === 1 ? "" : "s"} en una sala acogedora.`;
+            document.getElementById("finishCard").classList.add("show");
+            setGuide("¡Tu árbol está listo! Puedes tomar y guardar una foto para conservarlo.");
+        }
+
+        function takeTreePhoto() {
+            const dataUrl = canvas.toDataURL("image/png");
+            const img = document.getElementById("photoImg");
+            img.src = dataUrl;
+            document.getElementById("photoPreview").classList.add("show");
+
+            const link = document.createElement("a");
+            link.href = dataUrl;
+            link.download = "mi-arbol-dia-15.png";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setGuide("¡Foto tomada y guardada! También quedó visible aquí abajo.");
+        }
+
+        function resetTreeScene() {
+            placedOrnaments = [];
+            draggingOrnament = null;
+            isFinished = false;
+            document.getElementById("finishCard").classList.remove("show");
+            document.getElementById("photoPreview").classList.remove("show");
+            updateHud();
+            setGuide("Árbol limpio. Arrastra o toca una pelotita de la caja para decorarlo de nuevo.");
+        }
+
+        // ==========================================
+        // DIBUJO DE LA SALA NAVIDEÑA DE FONDO
+        // ==========================================
+        function drawLivingRoom() {
+            // Pared cálida de sala
+            const wall = ctx.createLinearGradient(0, 0, 0, 330);
+            wall.addColorStop(0, "#1E362B");
+            wall.addColorStop(1, "#14251D");
+            ctx.fillStyle = wall;
+            ctx.fillRect(0, 0, canvas.width, 335);
+
+            // Suelo de madera cálida
+            const floor = ctx.createLinearGradient(0, 335, 0, canvas.height);
+            floor.addColorStop(0, "#4A2E1B");
+            floor.addColorStop(1, "#2A170B");
+            ctx.fillStyle = floor;
+            ctx.fillRect(0, 335, canvas.width, 95);
+
+            // Alfombra acogedora bajo el árbol
+            ctx.fillStyle = "rgba(100, 30, 40, 0.72)";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(225, 368, 145, 28, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Ventana navideña a la izquierda con noche azulada y copitos
+            ctx.fillStyle = "#122438";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(42, 42, 112, 138, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            // Cruz de ventana
+            ctx.beginPath();
+            ctx.moveTo(98, 42); ctx.lineTo(98, 180);
+            ctx.moveTo(42, 112); ctx.lineTo(154, 112);
+            ctx.stroke();
+
+            // Copitos suaves en la ventana
+            ctx.fillStyle = "rgba(255, 250, 240, 0.75)";
+            for (let i = 0; i < 6; i++) {
+                const sx = 54 + ((i * 19 + Math.floor(timeTick * 0.25)) % 92);
+                const sy = 54 + ((i * 23 + Math.floor(timeTick * 0.45)) % 112);
+                ctx.beginPath();
+                ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Guirnalda o cuadrito cálido en la pared derecha
+            ctx.fillStyle = "#2A180E";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(455, 48, 152, 110, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Estrellita dibujada en el cuadro
+            ctx.fillStyle = "#E8D5AE";
+            ctx.font = "bold 12px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("FELIZ NAVIDAD", 531, 98);
+            ctx.fillStyle = "#F1D477";
+            ctx.font = "16px Georgia, serif";
+            ctx.fillText("✦  ✦  ✦", 531, 124);
+        }
+
+        // ==========================================
+        // DIBUJO DEL ÁRBOL ELEGIDO + LUCES + ADORNOS
+        // ==========================================
+        const TREE_CX = 225;
+        const TREE_BASE_Y = 342;
+
+        function drawChosenTree() {
+            ctx.save();
+            ctx.translate(TREE_CX, TREE_BASE_Y);
+
+            // Maceta / base acogedora
+            ctx.fillStyle = "#641E28";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-34, -22);
+            ctx.lineTo(34, -22);
+            ctx.lineTo(26, 12);
+            ctx.lineTo(-26, 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Tronco
+            ctx.fillStyle = "#4F311C";
+            ctx.fillRect(-11, -38, 22, 18);
+
+            // Capas de ramas según tipo de árbol
+            const layers = selectedTree === "tall"
+                ? [
+                    { y: -42, w: 122, h: 66 },
+                    { y: -88, w: 102, h: 62 },
+                    { y: -132, w: 80, h: 58 },
+                    { y: -172, w: 56, h: 52 }
+                ]
+                : [
+                    { y: -38, w: 132, h: 64 },
+                    { y: -80, w: 108, h: 60 },
+                    { y: -120, w: 82, h: 56 },
+                    { y: -158, w: 54, h: 50 }
+                ];
+
+            for (let i = 0; i < layers.length; i++) {
+                const l = layers[i];
+                const grad = ctx.createLinearGradient(-l.w, l.y - l.h, l.w, l.y);
+                if (selectedTree === "snowy") {
+                    grad.addColorStop(0, "#2B5E47");
+                    grad.addColorStop(1, "#163829");
+                } else {
+                    grad.addColorStop(0, "#24573D");
+                    grad.addColorStop(1, "#122E20");
+                }
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = "#0C1F15";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, l.y - l.h);
+                ctx.lineTo(-l.w, l.y);
+                ctx.quadraticCurveTo(0, l.y + 10, l.w, l.y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Nieve suave si eligió "Abeto Nevado"
+                if (selectedTree === "snowy") {
+                    ctx.fillStyle = "rgba(250, 252, 255, 0.78)";
+                    ctx.beginPath();
+                    ctx.moveTo(0, l.y - l.h);
+                    ctx.lineTo(-l.w * 0.48, l.y - l.h * 0.45);
+                    ctx.quadraticCurveTo(-l.w * 0.2, l.y - l.h * 0.35, 0, l.y - l.h * 0.55);
+                    ctx.quadraticCurveTo(l.w * 0.2, l.y - l.h * 0.35, l.w * 0.48, l.y - l.h * 0.45);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            // Estrella en la punta
+            const topY = layers[layers.length - 1].y - layers[layers.length - 1].h - 10;
+            drawStarShape(0, topY, 15, "#F7D36B", "#FFF9DC");
+
+            // Luces interactivas del árbol
+            if (lightMode !== "off") {
+                const palette = ["#FFE07D", "#FF6B7A", "#7CE0FF", "#9BF6A8"];
+                BULB_POINTS.forEach(([bx, by], idx) => {
+                    const pulse = 0.65 + 0.35 * Math.sin(timeTick * 0.07 + idx * 0.9);
+                    const col = lightMode === "warm"
+                        ? (idx % 2 === 0 ? "#FFE28A" : "#FFD05B")
+                        : palette[idx % palette.length];
+
+                    ctx.save();
+                    ctx.globalAlpha = pulse;
+                    ctx.fillStyle = col;
+                    ctx.shadowColor = col;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
+
+            ctx.restore();
+        }
+
+        function drawStarShape(cx, cy, r, fillCol, hiCol) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.fillStyle = fillCol;
+            ctx.strokeStyle = "#8C6218";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const rad = i % 2 === 0 ? r : r * 0.46;
+                const ang = (i * Math.PI) / 5 - Math.PI / 2;
+                const x = Math.cos(ang) * rad;
+                const y = Math.sin(ang) * rad;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = hiCol;
+            ctx.beginPath();
+            ctx.arc(-2, -2, r * 0.18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawOrnamentItem(x, y, tpl, scale = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            if (tpl.kind === "ball") {
+                // Ganchito metálico
+                ctx.strokeStyle = "#E8D5AE";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, -13, 3.5, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const g = ctx.createRadialGradient(-4, -4, 2, 0, 0, 12);
+                g.addColorStop(0, tpl.hi);
+                g.addColorStop(0.55, tpl.color);
+                g.addColorStop(1, "#2A1215");
+
+                ctx.fillStyle = g;
+                ctx.strokeStyle = "#1E140E";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else if (tpl.kind === "star") {
+                drawStarShape(0, 0, 12, tpl.color, tpl.hi);
+            } else if (tpl.kind === "bow") {
+                ctx.fillStyle = tpl.color;
+                ctx.strokeStyle = "#2E1216";
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.ellipse(-8, 0, 8, 5.5, -0.25, 0, Math.PI * 2);
+                ctx.ellipse(8, 0, 8, 5.5, 0.25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = tpl.hi;
+                ctx.beginPath();
+                ctx.arc(0, 0, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawOrnamentBox() {
+            ctx.save();
+
+            // Caja abierta con pelotitas dentro
+            ctx.fillStyle = "#5C371E";
+            ctx.strokeStyle = "#C9A96A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(BOX_RECT.x, BOX_RECT.y, BOX_RECT.w, BOX_RECT.h, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            // Interior oscuro de la caja
+            ctx.fillStyle = "#2A170B";
+            ctx.beginPath();
+            ctx.roundRect(BOX_RECT.x + 8, BOX_RECT.y + 18, BOX_RECT.w - 16, BOX_RECT.h - 26, 8);
+            ctx.fill();
+
+            ctx.fillStyle = "#E8D5AE";
+            ctx.font = "bold 11px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("CAJA DE PELOTITAS Y ADORNOS", BOX_RECT.x + BOX_RECT.w / 2, BOX_RECT.y + 13);
+
+            for (const tpl of ORNAMENT_TYPES) {
+                if (activeTemplate.label === tpl.label) {
+                    ctx.strokeStyle = "#F7D36B";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(tpl.bx, tpl.by, 15, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                drawOrnamentItem(tpl.bx, tpl.by, tpl, 0.95);
+            }
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // INTERACCIÓN TÁCTIL / RATÓN
+        // ==========================================
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+            const pos = getPos(e);
+
+            // Revisar si tocó algún adorno dentro de la caja
+            for (const tpl of ORNAMENT_TYPES) {
+                if (Math.hypot(pos.x - tpl.bx, pos.y - tpl.by) <= 18) {
+                    activeTemplate = tpl;
+                    draggingOrnament = { ...tpl, x: pos.x, y: pos.y };
+                    setGuide(`Agarraste «${tpl.label}». Arrastra hacia el árbol o toca donde quieras ponerla.`);
+                    return;
+                }
+            }
+
+            // Si ya había una plantilla seleccionada y tocó el árbol directamente
+            if (activeTemplate && pos.x < 405 && pos.y > 125 && pos.y < 345) {
+                placedOrnaments.push({ ...activeTemplate, x: pos.x, y: pos.y });
+                updateHud();
+                setGuide(`Colocaste «${activeTemplate.label}». ¡Sigue decorando o toma tu foto!`);
+            }
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+            if (!draggingOrnament) return;
+            const pos = getPos(e);
+            draggingOrnament.x = pos.x;
+            draggingOrnament.y = pos.y;
+        });
+
+        window.addEventListener("pointerup", () => {
+            if (draggingOrnament) {
+                if (draggingOrnament.x < 410 && draggingOrnament.y > 120 && draggingOrnament.y < 348) {
+                    placedOrnaments.push({
+                        ...draggingOrnament
+                    });
+                    updateHud();
+                    setGuide(`¡Colocaste «${draggingOrnament.label}» en el árbol!`);
+                }
+                draggingOrnament = null;
+            }
+        });
+
+        function render() {
+            timeTick++;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawLivingRoom();
+            drawChosenTree();
+            drawOrnamentBox();
+
+            for (const item of placedOrnaments) {
+                drawOrnamentItem(item.x, item.y, item, 1);
+            }
+
+            if (draggingOrnament) {
+                drawOrnamentItem(draggingOrnament.x, draggingOrnament.y, draggingOrnament, 1.15);
+            }
+
+            requestAnimationFrame(render);
+        }
+
+        updateHud();
+        render();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia15, height=890, scrolling=False)
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
