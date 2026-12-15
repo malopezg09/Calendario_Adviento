@@ -8576,10 +8576,10 @@ elif st.session_state.pantalla == "dia":
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 15: NUESTRO ÁRBOL DE NAVIDAD
+            DÍA 15: NUESTRO ÁRBOLITO DE NAVIDAD
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Pinta tus 6 esferas personalizadas, cuélgalas en el árbol de la sala, configura el circuito de luces y guarda una foto al final.
+            Pinta tus 6 esferas, cuélgalas en el árbol, configura las luces y toma una foto.
         </p>
         """, unsafe_allow_html=True)
 
@@ -8937,7 +8937,7 @@ elif st.session_state.pantalla == "dia":
                 <span id="hudRight">Diseño personalizado</span>
             </div>
 
-            <!-- FASE 1: TALLER DE PINTURA DE 6 ESFERAS -->
+            <!-- FASE 1: TALLER DE PINTURA DE LAS 6 ESFERAS -->
             <div class="paint-stage" id="paintStage">
                 <div class="sphere-tabs" id="sphereTabs"></div>
 
@@ -9030,12 +9030,12 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="finish-card" id="finishCard">
-                <h3>¡Qué árbol tan increíble quedó!</h3>
+                <h3>HO HO HO</h3>
                 <p id="finishSummary">
-                    Decoraste el árbol con tus propias esferas pintadas a mano y configuraste el circuito de luces de la sala.
+                    El espíritu navideño llegó a nuestro calendario. Espero lo disfrutes.
                 </p>
                 <p style="font-style:italic; color:#762D3D; margin-bottom:0;">
-                    Guarda la foto de tu árbol cuando quieras para tener el recuerdo del Día 15.
+                    Puedes tomar y guardar una foto de tu árbol cuando quieras.
                 </p>
             </div>
         </div>
@@ -9078,7 +9078,6 @@ elif st.session_state.pantalla == "dia":
             const c = sp.ctx;
             c.clearRect(0, 0, 180, 180);
 
-            // Fondo base de la esfera con sombreado esférico realista
             const grad = c.createRadialGradient(62, 54, 14, 90, 90, 92);
             grad.addColorStop(0, lightenHex(color, 55));
             grad.addColorStop(0.55, color);
@@ -9086,7 +9085,6 @@ elif st.session_state.pantalla == "dia":
             c.fillStyle = grad;
             c.fillRect(0, 0, 180, 180);
 
-            // Un detalle inicial sutil para que no se vean vacías si quiere pintar encima
             if (addStarterPattern) {
                 c.strokeStyle = "rgba(255, 248, 225, 0.32)";
                 c.lineWidth = 3;
@@ -9117,7 +9115,6 @@ elif st.session_state.pantalla == "dia":
             pctx.clearRect(0, 0, 180, 180);
             pctx.drawImage(sp.canvas, 0, 0);
 
-            // Brillo cristalino superior realista
             const gloss = pctx.createRadialGradient(60, 50, 4, 64, 54, 42);
             gloss.addColorStop(0, "rgba(255, 255, 255, 0.55)");
             gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
@@ -9226,14 +9223,13 @@ elif st.session_state.pantalla == "dia":
         const ctx = treeCanvas.getContext("2d");
 
         let selectedTree = "classic";
-        let ledPattern = "wave"; // "wave" | "binary" | "pulse" | "off"
-        let ledSpectrum = "warm"; // "warm" | "rgb"
+        let ledPattern = "wave";
+        let ledSpectrum = "warm";
         let ledHz = 1;
         let timeTick = 0;
         let isFinished = false;
         let owlCelebrate = 0;
 
-        // Caja abierta con las 6 esferas pintadas
         const BOX_SLOTS = [
             { idx: 0, x: 468, y: 344 },
             { idx: 1, x: 528, y: 344 },
@@ -9248,17 +9244,11 @@ elif st.session_state.pantalla == "dia":
         let placedOrnaments = [];
         let sparkles = [];
 
-        // Guirnalda de luces distribuida de arriba hacia abajo por todo el árbol
         const GARLAND_BULBS = [
-            // Nivel superior
             [-14, -225], [12, -218],
-            // Nivel 2
             [-36, -182], [-8, -174], [22, -168], [44, -160],
-            // Nivel 3
             [-62, -130], [-30, -122], [4, -114], [38, -106], [68, -98],
-            // Nivel 4
             [-86, -74], [-48, -66], [-10, -58], [28, -50], [64, -42], [92, -34],
-            // Nivel inferior
             [-108, -12], [-66, -4], [-22, 4], [22, 12], [66, 20], [108, 28]
         ];
 
@@ -9333,11 +9323,10 @@ elif st.session_state.pantalla == "dia":
             isFinished = true;
             if (ledPattern === "off") setLedPattern("wave");
             owlCelebrate = 90;
-            const treeNames = { classic: "Pino Frondoso", snowy: "Abeto Nevado", tall: "Pino Esbelto" };
             document.getElementById("finishSummary").textContent =
-                `Decoraste un ${treeNames[selectedTree]} con ${placedOrnaments.length} esfera${placedOrnaments.length === 1 ? "" : "s"} pintada${placedOrnaments.length === 1 ? "" : "s"} por ti y configuraste el circuito de luces de la sala.`;
+                "El espíritu navideño llegó a nuestro calendario. Espero que hayas disfrutado decorar el árbol.";
             document.getElementById("finishCard").classList.add("show");
-            setGuide("¡Qué espectáculo de árbol! Puedes tomar y guardar una foto para conservarlo.");
+            setGuide("Puedes tomar y guardar una foto para conservarlo.");
         }
 
         function takeTreePhoto() {
@@ -9356,14 +9345,10 @@ elif st.session_state.pantalla == "dia":
             setGuide("¡Foto tomada y guardada! También quedó visible aquí abajo.");
         }
 
-        // ==========================================
-        // DIBUJO DETALLADO DE SALA, ÁRBOL, BUHITO Y REGALOS
-        // ==========================================
         const TREE_CX = 228;
         const TREE_BASE_Y = 382;
 
         function drawDetailedLivingRoom() {
-            // Pared cálida con iluminación ambiental
             const wall = ctx.createLinearGradient(0, 0, 0, 355);
             wall.addColorStop(0, "#1D3429");
             wall.addColorStop(0.65, "#162920");
@@ -9371,18 +9356,15 @@ elif st.session_state.pantalla == "dia":
             ctx.fillStyle = wall;
             ctx.fillRect(0, 0, treeCanvas.width, 355);
 
-            // Zócalo de madera
             ctx.fillStyle = "#3A2212";
             ctx.fillRect(0, 344, treeCanvas.width, 12);
 
-            // Piso de duela de madera con reflejo
             const floor = ctx.createLinearGradient(0, 355, 0, treeCanvas.height);
             floor.addColorStop(0, "#4F311D");
             floor.addColorStop(1, "#2A170B");
             ctx.fillStyle = floor;
             ctx.fillRect(0, 355, treeCanvas.width, 95);
 
-            // Alfombra redonda bajo el árbol
             ctx.fillStyle = "rgba(100, 30, 40, 0.78)";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 2;
@@ -9391,7 +9373,6 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Ventana nocturna con nieve y luna
             ctx.fillStyle = "#0F2033";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 2.5;
@@ -9400,7 +9381,6 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Lunita en la ventana
             ctx.fillStyle = "#FFF5D6";
             ctx.beginPath();
             ctx.arc(110, 64, 11, 0, Math.PI * 2);
@@ -9411,12 +9391,10 @@ elif st.session_state.pantalla == "dia":
             ctx.moveTo(30, 103); ctx.lineTo(138, 103);
             ctx.stroke();
 
-            // Buhito acogedor mirando el árbol desde una mesita/repisa derecha
             const bounce = owlCelebrate > 0 ? Math.sin(owlCelebrate * 0.3) * 4 : Math.sin(timeTick * 0.04) * 1.4;
             ctx.save();
             ctx.translate(545, 224 + bounce);
 
-            // Repisa cálida
             ctx.fillStyle = "#4A2C18";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 1.5;
@@ -9425,7 +9403,6 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Cuerpo del buhito
             ctx.fillStyle = "#9B7EBD";
             ctx.strokeStyle = "#2B1C3A";
             ctx.lineWidth = 2;
@@ -9434,7 +9411,6 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Gorrito navideño pequeño
             ctx.fillStyle = "#B82937";
             ctx.beginPath();
             ctx.moveTo(-16, -18);
@@ -9447,7 +9423,6 @@ elif st.session_state.pantalla == "dia":
             ctx.arc(4, -41, 4.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // Barriguita y ojos
             ctx.fillStyle = "#F5E8CE";
             ctx.beginPath();
             ctx.ellipse(0, 14, 16, 17, 0, 0, Math.PI * 2);
@@ -9477,7 +9452,6 @@ elif st.session_state.pantalla == "dia":
             ctx.save();
             ctx.translate(TREE_CX, TREE_BASE_Y);
 
-            // Base / maceta de madera y dorado
             ctx.fillStyle = "#641E28";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 2;
@@ -9490,7 +9464,6 @@ elif st.session_state.pantalla == "dia":
             ctx.fill();
             ctx.stroke();
 
-            // Tronco con corteza sombreada
             const trunkGrad = ctx.createLinearGradient(-14, 0, 14, 0);
             trunkGrad.addColorStop(0, "#382112");
             trunkGrad.addColorStop(0.5, "#593620");
@@ -9498,7 +9471,6 @@ elif st.session_state.pantalla == "dia":
             ctx.fillStyle = trunkGrad;
             ctx.fillRect(-13, -44, 26, 28);
 
-            // Capas de follaje frondoso con mechones de agujas
             const tiers = selectedTree === "tall"
                 ? [
                     { y: -36, w: 126, h: 72 },
@@ -9532,7 +9504,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.strokeStyle = "#0A1D13";
                 ctx.lineWidth = 1.8;
 
-                // Contorno dentado de ramas naturales
                 ctx.beginPath();
                 ctx.moveTo(0, tier.y - tier.h);
                 const steps = 6;
@@ -9554,7 +9525,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.fill();
                 ctx.stroke();
 
-                // Nieve en puntas de ramas si eligió Abeto Nevado
                 if (selectedTree === "snowy") {
                     ctx.fillStyle = "rgba(248, 252, 255, 0.82)";
                     ctx.beginPath();
@@ -9566,7 +9536,6 @@ elif st.session_state.pantalla == "dia":
                 }
             }
 
-            // Cable de la guirnalda de luces de arriba hacia abajo
             ctx.strokeStyle = "rgba(18, 35, 24, 0.85)";
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -9576,7 +9545,6 @@ elif st.session_state.pantalla == "dia":
             });
             ctx.stroke();
 
-            // Bombillas LED controladas por el panel de ingeniería
             const rgbCols = ["#FF5E73", "#FFD15C", "#5CE1E6", "#8CF59B"];
             GARLAND_BULBS.forEach(([gx, gy], idx) => {
                 let on = false;
@@ -9615,7 +9583,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.restore();
             });
 
-            // Estrella dorada en la cima
             const topTier = tiers[tiers.length - 1];
             const starY = topTier.y - topTier.h - 10;
             drawStar(0, starY, 16, isFinished ? 1.15 : 1);
@@ -9681,21 +9648,18 @@ elif st.session_state.pantalla == "dia":
             ctx.translate(x, y);
             ctx.rotate(swingAngle);
 
-            // Arillo dorado superior
             ctx.strokeStyle = "#E8D5AE";
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.arc(0, -radius - 3, 3.5, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Recorte circular con el dibujo pintado por él
             ctx.beginPath();
             ctx.arc(0, 0, radius, 0, Math.PI * 2);
             ctx.clip();
 
             ctx.drawImage(sp.canvas, -radius, -radius, radius * 2, radius * 2);
 
-            // Brillo esférico
             const gloss = ctx.createRadialGradient(-radius * 0.35, -radius * 0.35, 2, -radius * 0.3, -radius * 0.3, radius * 0.7);
             gloss.addColorStop(0, "rgba(255, 255, 255, 0.5)");
             gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
@@ -9706,7 +9670,6 @@ elif st.session_state.pantalla == "dia":
 
             ctx.restore();
 
-            // Borde sutil de la esfera
             ctx.save();
             ctx.translate(x, y);
             ctx.strokeStyle = "rgba(25, 16, 10, 0.65)";
@@ -9719,7 +9682,6 @@ elif st.session_state.pantalla == "dia":
 
         function drawCustomSphereBox() {
             ctx.save();
-            // Caja abierta de madera con bordado dorado
             ctx.fillStyle = "#5C371E";
             ctx.strokeStyle = "#C9A96A";
             ctx.lineWidth = 2;
@@ -9751,9 +9713,6 @@ elif st.session_state.pantalla == "dia":
             ctx.restore();
         }
 
-        // ==========================================
-        // INTERACCIÓN EN EL ÁRBOL
-        // ==========================================
         function getTreePos(e) {
             const rect = treeCanvas.getBoundingClientRect();
             return {
@@ -9778,7 +9737,6 @@ elif st.session_state.pantalla == "dia":
         treeCanvas.addEventListener("pointerdown", (e) => {
             const pos = getTreePos(e);
 
-            // 1. Revisar si agarró una esfera de la caja
             for (const slot of BOX_SLOTS) {
                 if (Math.hypot(pos.x - slot.x, pos.y - slot.y) <= 21) {
                     selectedSphereForTree = slot.idx;
@@ -9788,7 +9746,6 @@ elif st.session_state.pantalla == "dia":
                 }
             }
 
-            // 2. Revisar si tocó una esfera ya colgada para moverla
             for (let i = placedOrnaments.length - 1; i >= 0; i--) {
                 const item = placedOrnaments[i];
                 if (Math.hypot(pos.x - item.x, pos.y - item.y) <= 17) {
@@ -9799,7 +9756,6 @@ elif st.session_state.pantalla == "dia":
                 }
             }
 
-            // 3. Toque directo sobre el árbol para colgar la esfera seleccionada
             if (pos.x > 85 && pos.x < 375 && pos.y > 105 && pos.y < 368) {
                 placedOrnaments.push({
                     sphereIdx: selectedSphereForTree,
@@ -9848,13 +9804,11 @@ elif st.session_state.pantalla == "dia":
                 drawGiftsUnderTree();
                 drawCustomSphereBox();
 
-                // Esferas colgadas con balanceo suave real
                 for (const item of placedOrnaments) {
                     const swing = Math.sin(timeTick * 0.045 + item.phase) * 0.09;
                     drawCustomSphere(item.x, item.y, item.sphereIdx, 13.5, swing);
                 }
 
-                // Destellos al colocar
                 for (let i = sparkles.length - 1; i >= 0; i--) {
                     const s = sparkles[i];
                     s.x += s.vx;
