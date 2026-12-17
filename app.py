@@ -9844,7 +9844,8 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia15, height=960, scrolling=False)
 
 # =========================
-    # DÍA 16 - ROMPECABEZAS DE 100 PIEZAS (10x10) PARA COMPUTADORA CON image_1.webp
+    # =========================
+    # DÍA 16 - ROMPECABEZAS DE 100 PIEZAS CON FORMA REAL Y BANDEJA LATERAL IZQUIERDA
     # =========================
     elif dia == 16:
 
@@ -9856,7 +9857,7 @@ elif st.session_state.pantalla == "dia":
             DÍA 16: ROMPECABEZAS DE 100 PIEZAS
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Arma las 100 piezas (10×10) del buhito y el zorrito en su rincón invernal y guarda una foto al terminarlo.
+            Arma las 100 piezas con forma de rompecabezas del buhito y el zorrito y guarda tu foto al terminarlo.
         </p>
         """, unsafe_allow_html=True)
 
@@ -9884,9 +9885,10 @@ elif st.session_state.pantalla == "dia":
             }
 
             .wrap {
-                max-width: 920px;
-                margin: auto;
-                padding: 4px 8px 16px;
+                width: 100%;
+                max-width: 860px;
+                margin: 0 auto;
+                padding: 2px 4px 10px;
             }
 
             .hud {
@@ -9894,13 +9896,13 @@ elif st.session_state.pantalla == "dia":
                 justify-content: space-between;
                 align-items: center;
                 flex-wrap: wrap;
-                gap: 8px;
+                gap: 6px;
                 background: linear-gradient(145deg, #20392D, #142A21);
                 border: 2px solid #C9A96A;
                 border-radius: 12px;
-                padding: 9px 14px;
+                padding: 7px 12px;
                 margin-bottom: 8px;
-                font-size: 13px;
+                font-size: 12.5px;
                 color: #E8D5AE;
             }
 
@@ -9909,137 +9911,147 @@ elif st.session_state.pantalla == "dia":
                 color: #F5E8D3;
                 border: 1px solid #C9A96A;
                 border-radius: 999px;
-                padding: 4px 12px;
-                font-size: 11.5px;
+                padding: 3px 10px;
+                font-size: 11px;
                 font-weight: bold;
                 letter-spacing: 0.4px;
             }
 
-            .workspace {
-                display: grid;
-                grid-template-columns: 235px 1fr;
+            .layout-row {
+                display: flex;
+                flex-direction: row;
+                align-items: flex-start;
                 gap: 10px;
-                align-items: start;
+                width: 100%;
             }
 
-            @media (max-width: 760px) {
-                .workspace {
-                    grid-template-columns: 1fr;
-                }
-            }
-
-            .tray-panel {
+            .left-tray {
+                flex: 0 0 228px;
+                width: 228px;
                 background: linear-gradient(155deg, #1E362B, #13251D);
                 border: 2px solid #C9A96A;
                 border-radius: 14px;
-                padding: 10px;
+                padding: 8px;
                 text-align: left;
             }
 
-            .tray-title {
-                font-size: 12.5px;
-                color: #E8D5AE;
-                font-weight: bold;
-                margin-bottom: 6px;
+            .tray-head {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
+                font-size: 12px;
+                font-weight: bold;
+                color: #E8D5AE;
+                margin-bottom: 6px;
             }
 
-            .filter-row {
+            .filter-bar {
                 display: flex;
                 gap: 4px;
-                margin-bottom: 8px;
-                flex-wrap: wrap;
+                margin-bottom: 7px;
             }
 
-            .filter-btn {
+            .flt-btn {
+                flex: 1;
                 background: #142A21;
                 color: #E8D5AE;
                 border: 1px solid #806039;
-                border-radius: 7px;
-                padding: 4px 7px;
+                border-radius: 6px;
+                padding: 3px 4px;
                 font-family: Georgia, serif;
-                font-size: 11px;
+                font-size: 10.5px;
                 cursor: pointer;
             }
 
-            .filter-btn.active {
+            .flt-btn.active {
                 background: #641E28;
                 color: #FFF6E0;
                 border-color: #C9A96A;
                 font-weight: bold;
             }
 
-            .tray-grid {
+            .pieces-scroll {
                 display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 6px;
-                max-height: 430px;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 4px;
+                max-height: 455px;
                 overflow-y: auto;
                 padding-right: 2px;
             }
 
-            .tray-piece {
-                background: #112019;
-                border: 1px solid #6E5432;
-                border-radius: 7px;
-                padding: 3px;
+            .pieces-scroll::-webkit-scrollbar {
+                width: 5px;
+            }
+
+            .pieces-scroll::-webkit-scrollbar-thumb {
+                background: #806039;
+                border-radius: 999px;
+            }
+
+            .mini-card {
+                background: #101E17;
+                border: 1px solid #5B4528;
+                border-radius: 6px;
+                padding: 2px;
                 cursor: grab;
                 transition: transform 0.1s ease, border-color 0.12s ease;
             }
 
-            .tray-piece:hover {
+            .mini-card:hover {
                 border-color: #F7D36B;
-                transform: scale(1.03);
+                transform: scale(1.06);
             }
 
-            .tray-piece canvas {
+            .mini-card canvas {
                 display: block;
                 width: 100%;
                 height: auto;
-                border-radius: 4px;
                 pointer-events: none;
             }
 
-            .canvas-box {
-                position: relative;
+            .right-board {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .board-frame {
                 border: 2.5px solid #C9A96A;
-                border-radius: 16px;
+                border-radius: 15px;
                 overflow: hidden;
-                background: #13221B;
-                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+                background: #12211A;
+                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
             }
 
             #boardCanvas {
                 display: block;
                 width: 100%;
                 height: auto;
-                cursor: default;
+                max-height: 480px;
+                object-fit: contain;
             }
 
             .action-bar {
-                margin-top: 9px;
+                margin-top: 8px;
                 display: flex;
                 justify-content: center;
                 flex-wrap: wrap;
-                gap: 8px;
+                gap: 7px;
             }
 
             .btn-ui {
                 background: #641E28;
                 color: #F5E8D3;
                 border: 1.5px solid #C9A96A;
-                border-radius: 11px;
-                padding: 9px 14px;
+                border-radius: 10px;
+                padding: 8px 13px;
                 font-family: Georgia, serif;
-                font-size: 13px;
+                font-size: 12.5px;
                 font-weight: bold;
                 cursor: pointer;
-                transition: background 0.16s ease, transform 0.1s ease;
+                transition: background 0.15s ease, transform 0.1s ease;
             }
 
-            .btn-ui:hover:not(:disabled) {
+            .btn-ui:hover {
                 background: #842D38;
                 transform: translateY(-1px);
             }
@@ -10049,32 +10061,28 @@ elif st.session_state.pantalla == "dia":
                 color: #F1E8D5;
             }
 
-            .btn-sec:hover:not(:disabled) {
+            .btn-sec:hover {
                 background: #2F5342;
             }
 
             .guide-box {
-                margin-top: 9px;
-                min-height: 40px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
+                margin-top: 8px;
                 background: #20392D;
                 border: 1.5px solid #C9A96A;
-                border-radius: 12px;
-                padding: 8px 14px;
-                font-size: 13.5px;
-                line-height: 1.45;
+                border-radius: 11px;
+                padding: 7px 12px;
+                font-size: 13px;
+                line-height: 1.4;
                 color: #F1E8D5;
             }
 
             .photo-preview {
                 display: none;
-                margin-top: 10px;
+                margin-top: 9px;
                 background: #182C23;
                 border: 1.5px solid #C9A96A;
                 border-radius: 13px;
-                padding: 10px;
+                padding: 9px;
             }
 
             .photo-preview.show {
@@ -10082,7 +10090,7 @@ elif st.session_state.pantalla == "dia":
             }
 
             .photo-preview img {
-                max-width: 280px;
+                max-width: 250px;
                 width: 100%;
                 border-radius: 10px;
                 border: 1.5px solid #C9A96A;
@@ -10092,63 +10100,59 @@ elif st.session_state.pantalla == "dia":
 
             .finish-card {
                 display: none;
-                margin-top: 10px;
+                margin-top: 9px;
                 background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
                 color: #20392D;
                 border: 2px solid #C9A96A;
-                border-radius: 15px;
-                padding: 16px;
-                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
-                animation: cardIn 0.35s ease;
+                border-radius: 14px;
+                padding: 14px;
+                box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
             }
 
             .finish-card.show {
                 display: block;
             }
 
-            @keyframes cardIn {
-                from { opacity: 0; transform: translateY(8px); }
-                to { opacity: 1; transform: translateY(0); }
-            }
-
             .finish-card h3 {
-                margin: 2px 0 6px;
+                margin: 2px 0 5px;
                 color: #641E28;
-                font-size: 19px;
+                font-size: 18px;
             }
 
             .finish-card p {
-                margin: 0 0 6px;
+                margin: 0 0 5px;
                 color: #20392D;
-                font-size: 14px;
-                line-height: 1.5;
+                font-size: 13.5px;
+                line-height: 1.45;
             }
         </style>
         </head>
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="step-badge" id="stepBadge">10×10 · 100 PIEZAS</span>
-                <span id="hudPieces">Colocadas: <b>0 / 100</b></span>
+                <span class="step-badge">10×10 · 100 PIEZAS</span>
+                <span id="hudPlaced">Colocadas: <b>0 / 100</b></span>
                 <span id="hudTime">Tiempo: <b>0:00</b></span>
             </div>
 
-            <div class="workspace">
-                <div class="tray-panel">
-                    <div class="tray-title">
-                        <span>Bandeja de piezas</span>
-                        <span id="trayCount" style="font-size:11.5px; color:#F7D36B;">100 libres</span>
+            <div class="layout-row">
+                <aside class="left-tray">
+                    <div class="tray-head">
+                        <span>Piezas</span>
+                        <span id="hudFree" style="color:#F7D36B; font-size:11px;">100 libres</span>
                     </div>
-                    <div class="filter-row">
-                        <button class="filter-btn active" type="button" id="fltAll" onclick="setTrayFilter('all')">Todas</button>
-                        <button class="filter-btn" type="button" id="fltEdges" onclick="setTrayFilter('edges')">Bordes</button>
-                        <button class="filter-btn" type="button" id="fltCenter" onclick="setTrayFilter('center')">Centro</button>
+                    <div class="filter-bar">
+                        <button class="flt-btn active" type="button" id="fltAll" onclick="setFilter('all')">Todas</button>
+                        <button class="flt-btn" type="button" id="fltEdge" onclick="setFilter('edge')">Bordes</button>
+                        <button class="flt-btn" type="button" id="fltMid" onclick="setFilter('mid')">Centro</button>
                     </div>
-                    <div class="tray-grid" id="trayGrid"></div>
-                </div>
+                    <div class="pieces-scroll" id="piecesScroll"></div>
+                </aside>
 
-                <div class="canvas-box">
-                    <canvas id="boardCanvas" width="600" height="600"></canvas>
+                <div class="right-board">
+                    <div class="board-frame">
+                        <canvas id="boardCanvas" width="480" height="480"></canvas>
+                    </div>
                 </div>
             </div>
 
@@ -10156,30 +10160,30 @@ elif st.session_state.pantalla == "dia":
                 <button class="btn-ui btn-sec" type="button" onclick="toggleGuide()">
                     💡 Guía tenue
                 </button>
-                <button class="btn-ui btn-sec" type="button" onclick="resetPuzzle100()">
-                    ↻ Reiniciar 100 piezas
+                <button class="btn-ui btn-sec" type="button" onclick="resetPuzzle()">
+                    ↻ Mezclar de nuevo
                 </button>
-                <button class="btn-ui" type="button" onclick="takePuzzlePhoto()">
+                <button class="btn-ui" type="button" onclick="savePhoto()">
                     📸 Tomar y guardar foto
                 </button>
             </div>
 
             <div class="guide-box" id="guideBox">
-                Arrastra una pieza desde la bandeja (o suéltala sobre el tablero) para encajarla en la cuadrícula de 10×10. Clic derecho en una pieza colocada la devuelve a la bandeja.
+                Arrastra una pieza pequeña de la izquierda hacia su lugar en el tablero. Clic derecho en una pieza colocada la regresa a la lista.
             </div>
 
             <div class="photo-preview" id="photoPreview">
-                <div style="font-size:12.5px; color:#E8D5AE;">Foto guardada de tu rompecabezas de 100 piezas:</div>
-                <img id="photoImg" alt="Foto del rompecabezas de 100 piezas completado" />
+                <div style="font-size:12px; color:#E8D5AE;">Foto guardada de tu rompecabezas:</div>
+                <img id="photoImg" alt="Foto del rompecabezas del Día 16" />
             </div>
 
             <div class="finish-card" id="finishCard">
-                <h3>¡100 piezas completadas!</h3>
-                <p id="finishSummary">
-                    Armaste la escena completa del buhito y el zorrito en su rincón invernal.
+                <h3>¡Rompecabezas completado!</h3>
+                <p id="finishText">
+                    Armaste las 100 piezas del buhito y el zorrito en su rincón invernal.
                 </p>
                 <p style="font-style:italic; color:#762D3D; margin-bottom:0;">
-                    Guarda tu foto cuando quieras para conservar el recuerdo del Día 16.
+                    Guarda tu foto cuando quieras para tener el recuerdo del Día 16.
                 </p>
             </div>
         </div>
@@ -10189,128 +10193,207 @@ elif st.session_state.pantalla == "dia":
         const boardCanvas = document.getElementById("boardCanvas");
         const ctx = boardCanvas.getContext("2d");
 
-        const GRID = 10; // 10x10 = 100 piezas
-        const TOTAL_PIECES = GRID * GRID;
-        const CELL = boardCanvas.width / GRID; // 60px por pieza
+        const GRID = 10;
+        const TOTAL = GRID * GRID;
+        const CELL = 44; // tamaño base de celda
+        const TAB = 8;   // pestaña de encaje de rompecabezas
+        const PAD = TAB + 2;
+        const STEP = CELL + PAD * 2; // lienzo individual de cada pieza
 
-        const sourceCanvas = document.createElement("canvas");
-        sourceCanvas.width = boardCanvas.width;
-        sourceCanvas.height = boardCanvas.height;
-        const sctx = sourceCanvas.getContext("2d");
+        // Ajustar tamaño del tablero para que quepa todo el relieve de pestañas
+        boardCanvas.width = GRID * CELL + PAD * 2;
+        boardCanvas.height = GRID * CELL + PAD * 2;
+
+        const artCanvas = document.createElement("canvas");
+        artCanvas.width = boardCanvas.width;
+        artCanvas.height = boardCanvas.height;
+        const actx = artCanvas.getContext("2d");
+
+        // Matriz determinista de pestañas horizontales (hEdges[row][col]) y verticales (vEdges[row][col])
+        // +1 = pestaña hacia abajo/derecha, -1 = hueco/entrante, 0 = borde exterior recto
+        let hEdges = [];
+        let vEdges = [];
+
+        function generateEdges() {
+            hEdges = Array.from({ length: GRID + 1 }, (_, r) =>
+                Array.from({ length: GRID }, (_, c) => {
+                    if (r === 0 || r === GRID) return 0;
+                    return ((r * 7 + c * 13) % 2 === 0) ? 1 : -1;
+                })
+            );
+            vEdges = Array.from({ length: GRID }, (_, r) =>
+                Array.from({ length: GRID + 1 }, (_, c) => {
+                    if (c === 0 || c === GRID) return 0;
+                    return ((r * 11 + c * 5) % 2 === 0) ? -1 : 1;
+                })
+            );
+        }
+
+        // Construye el Path2D de una pieza centrada en (PAD, PAD) con tamaño CELL x CELL
+        function createJigsawPath(row, col) {
+            const p = new Path2D();
+            const x0 = PAD;
+            const y0 = PAD;
+            const x1 = x0 + CELL;
+            const y1 = y0 + CELL;
+
+            const top = -hEdges[row][col];     // si borde superior de fila r tiene +1 hacia abajo, para la pieza de abajo es -1 (hueco)
+            const bottom = hEdges[row + 1][col];
+            const left = -vEdges[row][col];
+            const right = vEdges[row][col + 1];
+
+            p.moveTo(x0, y0);
+
+            // Borde superior (izquierda -> derecha)
+            if (top !== 0) {
+                const dir = top;
+                const mx = x0 + CELL * 0.5;
+                p.lineTo(mx - TAB * 0.8, y0);
+                p.bezierCurveTo(mx - TAB * 0.9, y0 + dir * TAB * 1.15, mx + TAB * 0.9, y0 + dir * TAB * 1.15, mx + TAB * 0.8, y0);
+            }
+            p.lineTo(x1, y0);
+
+            // Borde derecho (arriba -> abajo)
+            if (right !== 0) {
+                const dir = right;
+                const my = y0 + CELL * 0.5;
+                p.lineTo(x1, my - TAB * 0.8);
+                p.bezierCurveTo(x1 + dir * TAB * 1.15, my - TAB * 0.9, x1 + dir * TAB * 1.15, my + TAB * 0.9, x1, my + TAB * 0.8);
+            }
+            p.lineTo(x1, y1);
+
+            // Borde inferior (derecha -> izquierda)
+            if (bottom !== 0) {
+                const dir = bottom;
+                const mx = x0 + CELL * 0.5;
+                p.lineTo(mx + TAB * 0.8, y1);
+                p.bezierCurveTo(mx + TAB * 0.9, y1 + dir * TAB * 1.15, mx - TAB * 0.9, y1 + dir * TAB * 1.15, mx - TAB * 0.8, y1);
+            }
+            p.lineTo(x0, y1);
+
+            // Borde izquierdo (abajo -> arriba)
+            if (left !== 0) {
+                const dir = left;
+                const my = y0 + CELL * 0.5;
+                p.lineTo(x0, my + TAB * 0.8);
+                p.bezierCurveTo(x0 + dir * TAB * 1.15, my + TAB * 0.9, x0 + dir * TAB * 1.15, my - TAB * 0.9, x0, my - TAB * 0.8);
+            }
+            p.closePath();
+            return p;
+        }
 
         const pieces = [];
         let placedCount = 0;
-        let trayFilter = "all";
+        let filterMode = "all";
         let showGuide = true;
-        let draggingPiece = null;
-        let dragFromTray = false;
+        let dragging = null;
         let sparkles = [];
-        let startTime = Date.now();
-        let finished = false;
+        let startTs = Date.now();
+        let completed = false;
 
-        function setGuide(msg) {
-            document.getElementById("guideBox").textContent = msg;
+        function setGuide(txt) {
+            document.getElementById("guideBox").textContent = txt;
         }
 
         function updateHud() {
-            const freeCount = pieces.filter(p => !p.placed).length;
-            document.getElementById("hudPieces").innerHTML = `Colocadas: <b>${placedCount} / ${TOTAL_PIECES}</b>`;
-            document.getElementById("trayCount").textContent = `${freeCount} libres`;
+            const free = pieces.filter(p => !p.placed).length;
+            document.getElementById("hudPlaced").innerHTML = `Colocadas: <b>${placedCount} / ${TOTAL}</b>`;
+            document.getElementById("hudFree").textContent = `${free} libres`;
         }
 
-        function formatClock(sec) {
+        function fmtTime(sec) {
             const m = Math.floor(sec / 60);
             const s = sec % 60;
             return `${m}:${String(s).padStart(2, "0")}`;
         }
 
         setInterval(() => {
-            if (!finished) {
-                const elapsed = Math.floor((Date.now() - startTime) / 1000);
-                document.getElementById("hudTime").innerHTML = `Tiempo: <b>${formatClock(elapsed)}</b>`;
+            if (!completed) {
+                const sec = Math.floor((Date.now() - startTs) / 1000);
+                document.getElementById("hudTime").innerHTML = `Tiempo: <b>${fmtTime(sec)}</b>`;
             }
         }, 1000);
 
-        function drawFallbackArt() {
-            const g = sctx.createLinearGradient(0, 0, 600, 600);
-            g.addColorStop(0, "#1E362B");
-            g.addColorStop(1, "#3E2414");
-            sctx.fillStyle = g;
-            sctx.fillRect(0, 0, 600, 600);
-            sctx.fillStyle = "#E8D5AE";
-            sctx.font = "20px Georgia, serif";
-            sctx.textAlign = "center";
-            sctx.fillText("image_1.webp", 300, 300);
-        }
-
         function buildPieces() {
+            generateEdges();
             pieces.length = 0;
-            const order = Array.from({ length: TOTAL_PIECES }, (_, i) => i);
-            for (let i = order.length - 1; i > 0; i--) {
+
+            const ids = Array.from({ length: TOTAL }, (_, i) => i);
+            for (let i = ids.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [order[i], order[j]] = [order[j], order[i]];
+                [ids[i], ids[j]] = [ids[j], ids[i]];
             }
 
-            for (const id of order) {
+            for (const id of ids) {
                 const col = id % GRID;
                 const row = Math.floor(id / GRID);
-                const pCanvas = document.createElement("canvas");
-                pCanvas.width = CELL;
-                pCanvas.height = CELL;
-                const pctx = pCanvas.getContext("2d");
-                pctx.drawImage(
-                    sourceCanvas,
-                    col * CELL, row * CELL, CELL, CELL,
-                    0, 0, CELL, CELL
-                );
-                pctx.strokeStyle = "rgba(255, 248, 225, 0.45)";
-                pctx.lineWidth = 1;
-                pctx.strokeRect(0.5, 0.5, CELL - 1, CELL - 1);
+                const path = createJigsawPath(row, col);
+
+                const pCan = document.createElement("canvas");
+                pCan.width = STEP;
+                pCan.height = STEP;
+                const pctx = pCan.getContext("2d");
+
+                pctx.save();
+                pctx.clip(path);
+                const srcX = PAD - col * CELL;
+                const srcY = PAD - row * CELL;
+                pctx.drawImage(artCanvas, srcX, srcY);
+
+                // Relieve suave interior en el borde de la pieza
+                pctx.strokeStyle = "rgba(255, 248, 224, 0.35)";
+                pctx.lineWidth = 2;
+                pctx.stroke(path);
+                pctx.restore();
+
+                pctx.strokeStyle = "rgba(22, 14, 9, 0.72)";
+                pctx.lineWidth = 1.25;
+                pctx.stroke(path);
 
                 const isEdge = row === 0 || row === GRID - 1 || col === 0 || col === GRID - 1;
                 pieces.push({
                     id,
-                    col,
                     row,
+                    col,
                     isEdge,
                     targetX: col * CELL,
                     targetY: row * CELL,
                     x: col * CELL,
                     y: row * CELL,
                     placed: false,
-                    thumb: pCanvas
+                    canvas: pCan
                 });
             }
         }
 
-        function setTrayFilter(flt) {
-            trayFilter = flt;
-            ["fltAll", "fltEdges", "fltCenter"].forEach(id => {
+        function setFilter(mode) {
+            filterMode = mode;
+            ["fltAll", "fltEdge", "fltMid"].forEach(id => {
                 document.getElementById(id).classList.remove("active");
             });
-            const map = { all: "fltAll", edges: "fltEdges", center: "fltCenter" };
-            document.getElementById(map[flt]).classList.add("active");
+            const map = { all: "fltAll", edge: "fltEdge", mid: "fltMid" };
+            document.getElementById(map[mode]).classList.add("active");
             renderTray();
         }
 
         function renderTray() {
-            const grid = document.getElementById("trayGrid");
-            grid.innerHTML = "";
+            const box = document.getElementById("piecesScroll");
+            box.innerHTML = "";
             const list = pieces.filter(p => {
                 if (p.placed) return false;
-                if (trayFilter === "edges") return p.isEdge;
-                if (trayFilter === "center") return !p.isEdge;
+                if (filterMode === "edge") return p.isEdge;
+                if (filterMode === "mid") return !p.isEdge;
                 return true;
             });
 
             for (const p of list) {
                 const card = document.createElement("div");
-                card.className = "tray-piece";
-                card.title = `Pieza #${p.id + 1} (fila ${p.row + 1}, col ${p.col + 1})`;
+                card.className = "mini-card";
+                card.title = `Pieza #${p.id + 1}`;
                 const c = document.createElement("canvas");
-                c.width = CELL;
-                c.height = CELL;
-                c.getContext("2d").drawImage(p.thumb, 0, 0);
+                c.width = STEP;
+                c.height = STEP;
+                c.getContext("2d").drawImage(p.canvas, 0, 0);
                 card.appendChild(c);
 
                 card.addEventListener("pointerdown", (e) => {
@@ -10318,49 +10401,42 @@ elif st.session_state.pantalla == "dia":
                     const rect = boardCanvas.getBoundingClientRect();
                     const bx = rect.width > 0 ? ((e.clientX - rect.left) * (boardCanvas.width / rect.width)) : boardCanvas.width * 0.5;
                     const by = rect.height > 0 ? ((e.clientY - rect.top) * (boardCanvas.height / rect.height)) : boardCanvas.height * 0.5;
-                    draggingPiece = p;
-                    dragFromTray = true;
-                    p.x = Math.max(0, Math.min(boardCanvas.width - CELL, bx - CELL / 2));
-                    p.y = Math.max(0, Math.min(boardCanvas.height - CELL, by - CELL / 2));
+                    dragging = p;
+                    p.x = bx - STEP / 2;
+                    p.y = by - STEP / 2;
                 });
 
-                grid.appendChild(card);
+                box.appendChild(card);
             }
         }
 
         function toggleGuide() {
             showGuide = !showGuide;
-            setGuide(showGuide ? "Guía tenue activada sobre la cuadrícula de 10×10." : "Guía tenue oculta.");
+            setGuide(showGuide ? "Guía tenue visible." : "Guía tenue oculta.");
         }
 
-        function resetPuzzle100() {
+        function resetPuzzle() {
             placedCount = 0;
-            finished = false;
-            draggingPiece = null;
+            completed = false;
+            dragging = null;
             sparkles = [];
-            startTime = Date.now();
+            startTs = Date.now();
             document.getElementById("finishCard").classList.remove("show");
             document.getElementById("photoPreview").classList.remove("show");
             buildPieces();
             renderTray();
             updateHud();
-            setGuide("¡Listo! Se barajaron de nuevo las 100 piezas.");
+            setGuide("Piezas mezcladas nuevamente. ¡A armarlo!");
         }
 
-        function spawnSnapSparkles(cx, cy) {
+        function spawnSparkles(x, y) {
             for (let i = 0; i < 8; i++) {
-                const ang = (Math.PI * 2 * i) / 8;
-                sparkles.push({
-                    x: cx,
-                    y: cy,
-                    vx: Math.cos(ang) * 1.6,
-                    vy: Math.sin(ang) * 1.6,
-                    life: 20
-                });
+                const a = (Math.PI * 2 * i) / 8;
+                sparkles.push({ x, y, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, life: 18 });
             }
         }
 
-        function getBoardPos(e) {
+        function getBoardCoords(e) {
             const rect = boardCanvas.getBoundingClientRect();
             return {
                 x: (e.clientX - rect.left) * (boardCanvas.width / rect.width),
@@ -10369,10 +10445,9 @@ elif st.session_state.pantalla == "dia":
         }
 
         boardCanvas.addEventListener("pointerdown", (e) => {
-            if (finished) return;
-            const pos = getBoardPos(e);
+            if (completed) return;
+            const pos = getBoardCoords(e);
 
-            // Clic derecho en pieza colocada -> devolver a la bandeja
             if (e.button === 2) {
                 for (const p of pieces) {
                     if (p.placed && pos.x >= p.targetX && pos.x <= p.targetX + CELL && pos.y >= p.targetY && pos.y <= p.targetY + CELL) {
@@ -10380,22 +10455,19 @@ elif st.session_state.pantalla == "dia":
                         placedCount = Math.max(0, placedCount - 1);
                         renderTray();
                         updateHud();
-                        setGuide(`Devolviste la pieza #${p.id + 1} a la bandeja.`);
                         return;
                     }
                 }
                 return;
             }
 
-            // Tomar pieza colocada para reubicar
             for (const p of pieces) {
                 if (p.placed && pos.x >= p.targetX && pos.x <= p.targetX + CELL && pos.y >= p.targetY && pos.y <= p.targetY + CELL) {
                     p.placed = false;
                     placedCount = Math.max(0, placedCount - 1);
-                    p.x = pos.x - CELL / 2;
-                    p.y = pos.y - CELL / 2;
-                    draggingPiece = p;
-                    dragFromTray = false;
+                    p.x = pos.x - STEP / 2;
+                    p.y = pos.y - STEP / 2;
+                    dragging = p;
                     renderTray();
                     updateHud();
                     return;
@@ -10406,148 +10478,145 @@ elif st.session_state.pantalla == "dia":
         boardCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
         window.addEventListener("pointermove", (e) => {
-            if (!draggingPiece) return;
+            if (!dragging) return;
             const rect = boardCanvas.getBoundingClientRect();
             if (rect.width === 0) return;
             const x = (e.clientX - rect.left) * (boardCanvas.width / rect.width);
             const y = (e.clientY - rect.top) * (boardCanvas.height / rect.height);
-            draggingPiece.x = x - CELL / 2;
-            draggingPiece.y = y - CELL / 2;
+            dragging.x = x - STEP / 2;
+            dragging.y = y - STEP / 2;
         });
 
         window.addEventListener("pointerup", (e) => {
-            if (!draggingPiece) return;
-            const p = draggingPiece;
-            draggingPiece = null;
+            if (!dragging) return;
+            const p = dragging;
+            dragging = null;
 
             const rect = boardCanvas.getBoundingClientRect();
-            const insideBoard = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
-            if (!insideBoard) {
+            const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+            if (!inside) {
                 renderTray();
                 return;
             }
 
-            const centerX = p.x + CELL / 2;
-            const centerY = p.y + CELL / 2;
-            const snapCol = Math.floor(centerX / CELL);
-            const snapRow = Math.floor(centerY / CELL);
+            const pieceLeft = p.x + PAD;
+            const pieceTop = p.y + PAD;
+            const dist = Math.hypot(pieceLeft - p.targetX, pieceTop - p.targetY);
 
-            if (snapCol === p.col && snapRow === p.row) {
+            if (dist <= CELL * 0.55) {
                 p.placed = true;
                 p.x = p.targetX;
                 p.y = p.targetY;
                 placedCount++;
-                spawnSnapSparkles(p.targetX + CELL / 2, p.targetY + CELL / 2);
+                spawnSparkles(p.targetX + CELL / 2, p.targetY + CELL / 2);
                 renderTray();
                 updateHud();
 
-                if (placedCount === TOTAL_PIECES && !finished) {
-                    finished = true;
-                    const elapsed = Math.floor((Date.now() - startTime) / 1000);
-                    document.getElementById("finishSummary").textContent =
-                        `Completaste las 100 piezas del buhito y el zorrito en ${formatClock(elapsed)}.`;
+                if (placedCount === TOTAL && !completed) {
+                    completed = true;
+                    const sec = Math.floor((Date.now() - startTs) / 1000);
+                    document.getElementById("finishText").textContent =
+                        `Completaste las 100 piezas del buhito y el zorrito en ${fmtTime(sec)}.`;
                     document.getElementById("finishCard").classList.add("show");
-                    setGuide("¡Completaste las 100 piezas! Puedes tomar y guardar una foto.");
+                    setGuide("¡Completaste las 100 piezas! Puedes tomar y guardar tu foto.");
                 }
             } else {
                 renderTray();
             }
         });
 
-        function takePuzzlePhoto() {
+        function savePhoto() {
             const dataUrl = boardCanvas.toDataURL("image/png");
             const imgEl = document.getElementById("photoImg");
             imgEl.src = dataUrl;
             document.getElementById("photoPreview").classList.add("show");
 
-            const link = document.createElement("a");
-            link.href = dataUrl;
-            link.download = "mi-rompecabezas-100-dia-16.png";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const a = document.createElement("a");
+            a.href = dataUrl;
+            a.download = "mi-rompecabezas-100-dia-16.png";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
 
             setGuide("¡Foto tomada y guardada! También quedó visible aquí abajo.");
         }
 
-        function renderBoard() {
+        function drawBoard() {
             ctx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
 
-            if (showGuide && !finished) {
+            if (showGuide && !completed) {
                 ctx.save();
-                ctx.globalAlpha = 0.22;
-                ctx.drawImage(sourceCanvas, 0, 0);
+                ctx.globalAlpha = 0.2;
+                ctx.drawImage(artCanvas, 0, 0);
                 ctx.restore();
-            } else if (finished) {
-                ctx.drawImage(sourceCanvas, 0, 0);
+            } else if (completed) {
+                ctx.drawImage(artCanvas, 0, 0);
             }
 
-            // Cuadrícula 10x10
-            ctx.strokeStyle = "rgba(232, 213, 174, 0.28)";
-            ctx.lineWidth = 1;
-            for (let i = 0; i <= GRID; i++) {
-                const pos = i * CELL;
-                ctx.beginPath();
-                ctx.moveTo(pos, 0); ctx.lineTo(pos, boardCanvas.height);
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(0, pos); ctx.lineTo(boardCanvas.width, pos);
-                ctx.stroke();
+            // Contorno de cada pieza en el tablero
+            if (!completed) {
+                ctx.strokeStyle = "rgba(232, 213, 174, 0.26)";
+                ctx.lineWidth = 1;
+                for (let r = 0; r < GRID; r++) {
+                    for (let c = 0; c < GRID; c++) {
+                        ctx.save();
+                        ctx.translate(c * CELL, r * CELL);
+                        ctx.stroke(createJigsawPath(r, c));
+                        ctx.restore();
+                    }
+                }
             }
 
             // Piezas colocadas
             for (const p of pieces) {
                 if (p.placed) {
-                    ctx.drawImage(p.thumb, p.targetX, p.targetY, CELL, CELL);
+                    ctx.drawImage(p.canvas, p.targetX - PAD, p.targetY - PAD);
                 }
             }
 
-            // Pieza arrastrada encima
-            if (draggingPiece) {
+            // Pieza flotando al arrastrar
+            if (dragging) {
                 ctx.save();
-                ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+                ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
                 ctx.shadowBlur = 10;
-                ctx.drawImage(draggingPiece.thumb, draggingPiece.x, draggingPiece.y, CELL, CELL);
-                ctx.strokeStyle = "#F7D36B";
-                ctx.lineWidth = 2;
-                ctx.strokeRect(draggingPiece.x, draggingPiece.y, CELL, CELL);
+                ctx.drawImage(dragging.canvas, dragging.x, dragging.y);
                 ctx.restore();
             }
 
             // Destellos al encajar
             for (let i = sparkles.length - 1; i >= 0; i--) {
-                const sp = sparkles[i];
-                sp.x += sp.vx;
-                sp.y += sp.vy;
-                sp.life--;
-                if (sp.life <= 0) {
+                const s = sparkles[i];
+                s.x += s.vx;
+                s.y += s.vy;
+                s.life--;
+                if (s.life <= 0) {
                     sparkles.splice(i, 1);
                     continue;
                 }
-                ctx.fillStyle = `rgba(255, 232, 133, ${(sp.life / 20).toFixed(2)})`;
+                ctx.fillStyle = `rgba(255, 232, 133, ${(s.life / 18).toFixed(2)})`;
                 ctx.beginPath();
-                ctx.arc(sp.x, sp.y, 2.6, 0, Math.PI * 2);
+                ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            requestAnimationFrame(renderBoard);
+            requestAnimationFrame(drawBoard);
         }
 
         const img = new Image();
         img.onload = () => {
-            sctx.drawImage(img, 0, 0, sourceCanvas.width, sourceCanvas.height);
+            actx.drawImage(img, PAD, PAD, GRID * CELL, GRID * CELL);
             buildPieces();
             renderTray();
             updateHud();
-            renderBoard();
+            drawBoard();
         };
         img.onerror = () => {
-            drawFallbackArt();
+            actx.fillStyle = "#1E362B";
+            actx.fillRect(0, 0, artCanvas.width, artCanvas.height);
             buildPieces();
             renderTray();
             updateHud();
-            renderBoard();
+            drawBoard();
         };
 
         if (EMBEDDED_B64) {
@@ -10560,7 +10629,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """.replace("__B64_IMAGE_1__", b64_image_1)
 
-        st.components.v1.html(html_dia16, height=980, scrolling=False)
+        st.components.v1.html(html_dia16, height=780, scrolling=False)
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
