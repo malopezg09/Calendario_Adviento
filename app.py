@@ -9845,7 +9845,7 @@ elif st.session_state.pantalla == "dia":
 
 # =========================
     # =========================
-    # DÍA 16 - ROMPECABEZAS DE 100 PIEZAS CON FORMA REAL Y BANDEJA LATERAL IZQUIERDA
+    # DÍA 16 - ROMPECABEZAS DE 100 PIEZAS (10x10) CON ESCALA EXACTA Y ENCAJE CÓMODO
     # =========================
     elif dia == 16:
 
@@ -9886,9 +9886,9 @@ elif st.session_state.pantalla == "dia":
 
             .wrap {
                 width: 100%;
-                max-width: 860px;
+                max-width: 740px;
                 margin: 0 auto;
-                padding: 2px 4px 10px;
+                padding: 2px 6px 10px;
             }
 
             .hud {
@@ -9921,13 +9921,14 @@ elif st.session_state.pantalla == "dia":
                 display: flex;
                 flex-direction: row;
                 align-items: flex-start;
+                justify-content: center;
                 gap: 10px;
                 width: 100%;
             }
 
             .left-tray {
-                flex: 0 0 228px;
-                width: 228px;
+                flex: 0 0 210px;
+                width: 210px;
                 background: linear-gradient(155deg, #1E362B, #13251D);
                 border: 2px solid #C9A96A;
                 border-radius: 14px;
@@ -9974,7 +9975,7 @@ elif st.session_state.pantalla == "dia":
                 display: grid;
                 grid-template-columns: repeat(4, 1fr);
                 gap: 4px;
-                max-height: 455px;
+                max-height: 392px;
                 overflow-y: auto;
                 padding-right: 2px;
             }
@@ -10010,11 +10011,11 @@ elif st.session_state.pantalla == "dia":
             }
 
             .right-board {
-                flex: 1 1 auto;
-                min-width: 0;
+                flex: 0 0 auto;
             }
 
             .board-frame {
+                display: inline-block;
                 border: 2.5px solid #C9A96A;
                 border-radius: 15px;
                 overflow: hidden;
@@ -10024,10 +10025,9 @@ elif st.session_state.pantalla == "dia":
 
             #boardCanvas {
                 display: block;
-                width: 100%;
-                height: auto;
-                max-height: 480px;
-                object-fit: contain;
+                width: 420px;
+                height: 420px;
+                max-width: 100%;
             }
 
             .action-bar {
@@ -10090,7 +10090,7 @@ elif st.session_state.pantalla == "dia":
             }
 
             .photo-preview img {
-                max-width: 250px;
+                max-width: 240px;
                 width: 100%;
                 border-radius: 10px;
                 border: 1.5px solid #C9A96A;
@@ -10151,7 +10151,7 @@ elif st.session_state.pantalla == "dia":
 
                 <div class="right-board">
                     <div class="board-frame">
-                        <canvas id="boardCanvas" width="480" height="480"></canvas>
+                        <canvas id="boardCanvas" width="420" height="420"></canvas>
                     </div>
                 </div>
             </div>
@@ -10169,7 +10169,7 @@ elif st.session_state.pantalla == "dia":
             </div>
 
             <div class="guide-box" id="guideBox">
-                Arrastra una pieza pequeña de la izquierda hacia su lugar en el tablero. Clic derecho en una pieza colocada la regresa a la lista.
+                Arrastra una pieza de la izquierda hacia su casilla en el tablero. Clic derecho en una pieza colocada la regresa a la lista.
             </div>
 
             <div class="photo-preview" id="photoPreview">
@@ -10195,22 +10195,17 @@ elif st.session_state.pantalla == "dia":
 
         const GRID = 10;
         const TOTAL = GRID * GRID;
-        const CELL = 44; // tamaño base de celda
-        const TAB = 8;   // pestaña de encaje de rompecabezas
+        const TAB = 7;
         const PAD = TAB + 2;
-        const STEP = CELL + PAD * 2; // lienzo individual de cada pieza
-
-        // Ajustar tamaño del tablero para que quepa todo el relieve de pestañas
-        boardCanvas.width = GRID * CELL + PAD * 2;
-        boardCanvas.height = GRID * CELL + PAD * 2;
+        const BOARD_PX = 420;
+        const CELL = (BOARD_PX - PAD * 2) / GRID; // 40.2px exactos
+        const STEP = Math.ceil(CELL + PAD * 2);
 
         const artCanvas = document.createElement("canvas");
-        artCanvas.width = boardCanvas.width;
-        artCanvas.height = boardCanvas.height;
+        artCanvas.width = BOARD_PX;
+        artCanvas.height = BOARD_PX;
         const actx = artCanvas.getContext("2d");
 
-        // Matriz determinista de pestañas horizontales (hEdges[row][col]) y verticales (vEdges[row][col])
-        // +1 = pestaña hacia abajo/derecha, -1 = hueco/entrante, 0 = borde exterior recto
         let hEdges = [];
         let vEdges = [];
 
@@ -10229,7 +10224,6 @@ elif st.session_state.pantalla == "dia":
             );
         }
 
-        // Construye el Path2D de una pieza centrada en (PAD, PAD) con tamaño CELL x CELL
         function createJigsawPath(row, col) {
             const p = new Path2D();
             const x0 = PAD;
@@ -10237,46 +10231,42 @@ elif st.session_state.pantalla == "dia":
             const x1 = x0 + CELL;
             const y1 = y0 + CELL;
 
-            const top = -hEdges[row][col];     // si borde superior de fila r tiene +1 hacia abajo, para la pieza de abajo es -1 (hueco)
+            const top = -hEdges[row][col];
             const bottom = hEdges[row + 1][col];
             const left = -vEdges[row][col];
             const right = vEdges[row][col + 1];
 
             p.moveTo(x0, y0);
 
-            // Borde superior (izquierda -> derecha)
             if (top !== 0) {
                 const dir = top;
                 const mx = x0 + CELL * 0.5;
                 p.lineTo(mx - TAB * 0.8, y0);
-                p.bezierCurveTo(mx - TAB * 0.9, y0 + dir * TAB * 1.15, mx + TAB * 0.9, y0 + dir * TAB * 1.15, mx + TAB * 0.8, y0);
+                p.bezierCurveTo(mx - TAB * 0.9, y0 + dir * TAB * 1.1, mx + TAB * 0.9, y0 + dir * TAB * 1.1, mx + TAB * 0.8, y0);
             }
             p.lineTo(x1, y0);
 
-            // Borde derecho (arriba -> abajo)
             if (right !== 0) {
                 const dir = right;
                 const my = y0 + CELL * 0.5;
                 p.lineTo(x1, my - TAB * 0.8);
-                p.bezierCurveTo(x1 + dir * TAB * 1.15, my - TAB * 0.9, x1 + dir * TAB * 1.15, my + TAB * 0.9, x1, my + TAB * 0.8);
+                p.bezierCurveTo(x1 + dir * TAB * 1.1, my - TAB * 0.9, x1 + dir * TAB * 1.1, my + TAB * 0.9, x1, my + TAB * 0.8);
             }
             p.lineTo(x1, y1);
 
-            // Borde inferior (derecha -> izquierda)
             if (bottom !== 0) {
                 const dir = bottom;
                 const mx = x0 + CELL * 0.5;
                 p.lineTo(mx + TAB * 0.8, y1);
-                p.bezierCurveTo(mx + TAB * 0.9, y1 + dir * TAB * 1.15, mx - TAB * 0.9, y1 + dir * TAB * 1.15, mx - TAB * 0.8, y1);
+                p.bezierCurveTo(mx + TAB * 0.9, y1 + dir * TAB * 1.1, mx - TAB * 0.9, y1 + dir * TAB * 1.1, mx - TAB * 0.8, y1);
             }
             p.lineTo(x0, y1);
 
-            // Borde izquierdo (abajo -> arriba)
             if (left !== 0) {
                 const dir = left;
                 const my = y0 + CELL * 0.5;
                 p.lineTo(x0, my + TAB * 0.8);
-                p.bezierCurveTo(x0 + dir * TAB * 1.15, my + TAB * 0.9, x0 + dir * TAB * 1.15, my - TAB * 0.9, x0, my - TAB * 0.8);
+                p.bezierCurveTo(x0 + dir * TAB * 1.1, my + TAB * 0.9, x0 + dir * TAB * 1.1, my - TAB * 0.9, x0, my - TAB * 0.8);
             }
             p.closePath();
             return p;
@@ -10287,6 +10277,7 @@ elif st.session_state.pantalla == "dia":
         let filterMode = "all";
         let showGuide = true;
         let dragging = null;
+        let nearTarget = false;
         let sparkles = [];
         let startTs = Date.now();
         let completed = false;
@@ -10340,7 +10331,6 @@ elif st.session_state.pantalla == "dia":
                 const srcY = PAD - row * CELL;
                 pctx.drawImage(artCanvas, srcX, srcY);
 
-                // Relieve suave interior en el borde de la pieza
                 pctx.strokeStyle = "rgba(255, 248, 224, 0.35)";
                 pctx.lineWidth = 2;
                 pctx.stroke(path);
@@ -10356,10 +10346,10 @@ elif st.session_state.pantalla == "dia":
                     row,
                     col,
                     isEdge,
-                    targetX: col * CELL,
-                    targetY: row * CELL,
-                    x: col * CELL,
-                    y: row * CELL,
+                    targetX: PAD + col * CELL,
+                    targetY: PAD + row * CELL,
+                    x: 0,
+                    y: 0,
                     placed: false,
                     canvas: pCan
                 });
@@ -10399,11 +10389,18 @@ elif st.session_state.pantalla == "dia":
                 card.addEventListener("pointerdown", (e) => {
                     e.preventDefault();
                     const rect = boardCanvas.getBoundingClientRect();
-                    const bx = rect.width > 0 ? ((e.clientX - rect.left) * (boardCanvas.width / rect.width)) : boardCanvas.width * 0.5;
-                    const by = rect.height > 0 ? ((e.clientY - rect.top) * (boardCanvas.height / rect.height)) : boardCanvas.height * 0.5;
+                    const scaleX = BOARD_PX / (rect.width || BOARD_PX);
+                    const scaleY = BOARD_PX / (rect.height || BOARD_PX);
+                    const bx = (rect.width > 0 && e.clientX >= rect.left && e.clientX <= rect.right)
+                        ? (e.clientX - rect.left) * scaleX
+                        : BOARD_PX * 0.5;
+                    const by = (rect.height > 0 && e.clientY >= rect.top && e.clientY <= rect.bottom)
+                        ? (e.clientY - rect.top) * scaleY
+                        : BOARD_PX * 0.5;
                     dragging = p;
                     p.x = bx - STEP / 2;
                     p.y = by - STEP / 2;
+                    checkNearTarget();
                 });
 
                 box.appendChild(card);
@@ -10419,6 +10416,7 @@ elif st.session_state.pantalla == "dia":
             placedCount = 0;
             completed = false;
             dragging = null;
+            nearTarget = false;
             sparkles = [];
             startTs = Date.now();
             document.getElementById("finishCard").classList.remove("show");
@@ -10439,9 +10437,20 @@ elif st.session_state.pantalla == "dia":
         function getBoardCoords(e) {
             const rect = boardCanvas.getBoundingClientRect();
             return {
-                x: (e.clientX - rect.left) * (boardCanvas.width / rect.width),
-                y: (e.clientY - rect.top) * (boardCanvas.height / rect.height)
+                x: (e.clientX - rect.left) * (BOARD_PX / rect.width),
+                y: (e.clientY - rect.top) * (BOARD_PX / rect.height)
             };
+        }
+
+        function checkNearTarget() {
+            if (!dragging) {
+                nearTarget = false;
+                return;
+            }
+            const pieceLeft = dragging.x + PAD;
+            const pieceTop = dragging.y + PAD;
+            const dist = Math.hypot(pieceLeft - dragging.targetX, pieceTop - dragging.targetY);
+            nearTarget = dist <= CELL * 0.85;
         }
 
         boardCanvas.addEventListener("pointerdown", (e) => {
@@ -10468,6 +10477,7 @@ elif st.session_state.pantalla == "dia":
                     p.x = pos.x - STEP / 2;
                     p.y = pos.y - STEP / 2;
                     dragging = p;
+                    checkNearTarget();
                     renderTray();
                     updateHud();
                     return;
@@ -10481,16 +10491,18 @@ elif st.session_state.pantalla == "dia":
             if (!dragging) return;
             const rect = boardCanvas.getBoundingClientRect();
             if (rect.width === 0) return;
-            const x = (e.clientX - rect.left) * (boardCanvas.width / rect.width);
-            const y = (e.clientY - rect.top) * (boardCanvas.height / rect.height);
+            const x = (e.clientX - rect.left) * (BOARD_PX / rect.width);
+            const y = (e.clientY - rect.top) * (BOARD_PX / rect.height);
             dragging.x = x - STEP / 2;
             dragging.y = y - STEP / 2;
+            checkNearTarget();
         });
 
         window.addEventListener("pointerup", (e) => {
             if (!dragging) return;
             const p = dragging;
             dragging = null;
+            nearTarget = false;
 
             const rect = boardCanvas.getBoundingClientRect();
             const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
@@ -10503,10 +10515,8 @@ elif st.session_state.pantalla == "dia":
             const pieceTop = p.y + PAD;
             const dist = Math.hypot(pieceLeft - p.targetX, pieceTop - p.targetY);
 
-            if (dist <= CELL * 0.55) {
+            if (dist <= CELL * 0.85) {
                 p.placed = true;
-                p.x = p.targetX;
-                p.y = p.targetY;
                 placedCount++;
                 spawnSparkles(p.targetX + CELL / 2, p.targetY + CELL / 2);
                 renderTray();
@@ -10518,7 +10528,7 @@ elif st.session_state.pantalla == "dia":
                     document.getElementById("finishText").textContent =
                         `Completaste las 100 piezas del buhito y el zorrito en ${fmtTime(sec)}.`;
                     document.getElementById("finishCard").classList.add("show");
-                    setGuide("¡Completaste las 100 piezas! Puedes tomar y guardar tu foto.");
+                    setGuide("¡Completaste las 100 piezas! Puedes tomar y guardar una foto.");
                 }
             } else {
                 renderTray();
@@ -10542,39 +10552,48 @@ elif st.session_state.pantalla == "dia":
         }
 
         function drawBoard() {
-            ctx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
+            ctx.clearRect(0, 0, BOARD_PX, BOARD_PX);
 
             if (showGuide && !completed) {
                 ctx.save();
-                ctx.globalAlpha = 0.2;
+                ctx.globalAlpha = 0.22;
                 ctx.drawImage(artCanvas, 0, 0);
                 ctx.restore();
             } else if (completed) {
                 ctx.drawImage(artCanvas, 0, 0);
             }
 
-            // Contorno de cada pieza en el tablero
             if (!completed) {
                 ctx.strokeStyle = "rgba(232, 213, 174, 0.26)";
                 ctx.lineWidth = 1;
                 for (let r = 0; r < GRID; r++) {
                     for (let c = 0; c < GRID; c++) {
                         ctx.save();
-                        ctx.translate(c * CELL, r * CELL);
+                        ctx.translate(PAD + c * CELL - PAD, PAD + r * CELL - PAD);
                         ctx.stroke(createJigsawPath(r, c));
                         ctx.restore();
                     }
                 }
             }
 
-            // Piezas colocadas
+            if (dragging && nearTarget) {
+                ctx.save();
+                ctx.translate(dragging.targetX - PAD, dragging.targetY - PAD);
+                ctx.fillStyle = "rgba(247, 211, 107, 0.28)";
+                ctx.strokeStyle = "#F7D36B";
+                ctx.lineWidth = 2;
+                const tp = createJigsawPath(dragging.row, dragging.col);
+                ctx.fill(tp);
+                ctx.stroke(tp);
+                ctx.restore();
+            }
+
             for (const p of pieces) {
                 if (p.placed) {
                     ctx.drawImage(p.canvas, p.targetX - PAD, p.targetY - PAD);
                 }
             }
 
-            // Pieza flotando al arrastrar
             if (dragging) {
                 ctx.save();
                 ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
@@ -10583,7 +10602,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.restore();
             }
 
-            // Destellos al encajar
             for (let i = sparkles.length - 1; i >= 0; i--) {
                 const s = sparkles[i];
                 s.x += s.vx;
@@ -10604,7 +10622,7 @@ elif st.session_state.pantalla == "dia":
 
         const img = new Image();
         img.onload = () => {
-            actx.drawImage(img, PAD, PAD, GRID * CELL, GRID * CELL);
+            actx.drawImage(img, PAD, PAD, BOARD_PX - PAD * 2, BOARD_PX - PAD * 2);
             buildPieces();
             renderTray();
             updateHud();
@@ -10612,7 +10630,7 @@ elif st.session_state.pantalla == "dia":
         };
         img.onerror = () => {
             actx.fillStyle = "#1E362B";
-            actx.fillRect(0, 0, artCanvas.width, artCanvas.height);
+            actx.fillRect(0, 0, BOARD_PX, BOARD_PX);
             buildPieces();
             renderTray();
             updateHud();
@@ -10629,7 +10647,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """.replace("__B64_IMAGE_1__", b64_image_1)
 
-        st.components.v1.html(html_dia16, height=780, scrolling=False)
+        st.components.v1.html(html_dia16, height=720, scrolling=False)
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
