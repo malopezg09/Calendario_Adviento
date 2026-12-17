@@ -9842,6 +9842,725 @@ elif st.session_state.pantalla == "dia":
         """
 
         st.components.v1.html(html_dia15, height=960, scrolling=False)
+
+# =========================
+    # DÍA 16 - ROMPECABEZAS DE 100 PIEZAS (10x10) PARA COMPUTADORA CON image_1.webp
+    # =========================
+    elif dia == 16:
+
+        import base64
+        from pathlib import Path
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 16: ROMPECABEZAS DE 100 PIEZAS
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Arma las 100 piezas (10×10) del buhito y el zorrito en su rincón invernal y guarda una foto al terminarlo.
+        </p>
+        """, unsafe_allow_html=True)
+
+        b64_image_1 = ""
+        for candidate in (Path("image_1.webp"), Path("static/image_1.webp"), Path("assets/image_1.webp")):
+            if candidate.exists():
+                b64_image_1 = base64.b64encode(candidate.read_bytes()).decode("utf-8")
+                break
+
+        html_dia16 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+            }
+
+            .wrap {
+                max-width: 920px;
+                margin: auto;
+                padding: 4px 8px 16px;
+            }
+
+            .hud {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                background: linear-gradient(145deg, #20392D, #142A21);
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                padding: 9px 14px;
+                margin-bottom: 8px;
+                font-size: 13px;
+                color: #E8D5AE;
+            }
+
+            .step-badge {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 999px;
+                padding: 4px 12px;
+                font-size: 11.5px;
+                font-weight: bold;
+                letter-spacing: 0.4px;
+            }
+
+            .workspace {
+                display: grid;
+                grid-template-columns: 235px 1fr;
+                gap: 10px;
+                align-items: start;
+            }
+
+            @media (max-width: 760px) {
+                .workspace {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .tray-panel {
+                background: linear-gradient(155deg, #1E362B, #13251D);
+                border: 2px solid #C9A96A;
+                border-radius: 14px;
+                padding: 10px;
+                text-align: left;
+            }
+
+            .tray-title {
+                font-size: 12.5px;
+                color: #E8D5AE;
+                font-weight: bold;
+                margin-bottom: 6px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .filter-row {
+                display: flex;
+                gap: 4px;
+                margin-bottom: 8px;
+                flex-wrap: wrap;
+            }
+
+            .filter-btn {
+                background: #142A21;
+                color: #E8D5AE;
+                border: 1px solid #806039;
+                border-radius: 7px;
+                padding: 4px 7px;
+                font-family: Georgia, serif;
+                font-size: 11px;
+                cursor: pointer;
+            }
+
+            .filter-btn.active {
+                background: #641E28;
+                color: #FFF6E0;
+                border-color: #C9A96A;
+                font-weight: bold;
+            }
+
+            .tray-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+                max-height: 430px;
+                overflow-y: auto;
+                padding-right: 2px;
+            }
+
+            .tray-piece {
+                background: #112019;
+                border: 1px solid #6E5432;
+                border-radius: 7px;
+                padding: 3px;
+                cursor: grab;
+                transition: transform 0.1s ease, border-color 0.12s ease;
+            }
+
+            .tray-piece:hover {
+                border-color: #F7D36B;
+                transform: scale(1.03);
+            }
+
+            .tray-piece canvas {
+                display: block;
+                width: 100%;
+                height: auto;
+                border-radius: 4px;
+                pointer-events: none;
+            }
+
+            .canvas-box {
+                position: relative;
+                border: 2.5px solid #C9A96A;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #13221B;
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+            }
+
+            #boardCanvas {
+                display: block;
+                width: 100%;
+                height: auto;
+                cursor: default;
+            }
+
+            .action-bar {
+                margin-top: 9px;
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .btn-ui {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1.5px solid #C9A96A;
+                border-radius: 11px;
+                padding: 9px 14px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: background 0.16s ease, transform 0.1s ease;
+            }
+
+            .btn-ui:hover:not(:disabled) {
+                background: #842D38;
+                transform: translateY(-1px);
+            }
+
+            .btn-sec {
+                background: #20392D;
+                color: #F1E8D5;
+            }
+
+            .btn-sec:hover:not(:disabled) {
+                background: #2F5342;
+            }
+
+            .guide-box {
+                margin-top: 9px;
+                min-height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #20392D;
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 8px 14px;
+                font-size: 13.5px;
+                line-height: 1.45;
+                color: #F1E8D5;
+            }
+
+            .photo-preview {
+                display: none;
+                margin-top: 10px;
+                background: #182C23;
+                border: 1.5px solid #C9A96A;
+                border-radius: 13px;
+                padding: 10px;
+            }
+
+            .photo-preview.show {
+                display: block;
+            }
+
+            .photo-preview img {
+                max-width: 280px;
+                width: 100%;
+                border-radius: 10px;
+                border: 1.5px solid #C9A96A;
+                display: block;
+                margin: 6px auto 2px;
+            }
+
+            .finish-card {
+                display: none;
+                margin-top: 10px;
+                background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
+                color: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 15px;
+                padding: 16px;
+                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+                animation: cardIn 0.35s ease;
+            }
+
+            .finish-card.show {
+                display: block;
+            }
+
+            @keyframes cardIn {
+                from { opacity: 0; transform: translateY(8px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            .finish-card h3 {
+                margin: 2px 0 6px;
+                color: #641E28;
+                font-size: 19px;
+            }
+
+            .finish-card p {
+                margin: 0 0 6px;
+                color: #20392D;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="hud">
+                <span class="step-badge" id="stepBadge">10×10 · 100 PIEZAS</span>
+                <span id="hudPieces">Colocadas: <b>0 / 100</b></span>
+                <span id="hudTime">Tiempo: <b>0:00</b></span>
+            </div>
+
+            <div class="workspace">
+                <div class="tray-panel">
+                    <div class="tray-title">
+                        <span>Bandeja de piezas</span>
+                        <span id="trayCount" style="font-size:11.5px; color:#F7D36B;">100 libres</span>
+                    </div>
+                    <div class="filter-row">
+                        <button class="filter-btn active" type="button" id="fltAll" onclick="setTrayFilter('all')">Todas</button>
+                        <button class="filter-btn" type="button" id="fltEdges" onclick="setTrayFilter('edges')">Bordes</button>
+                        <button class="filter-btn" type="button" id="fltCenter" onclick="setTrayFilter('center')">Centro</button>
+                    </div>
+                    <div class="tray-grid" id="trayGrid"></div>
+                </div>
+
+                <div class="canvas-box">
+                    <canvas id="boardCanvas" width="600" height="600"></canvas>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <button class="btn-ui btn-sec" type="button" onclick="toggleGuide()">
+                    💡 Guía tenue
+                </button>
+                <button class="btn-ui btn-sec" type="button" onclick="resetPuzzle100()">
+                    ↻ Reiniciar 100 piezas
+                </button>
+                <button class="btn-ui" type="button" onclick="takePuzzlePhoto()">
+                    📸 Tomar y guardar foto
+                </button>
+            </div>
+
+            <div class="guide-box" id="guideBox">
+                Arrastra una pieza desde la bandeja (o suéltala sobre el tablero) para encajarla en la cuadrícula de 10×10. Clic derecho en una pieza colocada la devuelve a la bandeja.
+            </div>
+
+            <div class="photo-preview" id="photoPreview">
+                <div style="font-size:12.5px; color:#E8D5AE;">Foto guardada de tu rompecabezas de 100 piezas:</div>
+                <img id="photoImg" alt="Foto del rompecabezas de 100 piezas completado" />
+            </div>
+
+            <div class="finish-card" id="finishCard">
+                <h3>¡100 piezas completadas!</h3>
+                <p id="finishSummary">
+                    Armaste la escena completa del buhito y el zorrito en su rincón invernal.
+                </p>
+                <p style="font-style:italic; color:#762D3D; margin-bottom:0;">
+                    Guarda tu foto cuando quieras para conservar el recuerdo del Día 16.
+                </p>
+            </div>
+        </div>
+
+        <script>
+        const EMBEDDED_B64 = "__B64_IMAGE_1__";
+        const boardCanvas = document.getElementById("boardCanvas");
+        const ctx = boardCanvas.getContext("2d");
+
+        const GRID = 10; // 10x10 = 100 piezas
+        const TOTAL_PIECES = GRID * GRID;
+        const CELL = boardCanvas.width / GRID; // 60px por pieza
+
+        const sourceCanvas = document.createElement("canvas");
+        sourceCanvas.width = boardCanvas.width;
+        sourceCanvas.height = boardCanvas.height;
+        const sctx = sourceCanvas.getContext("2d");
+
+        const pieces = [];
+        let placedCount = 0;
+        let trayFilter = "all";
+        let showGuide = true;
+        let draggingPiece = null;
+        let dragFromTray = false;
+        let sparkles = [];
+        let startTime = Date.now();
+        let finished = false;
+
+        function setGuide(msg) {
+            document.getElementById("guideBox").textContent = msg;
+        }
+
+        function updateHud() {
+            const freeCount = pieces.filter(p => !p.placed).length;
+            document.getElementById("hudPieces").innerHTML = `Colocadas: <b>${placedCount} / ${TOTAL_PIECES}</b>`;
+            document.getElementById("trayCount").textContent = `${freeCount} libres`;
+        }
+
+        function formatClock(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${m}:${String(s).padStart(2, "0")}`;
+        }
+
+        setInterval(() => {
+            if (!finished) {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById("hudTime").innerHTML = `Tiempo: <b>${formatClock(elapsed)}</b>`;
+            }
+        }, 1000);
+
+        function drawFallbackArt() {
+            const g = sctx.createLinearGradient(0, 0, 600, 600);
+            g.addColorStop(0, "#1E362B");
+            g.addColorStop(1, "#3E2414");
+            sctx.fillStyle = g;
+            sctx.fillRect(0, 0, 600, 600);
+            sctx.fillStyle = "#E8D5AE";
+            sctx.font = "20px Georgia, serif";
+            sctx.textAlign = "center";
+            sctx.fillText("image_1.webp", 300, 300);
+        }
+
+        function buildPieces() {
+            pieces.length = 0;
+            const order = Array.from({ length: TOTAL_PIECES }, (_, i) => i);
+            for (let i = order.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+
+            for (const id of order) {
+                const col = id % GRID;
+                const row = Math.floor(id / GRID);
+                const pCanvas = document.createElement("canvas");
+                pCanvas.width = CELL;
+                pCanvas.height = CELL;
+                const pctx = pCanvas.getContext("2d");
+                pctx.drawImage(
+                    sourceCanvas,
+                    col * CELL, row * CELL, CELL, CELL,
+                    0, 0, CELL, CELL
+                );
+                pctx.strokeStyle = "rgba(255, 248, 225, 0.45)";
+                pctx.lineWidth = 1;
+                pctx.strokeRect(0.5, 0.5, CELL - 1, CELL - 1);
+
+                const isEdge = row === 0 || row === GRID - 1 || col === 0 || col === GRID - 1;
+                pieces.push({
+                    id,
+                    col,
+                    row,
+                    isEdge,
+                    targetX: col * CELL,
+                    targetY: row * CELL,
+                    x: col * CELL,
+                    y: row * CELL,
+                    placed: false,
+                    thumb: pCanvas
+                });
+            }
+        }
+
+        function setTrayFilter(flt) {
+            trayFilter = flt;
+            ["fltAll", "fltEdges", "fltCenter"].forEach(id => {
+                document.getElementById(id).classList.remove("active");
+            });
+            const map = { all: "fltAll", edges: "fltEdges", center: "fltCenter" };
+            document.getElementById(map[flt]).classList.add("active");
+            renderTray();
+        }
+
+        function renderTray() {
+            const grid = document.getElementById("trayGrid");
+            grid.innerHTML = "";
+            const list = pieces.filter(p => {
+                if (p.placed) return false;
+                if (trayFilter === "edges") return p.isEdge;
+                if (trayFilter === "center") return !p.isEdge;
+                return true;
+            });
+
+            for (const p of list) {
+                const card = document.createElement("div");
+                card.className = "tray-piece";
+                card.title = `Pieza #${p.id + 1} (fila ${p.row + 1}, col ${p.col + 1})`;
+                const c = document.createElement("canvas");
+                c.width = CELL;
+                c.height = CELL;
+                c.getContext("2d").drawImage(p.thumb, 0, 0);
+                card.appendChild(c);
+
+                card.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    const rect = boardCanvas.getBoundingClientRect();
+                    const bx = rect.width > 0 ? ((e.clientX - rect.left) * (boardCanvas.width / rect.width)) : boardCanvas.width * 0.5;
+                    const by = rect.height > 0 ? ((e.clientY - rect.top) * (boardCanvas.height / rect.height)) : boardCanvas.height * 0.5;
+                    draggingPiece = p;
+                    dragFromTray = true;
+                    p.x = Math.max(0, Math.min(boardCanvas.width - CELL, bx - CELL / 2));
+                    p.y = Math.max(0, Math.min(boardCanvas.height - CELL, by - CELL / 2));
+                });
+
+                grid.appendChild(card);
+            }
+        }
+
+        function toggleGuide() {
+            showGuide = !showGuide;
+            setGuide(showGuide ? "Guía tenue activada sobre la cuadrícula de 10×10." : "Guía tenue oculta.");
+        }
+
+        function resetPuzzle100() {
+            placedCount = 0;
+            finished = false;
+            draggingPiece = null;
+            sparkles = [];
+            startTime = Date.now();
+            document.getElementById("finishCard").classList.remove("show");
+            document.getElementById("photoPreview").classList.remove("show");
+            buildPieces();
+            renderTray();
+            updateHud();
+            setGuide("¡Listo! Se barajaron de nuevo las 100 piezas.");
+        }
+
+        function spawnSnapSparkles(cx, cy) {
+            for (let i = 0; i < 8; i++) {
+                const ang = (Math.PI * 2 * i) / 8;
+                sparkles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(ang) * 1.6,
+                    vy: Math.sin(ang) * 1.6,
+                    life: 20
+                });
+            }
+        }
+
+        function getBoardPos(e) {
+            const rect = boardCanvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (boardCanvas.width / rect.width),
+                y: (e.clientY - rect.top) * (boardCanvas.height / rect.height)
+            };
+        }
+
+        boardCanvas.addEventListener("pointerdown", (e) => {
+            if (finished) return;
+            const pos = getBoardPos(e);
+
+            // Clic derecho en pieza colocada -> devolver a la bandeja
+            if (e.button === 2) {
+                for (const p of pieces) {
+                    if (p.placed && pos.x >= p.targetX && pos.x <= p.targetX + CELL && pos.y >= p.targetY && pos.y <= p.targetY + CELL) {
+                        p.placed = false;
+                        placedCount = Math.max(0, placedCount - 1);
+                        renderTray();
+                        updateHud();
+                        setGuide(`Devolviste la pieza #${p.id + 1} a la bandeja.`);
+                        return;
+                    }
+                }
+                return;
+            }
+
+            // Tomar pieza colocada para reubicar
+            for (const p of pieces) {
+                if (p.placed && pos.x >= p.targetX && pos.x <= p.targetX + CELL && pos.y >= p.targetY && pos.y <= p.targetY + CELL) {
+                    p.placed = false;
+                    placedCount = Math.max(0, placedCount - 1);
+                    p.x = pos.x - CELL / 2;
+                    p.y = pos.y - CELL / 2;
+                    draggingPiece = p;
+                    dragFromTray = false;
+                    renderTray();
+                    updateHud();
+                    return;
+                }
+            }
+        });
+
+        boardCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        window.addEventListener("pointermove", (e) => {
+            if (!draggingPiece) return;
+            const rect = boardCanvas.getBoundingClientRect();
+            if (rect.width === 0) return;
+            const x = (e.clientX - rect.left) * (boardCanvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (boardCanvas.height / rect.height);
+            draggingPiece.x = x - CELL / 2;
+            draggingPiece.y = y - CELL / 2;
+        });
+
+        window.addEventListener("pointerup", (e) => {
+            if (!draggingPiece) return;
+            const p = draggingPiece;
+            draggingPiece = null;
+
+            const rect = boardCanvas.getBoundingClientRect();
+            const insideBoard = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+            if (!insideBoard) {
+                renderTray();
+                return;
+            }
+
+            const centerX = p.x + CELL / 2;
+            const centerY = p.y + CELL / 2;
+            const snapCol = Math.floor(centerX / CELL);
+            const snapRow = Math.floor(centerY / CELL);
+
+            if (snapCol === p.col && snapRow === p.row) {
+                p.placed = true;
+                p.x = p.targetX;
+                p.y = p.targetY;
+                placedCount++;
+                spawnSnapSparkles(p.targetX + CELL / 2, p.targetY + CELL / 2);
+                renderTray();
+                updateHud();
+
+                if (placedCount === TOTAL_PIECES && !finished) {
+                    finished = true;
+                    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                    document.getElementById("finishSummary").textContent =
+                        `Completaste las 100 piezas del buhito y el zorrito en ${formatClock(elapsed)}.`;
+                    document.getElementById("finishCard").classList.add("show");
+                    setGuide("¡Completaste las 100 piezas! Puedes tomar y guardar una foto.");
+                }
+            } else {
+                renderTray();
+            }
+        });
+
+        function takePuzzlePhoto() {
+            const dataUrl = boardCanvas.toDataURL("image/png");
+            const imgEl = document.getElementById("photoImg");
+            imgEl.src = dataUrl;
+            document.getElementById("photoPreview").classList.add("show");
+
+            const link = document.createElement("a");
+            link.href = dataUrl;
+            link.download = "mi-rompecabezas-100-dia-16.png";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setGuide("¡Foto tomada y guardada! También quedó visible aquí abajo.");
+        }
+
+        function renderBoard() {
+            ctx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
+
+            if (showGuide && !finished) {
+                ctx.save();
+                ctx.globalAlpha = 0.22;
+                ctx.drawImage(sourceCanvas, 0, 0);
+                ctx.restore();
+            } else if (finished) {
+                ctx.drawImage(sourceCanvas, 0, 0);
+            }
+
+            // Cuadrícula 10x10
+            ctx.strokeStyle = "rgba(232, 213, 174, 0.28)";
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= GRID; i++) {
+                const pos = i * CELL;
+                ctx.beginPath();
+                ctx.moveTo(pos, 0); ctx.lineTo(pos, boardCanvas.height);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, pos); ctx.lineTo(boardCanvas.width, pos);
+                ctx.stroke();
+            }
+
+            // Piezas colocadas
+            for (const p of pieces) {
+                if (p.placed) {
+                    ctx.drawImage(p.thumb, p.targetX, p.targetY, CELL, CELL);
+                }
+            }
+
+            // Pieza arrastrada encima
+            if (draggingPiece) {
+                ctx.save();
+                ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+                ctx.shadowBlur = 10;
+                ctx.drawImage(draggingPiece.thumb, draggingPiece.x, draggingPiece.y, CELL, CELL);
+                ctx.strokeStyle = "#F7D36B";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(draggingPiece.x, draggingPiece.y, CELL, CELL);
+                ctx.restore();
+            }
+
+            // Destellos al encajar
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                const sp = sparkles[i];
+                sp.x += sp.vx;
+                sp.y += sp.vy;
+                sp.life--;
+                if (sp.life <= 0) {
+                    sparkles.splice(i, 1);
+                    continue;
+                }
+                ctx.fillStyle = `rgba(255, 232, 133, ${(sp.life / 20).toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, 2.6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            requestAnimationFrame(renderBoard);
+        }
+
+        const img = new Image();
+        img.onload = () => {
+            sctx.drawImage(img, 0, 0, sourceCanvas.width, sourceCanvas.height);
+            buildPieces();
+            renderTray();
+            updateHud();
+            renderBoard();
+        };
+        img.onerror = () => {
+            drawFallbackArt();
+            buildPieces();
+            renderTray();
+            updateHud();
+            renderBoard();
+        };
+
+        if (EMBEDDED_B64) {
+            img.src = "data:image/webp;base64," + EMBEDDED_B64;
+        } else {
+            img.src = "image_1.webp";
+        }
+        </script>
+        </body>
+        </html>
+        """.replace("__B64_IMAGE_1__", b64_image_1)
+
+        st.components.v1.html(html_dia16, height=980, scrolling=False)
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
