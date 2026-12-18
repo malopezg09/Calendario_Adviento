@@ -10648,6 +10648,589 @@ elif st.session_state.pantalla == "dia":
         """.replace("__B64_IMAGE_1__", b64_image_1)
 
         st.components.v1.html(html_dia16, height=720, scrolling=False)
+
+
+# =========================
+    # DÍA 17 - AVENTURA DE PUZLE EN LA CABAÑA (imagen_17)
+    # =========================
+    elif dia == 17:
+
+        import base64
+        from pathlib import Path
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 17: EL SECRETO DE LA CABAÑA
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Explora la cabaña, encuentra la llave escondida, abre el cofre y enciende la lámpara para iluminar todo el rincón.
+        </p>
+        """, unsafe_allow_html=True)
+
+        b64_imagen_17 = ""
+        mime_imagen_17 = "image/webp"
+        candidates = [
+            Path("imagen_17.webp"), Path("imagen_17.png"), Path("imagen_17.jpg"), Path("imagen_17"),
+            Path("static/imagen_17.webp"), Path("static/imagen_17.png"), Path("static/imagen_17.jpg"),
+            Path("assets/imagen_17.webp"), Path("assets/imagen_17.png"), Path("assets/imagen_17.jpg"),
+        ]
+        for cand in candidates:
+            if cand.exists() and cand.is_file():
+                b64_imagen_17 = base64.b64encode(cand.read_bytes()).decode("utf-8")
+                ext = cand.suffix.lower()
+                if ext == ".png":
+                    mime_imagen_17 = "image/png"
+                elif ext in (".jpg", ".jpeg"):
+                    mime_imagen_17 = "image/jpeg"
+                else:
+                    mime_imagen_17 = "image/webp"
+                break
+
+        html_dia17 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+            }
+
+            .wrap {
+                width: 100%;
+                max-width: 820px;
+                margin: 0 auto;
+                padding: 4px 6px 14px;
+            }
+
+            .hud {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                background: linear-gradient(145deg, #20392D, #142A21);
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                padding: 8px 14px;
+                margin-bottom: 8px;
+                font-size: 13px;
+                color: #E8D5AE;
+            }
+
+            .badge-17 {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 999px;
+                padding: 3px 11px;
+                font-size: 11.5px;
+                font-weight: bold;
+                letter-spacing: 0.4px;
+            }
+
+            .scene-frame {
+                position: relative;
+                border: 2.5px solid #C9A96A;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #12211A;
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+            }
+
+            #cabinCanvas {
+                display: block;
+                width: 100%;
+                height: auto;
+                cursor: pointer;
+            }
+
+            .inv-bar {
+                margin-top: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 8px;
+                background: linear-gradient(155deg, #1E362B, #13251D);
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 8px 12px;
+            }
+
+            .inv-slots {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .inv-label {
+                font-size: 12px;
+                color: #E8D5AE;
+                font-weight: bold;
+            }
+
+            .slot-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: #101E17;
+                border: 1px dashed #7D623B;
+                border-radius: 9px;
+                padding: 5px 10px;
+                font-size: 12px;
+                color: #A89F8D;
+                cursor: default;
+                transition: all 0.15s ease;
+            }
+
+            .slot-pill.unlocked {
+                border-style: solid;
+                border-color: #C9A96A;
+                color: #FFF6E0;
+                background: #1B3328;
+                cursor: pointer;
+            }
+
+            .slot-pill.selected {
+                background: #641E28;
+                border-color: #F7D36B;
+                box-shadow: 0 0 10px rgba(247, 211, 107, 0.45);
+            }
+
+            .btn-reset17 {
+                background: #20392D;
+                color: #F1E8D5;
+                border: 1.5px solid #C9A96A;
+                border-radius: 10px;
+                padding: 7px 12px;
+                font-family: Georgia, serif;
+                font-size: 12px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            .btn-reset17:hover {
+                background: #2F5342;
+            }
+
+            .clue-box {
+                margin-top: 8px;
+                background: #20392D;
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 8px 14px;
+                font-size: 13.5px;
+                line-height: 1.45;
+                color: #F1E8D5;
+            }
+
+            .win-card {
+                display: none;
+                margin-top: 10px;
+                background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
+                color: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 15px;
+                padding: 16px;
+                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+            }
+
+            .win-card.show {
+                display: block;
+            }
+
+            .win-card h3 {
+                margin: 2px 0 6px;
+                color: #641E28;
+                font-size: 19px;
+            }
+
+            .win-card p {
+                margin: 0;
+                color: #20392D;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="hud">
+                <span class="badge-17">DÍA 17 · CABAÑA DE INVIERNO</span>
+                <span id="hudPistas">Pistas resueltas: <b>0 / 3</b></span>
+                <span id="hudEstado">Estado: <b>Explorando</b></span>
+            </div>
+
+            <div class="scene-frame">
+                <canvas id="cabinCanvas" width="800" height="450"></canvas>
+            </div>
+
+            <div class="inv-bar">
+                <div class="inv-slots">
+                    <span class="inv-label">Objetos:</span>
+                    <button class="slot-pill" type="button" id="slotKey" onclick="selectItem('key')">
+                        🗝️ Llave antigua
+                    </button>
+                    <button class="slot-pill" type="button" id="slotGem" onclick="selectItem('gem')">
+                        ✨ Gema de luz
+                    </button>
+                </div>
+                <button class="btn-reset17" type="button" onclick="resetCabin()">
+                    ↻ Reiniciar escena
+                </button>
+            </div>
+
+            <div class="clue-box" id="clueBox">
+                Observa la repisa de la chimenea y la cabaña: algo brilla o se esconde entre los objetos. Haz clic para investigar.
+            </div>
+
+            <div class="win-card" id="winCard">
+                <h3>¡La cabaña ha vuelto a brillar!</h3>
+                <p>
+                    Resolviste las pistas, abriste el cofre y encendiste la lámpara de aceite. Todo el rincón invernal está iluminado y listo para continuar el calendario.
+                </p>
+            </div>
+        </div>
+
+        <script>
+        const B64_DATA = "__B64_IMAGEN_17__";
+        const MIME_TYPE = "__MIME_IMAGEN_17__";
+
+        const canvas = document.getElementById("cabinCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width;
+        const H = canvas.height;
+
+        // Zonas interactivas normalizadas (0..1) sobre la escena 16:9
+        const ZONES = {
+            vase:    { x: 0.45, y: 0.24, r: 0.065, label: "Jarrón en la repisa" },
+            chest:   { x: 0.56, y: 0.27, r: 0.075, label: "Cofre antiguo" },
+            lantern: { x: 0.68, y: 0.25, r: 0.065, label: "Lámpara de aceite" },
+            books:   { x: 0.79, y: 0.28, r: 0.070, label: "Libros atados" },
+            table:   { x: 0.41, y: 0.60, r: 0.070, label: "Mesita auxiliar" }
+        };
+
+        let bgImg = new Image();
+        let bgLoaded = false;
+
+        let hasKey = false;
+        let chestOpen = false;
+        let hasGem = false;
+        let lanternLit = false;
+        let selectedItem = null; // 'key' | 'gem' | null
+        let solvedSteps = 0;
+
+        let hoverZone = null;
+        let particles = [];
+        let pulse = 0;
+
+        function setClue(msg) {
+            document.getElementById("clueBox").textContent = msg;
+        }
+
+        function updateHud() {
+            solvedSteps = (hasKey ? 1 : 0) + (chestOpen ? 1 : 0) + (lanternLit ? 1 : 0);
+            document.getElementById("hudPistas").innerHTML = `Pistas resueltas: <b>${solvedSteps} / 3</b>`;
+            document.getElementById("hudEstado").innerHTML = lanternLit
+                ? `Estado: <b style="color:#F7D36B;">Iluminada</b>`
+                : `Estado: <b>Explorando</b>`;
+
+            const keyEl = document.getElementById("slotKey");
+            const gemEl = document.getElementById("slotGem");
+
+            keyEl.classList.toggle("unlocked", hasKey);
+            keyEl.classList.toggle("selected", selectedItem === "key");
+
+            gemEl.classList.toggle("unlocked", hasGem);
+            gemEl.classList.toggle("selected", selectedItem === "gem");
+        }
+
+        function selectItem(item) {
+            if (item === "key" && !hasKey) return;
+            if (item === "gem" && !hasGem) return;
+            if ((item === "key" && chestOpen) || (item === "gem" && lanternLit)) return;
+
+            selectedItem = (selectedItem === item) ? null : item;
+            updateHud();
+            if (selectedItem === "key") {
+                setClue("Seleccionaste la llave antigua. Haz clic sobre el cofre en la repisa para abrirlo.");
+            } else if (selectedItem === "gem") {
+                setClue("Seleccionaste la gema de luz. Haz clic sobre la lámpara de aceite para encenderla.");
+            } else {
+                setClue("Objeto deseleccionado. Sigue explorando la cabaña.");
+            }
+        }
+
+        function spawnBurst(nx, ny, count = 18) {
+            const cx = nx * W;
+            const cy = ny * H;
+            for (let i = 0; i < count; i++) {
+                const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+                const spd = 0.8 + Math.random() * 2.1;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 0.5,
+                    r: 2 + Math.random() * 2.5,
+                    alpha: 1,
+                    decay: 0.018 + Math.random() * 0.015
+                });
+            }
+        }
+
+        function seedAmbientDust() {
+            particles = [];
+            for (let i = 0; i < 28; i++) {
+                particles.push({
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: -0.15 - Math.random() * 0.25,
+                    r: 1.4 + Math.random() * 1.8,
+                    alpha: 0.25 + Math.random() * 0.45,
+                    decay: 0,
+                    ambient: true
+                });
+            }
+        }
+
+        function resetCabin() {
+            hasKey = false;
+            chestOpen = false;
+            hasGem = false;
+            lanternLit = false;
+            selectedItem = null;
+            solvedSteps = 0;
+            document.getElementById("winCard").classList.remove("show");
+            seedAmbientDust();
+            updateHud();
+            setClue("Escena reiniciada. Revisa el jarrón en la repisa para comenzar.");
+        }
+
+        function findZone(mx, my) {
+            const nx = mx / W;
+            const ny = my / H;
+            for (const [key, z] of Object.entries(ZONES)) {
+                const dx = (nx - z.x) * (W / H);
+                const dy = (ny - z.y);
+                if (Math.hypot(dx, dy) <= z.r) {
+                    return key;
+                }
+            }
+            return null;
+        }
+
+        canvas.addEventListener("pointermove", (e) => {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width) return;
+            const mx = (e.clientX - rect.left) * (W / rect.width);
+            const my = (e.clientY - rect.top) * (H / rect.height);
+            hoverZone = findZone(mx, my);
+            canvas.style.cursor = hoverZone ? "pointer" : "default";
+        });
+
+        canvas.addEventListener("pointerdown", (e) => {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width) return;
+            const mx = (e.clientX - rect.left) * (W / rect.width);
+            const my = (e.clientY - rect.top) * (H / rect.height);
+            const z = findZone(mx, my);
+            if (!z) return;
+
+            if (z === "vase") {
+                if (!hasKey) {
+                    hasKey = true;
+                    selectedItem = "key";
+                    spawnBurst(ZONES.vase.x, ZONES.vase.y, 16);
+                    updateHud();
+                    setClue("¡Encontraste una llave antigua escondida junto al jarrón! Haz clic en el cofre para abrirlo.");
+                } else if (!chestOpen) {
+                    setClue("Ya tomaste la llave de aquí. Úsala en el cofre de madera de la repisa.");
+                } else {
+                    setClue("El jarrón con ramas de pino sigue adornando la repisa.");
+                }
+            } else if (z === "chest") {
+                if (!chestOpen) {
+                    if (hasKey) {
+                        chestOpen = true;
+                        hasGem = true;
+                        selectedItem = "gem";
+                        spawnBurst(ZONES.chest.x, ZONES.chest.y, 22);
+                        updateHud();
+                        setClue("¡El cofre se abrió y reveló una gema de luz! Haz clic en la lámpara de aceite para encenderla.");
+                    } else {
+                        spawnBurst(ZONES.chest.x, ZONES.chest.y, 8);
+                        setClue("El cofre está cerrado con llave. Revisa bien la repisa.");
+                    }
+                } else {
+                    setClue("El cofre ya está abierto y entregó su gema de luz.");
+                }
+            } else if (z === "lantern") {
+                if (!lanternLit) {
+                    if (hasGem) {
+                        lanternLit = true;
+                        selectedItem = null;
+                        spawnBurst(ZONES.lantern.x, ZONES.lantern.y, 32);
+                        updateHud();
+                        document.getElementById("winCard").classList.add("show");
+                        setClue("¡La lámpara de aceite se encendió y bañó de luz dorada toda la cabaña!");
+                    } else {
+                        setClue("La lámpara de aceite está apagada. Falta la gema de luz del cofre.");
+                    }
+                } else {
+                    spawnBurst(ZONES.lantern.x, ZONES.lantern.y, 12);
+                    setClue("La lámpara brilla cálidamente iluminando toda la cabaña.");
+                }
+            } else if (z === "books") {
+                setClue("Una pila de libros atados con cordel. Guardan notas de invierno, pero la llave no está aquí.");
+            } else if (z === "table") {
+                setClue("En la mesita auxiliar reposa una taza tibia junto al sillón con manta verde y crema.");
+            }
+        });
+
+        function drawFallbackCabin() {
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, "#1E362B");
+            grad.addColorStop(1, "#2A180D");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#E8D5AE";
+            ctx.font = "20px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Guarda la ilustración como imagen_17", W / 2, H / 2);
+        }
+
+        function render() {
+            pulse += 0.04;
+            ctx.clearRect(0, 0, W, H);
+
+            if (bgLoaded) {
+                ctx.drawImage(bgImg, 0, 0, W, H);
+            } else {
+                drawFallbackCabin();
+            }
+
+            // Atmósfera inicial más tenue hasta encender la lámpara
+            if (!lanternLit) {
+                ctx.fillStyle = "rgba(9, 16, 20, 0.24)";
+                ctx.fillRect(0, 0, W, H);
+            } else {
+                const warmGlow = ctx.createRadialGradient(
+                    ZONES.lantern.x * W, ZONES.lantern.y * H, 15,
+                    W * 0.55, H * 0.45, W * 0.65
+                );
+                warmGlow.addColorStop(0, "rgba(255, 224, 130, 0.34)");
+                warmGlow.addColorStop(0.55, "rgba(245, 185, 90, 0.12)");
+                warmGlow.addColorStop(1, "rgba(255, 200, 110, 0)");
+                ctx.fillStyle = warmGlow;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            // Resplandor sutil al pasar el cursor sobre zonas interactivas
+            if (hoverZone && ZONES[hoverZone]) {
+                const z = ZONES[hoverZone];
+                const zx = z.x * W;
+                const zy = z.y * H;
+                const rad = z.r * W * (0.95 + Math.sin(pulse * 2) * 0.05);
+                const halo = ctx.createRadialGradient(zx, zy, 4, zx, zy, rad);
+                halo.addColorStop(0, "rgba(247, 211, 107, 0.36)");
+                halo.addColorStop(1, "rgba(247, 211, 107, 0)");
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(zx, zy, rad, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Indicador visual de cofre abierto o lámpara encendida
+            if (chestOpen) {
+                const cx = ZONES.chest.x * W;
+                const cy = ZONES.chest.y * H;
+                ctx.fillStyle = "rgba(247, 211, 107, 0.85)";
+                ctx.beginPath();
+                ctx.arc(cx, cy - 6, 5 + Math.sin(pulse * 3) * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (lanternLit) {
+                const lx = ZONES.lantern.x * W;
+                const ly = ZONES.lantern.y * H;
+                const flameR = 12 + Math.sin(pulse * 4) * 2.5;
+                const flameGrad = ctx.createRadialGradient(lx, ly, 1, lx, ly, flameR * 2.4);
+                flameGrad.addColorStop(0, "rgba(255, 250, 210, 0.95)");
+                flameGrad.addColorStop(0.45, "rgba(255, 196, 77, 0.55)");
+                flameGrad.addColorStop(1, "rgba(255, 170, 50, 0)");
+                ctx.fillStyle = flameGrad;
+                ctx.beginPath();
+                ctx.arc(lx, ly, flameR * 2.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Partículas ambientales y destellos
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+
+                if (pt.ambient) {
+                    if (pt.y < 0) pt.y = H;
+                    if (pt.x < 0) pt.x = W;
+                    if (pt.x > W) pt.x = 0;
+                    ctx.fillStyle = lanternLit
+                        ? `rgba(255, 232, 145, ${pt.alpha})`
+                        : `rgba(232, 213, 174, ${(pt.alpha * 0.6).toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    pt.alpha -= pt.decay;
+                    if (pt.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.fillStyle = `rgba(255, 226, 122, ${pt.alpha.toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            requestAnimationFrame(render);
+        }
+
+        seedAmbientDust();
+        updateHud();
+
+        bgImg.onload = () => {
+            bgLoaded = true;
+            render();
+        };
+        bgImg.onerror = () => {
+            bgLoaded = false;
+            render();
+        };
+
+        if (B64_DATA) {
+            bgImg.src = `data:${MIME_TYPE};base64,${B64_DATA}`;
+        } else {
+            bgImg.src = "imagen_17.webp";
+        }
+        render();
+        </script>
+        </body>
+        </html>
+        """.replace("__B64_IMAGEN_17__", b64_imagen_17).replace("__MIME_IMAGEN_17__", mime_imagen_17)
+
+        st.components.v1.html(html_dia17, height=660, scrolling=False)
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
