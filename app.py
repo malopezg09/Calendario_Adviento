@@ -10651,7 +10651,8 @@ elif st.session_state.pantalla == "dia":
 
 
 # =========================
-    # DÍA 17 - AVENTURA DE PUZLE EN LA CABAÑA (imagen_17)
+    # =========================
+    # DÍA 17 - ESCAPE ROOM EN LA CABAÑA CON PISTAS Y CERRADURA (imagen_17)
     # =========================
     elif dia == 17:
 
@@ -10660,10 +10661,10 @@ elif st.session_state.pantalla == "dia":
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 17: EL SECRETO DE LA CABAÑA
+            DÍA 17: EL ENIGMA DE LA CABAÑA
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Explora la cabaña, encuentra la llave escondida, abre el cofre y enciende la lámpara para iluminar todo el rincón.
+            Lee las pistas de la habitación, encuentra la llave, descifra la cerradura del cofre y enciende la lámpara.
         </p>
         """, unsafe_allow_html=True)
 
@@ -10750,6 +10751,74 @@ elif st.session_state.pantalla == "dia":
                 width: 100%;
                 height: auto;
                 cursor: pointer;
+            }
+
+            .lock-modal {
+                display: none;
+                margin-top: 8px;
+                background: linear-gradient(155deg, #241911, #18110C);
+                border: 2px solid #C9A96A;
+                border-radius: 13px;
+                padding: 12px 14px;
+            }
+
+            .lock-modal.show {
+                display: block;
+            }
+
+            .lock-title {
+                font-size: 13.5px;
+                color: #F7D36B;
+                font-weight: bold;
+                margin-bottom: 8px;
+            }
+
+            .dials-row {
+                display: flex;
+                justify-content: center;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 10px;
+            }
+
+            .dial-btn {
+                background: #20392D;
+                color: #FFF6E0;
+                border: 1.5px solid #C9A96A;
+                border-radius: 10px;
+                padding: 8px 14px;
+                font-family: Georgia, serif;
+                font-size: 14px;
+                font-weight: bold;
+                cursor: pointer;
+                min-width: 115px;
+            }
+
+            .dial-btn:hover {
+                background: #2F5342;
+            }
+
+            .lock-actions {
+                display: flex;
+                justify-content: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .btn-unlock {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1.5px solid #C9A96A;
+                border-radius: 9px;
+                padding: 7px 14px;
+                font-family: Georgia, serif;
+                font-size: 12.5px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            .btn-unlock:hover {
+                background: #842D38;
             }
 
             .inv-bar {
@@ -10865,18 +10934,31 @@ elif st.session_state.pantalla == "dia":
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="badge-17">DÍA 17 · CABAÑA DE INVIERNO</span>
-                <span id="hudPistas">Pistas resueltas: <b>0 / 3</b></span>
-                <span id="hudEstado">Estado: <b>Explorando</b></span>
+                <span class="badge-17">DÍA 17 · ENIGMA DE LA CABAÑA</span>
+                <span id="hudPistas">Retos resueltos: <b>0 / 4</b></span>
+                <span id="hudEstado">Estado: <b>Investigando</b></span>
             </div>
 
             <div class="scene-frame">
                 <canvas id="cabinCanvas" width="800" height="450"></canvas>
             </div>
 
+            <div class="lock-modal" id="lockModal">
+                <div class="lock-title">Cerradura del cofre — Elige los 3 símbolos en orden (1 → 2 → 3):</div>
+                <div class="dials-row">
+                    <button class="dial-btn" type="button" id="dial0" onclick="cycleDial(0)">1: ❄️ Nieve</button>
+                    <button class="dial-btn" type="button" id="dial1" onclick="cycleDial(1)">2: ❄️ Nieve</button>
+                    <button class="dial-btn" type="button" id="dial2" onclick="cycleDial(2)">3: ❄️ Nieve</button>
+                </div>
+                <div class="lock-actions">
+                    <button class="btn-unlock" type="button" onclick="tryUnlockChest()">Abrir cofre</button>
+                    <button class="btn-reset17" type="button" onclick="closeLockModal()">Cerrar panel</button>
+                </div>
+            </div>
+
             <div class="inv-bar">
                 <div class="inv-slots">
-                    <span class="inv-label">Objetos:</span>
+                    <span class="inv-label">Inventario:</span>
                     <button class="slot-pill" type="button" id="slotKey" onclick="selectItem('key')">
                         🗝️ Llave antigua
                     </button>
@@ -10885,18 +10967,18 @@ elif st.session_state.pantalla == "dia":
                     </button>
                 </div>
                 <button class="btn-reset17" type="button" onclick="resetCabin()">
-                    ↻ Reiniciar escena
+                    ↻ Reiniciar enigma
                 </button>
             </div>
 
             <div class="clue-box" id="clueBox">
-                Observa la repisa de la chimenea y la cabaña: algo brilla o se esconde entre los objetos. Haz clic para investigar.
+                Pista inicial: revisa los libros atados y la ventana nevada antes de buscar la llave.
             </div>
 
             <div class="win-card" id="winCard">
-                <h3>¡La cabaña ha vuelto a brillar!</h3>
+                <h3>¡Enigma resuelto en la cabaña!</h3>
                 <p>
-                    Resolviste las pistas, abriste el cofre y encendiste la lámpara de aceite. Todo el rincón invernal está iluminado y listo para continuar el calendario.
+                    Descifraste las notas, abriste la cerradura del cofre y encendiste la lámpara. La cabaña brilla cálida y lista para el siguiente día.
                 </p>
             </div>
         </div>
@@ -10910,25 +10992,38 @@ elif st.session_state.pantalla == "dia":
         const W = canvas.width;
         const H = canvas.height;
 
-        // Zonas interactivas normalizadas (0..1) sobre la escena 16:9
         const ZONES = {
-            vase:    { x: 0.45, y: 0.24, r: 0.065, label: "Jarrón en la repisa" },
-            chest:   { x: 0.56, y: 0.27, r: 0.075, label: "Cofre antiguo" },
-            lantern: { x: 0.68, y: 0.25, r: 0.065, label: "Lámpara de aceite" },
-            books:   { x: 0.79, y: 0.28, r: 0.070, label: "Libros atados" },
-            table:   { x: 0.41, y: 0.60, r: 0.070, label: "Mesita auxiliar" }
+            window:  { x: 0.16, y: 0.34, r: 0.11, label: "Ventana nevada" },
+            table:   { x: 0.41, y: 0.60, r: 0.07, label: "Mesita auxiliar" },
+            vase:    { x: 0.45, y: 0.24, r: 0.06, label: "Jarrón en la repisa" },
+            chest:   { x: 0.56, y: 0.27, r: 0.07, label: "Cofre antiguo" },
+            lantern: { x: 0.68, y: 0.25, r: 0.06, label: "Lámpara de aceite" },
+            books:   { x: 0.79, y: 0.28, r: 0.07, label: "Libros atados" },
+            hearth:  { x: 0.67, y: 0.68, r: 0.12, label: "Fuego de la chimenea" }
         };
+
+        const SYMBOLS = [
+            { id: "snow", label: "❄️ Nieve" },
+            { id: "pine", label: "🌲 Pino" },
+            { id: "fire", label: "🔥 Llama" },
+            { id: "star", label: "⭐ Estrella" }
+        ];
+
+        // Clave secreta: 1 = Nieve (ventana), 2 = Llama (chimenea), 3 = Pino (ramas/jarrón)
+        const SECRET_CODE = ["snow", "fire", "pine"];
 
         let bgImg = new Image();
         let bgLoaded = false;
 
+        let readBooks = false;
+        let movedVase = false;
         let hasKey = false;
         let chestOpen = false;
         let hasGem = false;
         let lanternLit = false;
-        let selectedItem = null; // 'key' | 'gem' | null
-        let solvedSteps = 0;
+        let selectedItem = null;
 
+        let dialIdx = [0, 0, 0];
         let hoverZone = null;
         let particles = [];
         let pulse = 0;
@@ -10938,20 +11033,48 @@ elif st.session_state.pantalla == "dia":
         }
 
         function updateHud() {
-            solvedSteps = (hasKey ? 1 : 0) + (chestOpen ? 1 : 0) + (lanternLit ? 1 : 0);
-            document.getElementById("hudPistas").innerHTML = `Pistas resueltas: <b>${solvedSteps} / 3</b>`;
+            const done = (readBooks ? 1 : 0) + (hasKey ? 1 : 0) + (chestOpen ? 1 : 0) + (lanternLit ? 1 : 0);
+            document.getElementById("hudPistas").innerHTML = `Retos resueltos: <b>${done} / 4</b>`;
             document.getElementById("hudEstado").innerHTML = lanternLit
                 ? `Estado: <b style="color:#F7D36B;">Iluminada</b>`
-                : `Estado: <b>Explorando</b>`;
+                : `Estado: <b>Investigando</b>`;
 
-            const keyEl = document.getElementById("slotKey");
-            const gemEl = document.getElementById("slotGem");
+            document.getElementById("slotKey").classList.toggle("unlocked", hasKey);
+            document.getElementById("slotKey").classList.toggle("selected", selectedItem === "key");
 
-            keyEl.classList.toggle("unlocked", hasKey);
-            keyEl.classList.toggle("selected", selectedItem === "key");
+            document.getElementById("slotGem").classList.toggle("unlocked", hasGem);
+            document.getElementById("slotGem").classList.toggle("selected", selectedItem === "gem");
 
-            gemEl.classList.toggle("unlocked", hasGem);
-            gemEl.classList.toggle("selected", selectedItem === "gem");
+            for (let i = 0; i < 3; i++) {
+                const sym = SYMBOLS[dialIdx[i]];
+                document.getElementById("dial" + i).textContent = `${i + 1}: ${sym.label}`;
+            }
+        }
+
+        function cycleDial(pos) {
+            dialIdx[pos] = (dialIdx[pos] + 1) % SYMBOLS.length;
+            updateHud();
+        }
+
+        function closeLockModal() {
+            document.getElementById("lockModal").classList.remove("show");
+        }
+
+        function tryUnlockChest() {
+            const current = [SYMBOLS[dialIdx[0]].id, SYMBOLS[dialIdx[1]].id, SYMBOLS[dialIdx[2]].id];
+            const ok = current[0] === SECRET_CODE[0] && current[1] === SECRET_CODE[1] && current[2] === SECRET_CODE[2];
+            if (ok) {
+                chestOpen = true;
+                hasGem = true;
+                selectedItem = "gem";
+                closeLockModal();
+                spawnBurst(ZONES.chest.x, ZONES.chest.y, 24);
+                updateHud();
+                setClue("¡Clic! La cerradura cedió y hallaste la gema de luz. Selecciónala y haz clic en la lámpara.");
+            } else {
+                spawnBurst(ZONES.chest.x, ZONES.chest.y, 8);
+                setClue("Esa combinación no abre el cofre. Revisa la ventana (1), la chimenea (2) y las ramas junto al jarrón (3).");
+            }
         }
 
         function selectItem(item) {
@@ -10962,28 +11085,25 @@ elif st.session_state.pantalla == "dia":
             selectedItem = (selectedItem === item) ? null : item;
             updateHud();
             if (selectedItem === "key") {
-                setClue("Seleccionaste la llave antigua. Haz clic sobre el cofre en la repisa para abrirlo.");
+                setClue("Llave lista. Haz clic en el cofre de la repisa para insertar la llave y ver la cerradura.");
             } else if (selectedItem === "gem") {
-                setClue("Seleccionaste la gema de luz. Haz clic sobre la lámpara de aceite para encenderla.");
-            } else {
-                setClue("Objeto deseleccionado. Sigue explorando la cabaña.");
+                setClue("Gema lista. Haz clic en la lámpara de aceite para colocarla y encenderla.");
             }
         }
 
-        function spawnBurst(nx, ny, count = 18) {
+        function spawnBurst(nx, ny, count = 16) {
             const cx = nx * W;
             const cy = ny * H;
             for (let i = 0; i < count; i++) {
                 const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-                const spd = 0.8 + Math.random() * 2.1;
+                const spd = 0.8 + Math.random() * 2.0;
                 particles.push({
-                    x: cx,
-                    y: cy,
+                    x: cx, y: cy,
                     vx: Math.cos(ang) * spd,
                     vy: Math.sin(ang) * spd - 0.5,
-                    r: 2 + Math.random() * 2.5,
+                    r: 2 + Math.random() * 2.4,
                     alpha: 1,
-                    decay: 0.018 + Math.random() * 0.015
+                    decay: 0.02 + Math.random() * 0.015
                 });
             }
         }
@@ -11005,16 +11125,19 @@ elif st.session_state.pantalla == "dia":
         }
 
         function resetCabin() {
+            readBooks = false;
+            movedVase = false;
             hasKey = false;
             chestOpen = false;
             hasGem = false;
             lanternLit = false;
             selectedItem = null;
-            solvedSteps = 0;
+            dialIdx = [0, 0, 0];
+            closeLockModal();
             document.getElementById("winCard").classList.remove("show");
             seedAmbientDust();
             updateHud();
-            setClue("Escena reiniciada. Revisa el jarrón en la repisa para comenzar.");
+            setClue("Enigma reiniciado. Empieza revisando los libros atados en la repisa.");
         }
 
         function findZone(mx, my) {
@@ -11047,54 +11170,54 @@ elif st.session_state.pantalla == "dia":
             const z = findZone(mx, my);
             if (!z) return;
 
-            if (z === "vase") {
-                if (!hasKey) {
+            if (z === "books") {
+                readBooks = true;
+                spawnBurst(ZONES.books.x, ZONES.books.y, 12);
+                updateHud();
+                setClue("Nota en los libros: 'La llave duerme tras el jarrón. Para el cofre: 1º lo que cae del cielo, 2º lo que arde, 3º la aguja verde'.");
+            } else if (z === "window") {
+                setClue("Por la ventana cae nieve suave. Símbolo #1 confirmado: ❄️ Nieve.");
+            } else if (z === "hearth") {
+                setClue("El fuego crepita en la chimenea. Símbolo #2 confirmado: 🔥 Llama.");
+            } else if (z === "table") {
+                setClue("En la mesita hay una taza tibia y un cajón cerrado sin cerradura. La llave está en la repisa.");
+            } else if (z === "vase") {
+                if (!movedVase) {
+                    movedVase = true;
+                    spawnBurst(ZONES.vase.x, ZONES.vase.y, 12);
+                    setClue("Moviste el jarrón (símbolo #3: 🌲 Pino). ¡Detrás asoma una llave antigua! Haz clic otra vez para tomarla.");
+                } else if (!hasKey) {
                     hasKey = true;
                     selectedItem = "key";
-                    spawnBurst(ZONES.vase.x, ZONES.vase.y, 16);
+                    spawnBurst(ZONES.vase.x, ZONES.vase.y, 18);
                     updateHud();
-                    setClue("¡Encontraste una llave antigua escondida junto al jarrón! Haz clic en el cofre para abrirlo.");
-                } else if (!chestOpen) {
-                    setClue("Ya tomaste la llave de aquí. Úsala en el cofre de madera de la repisa.");
+                    setClue("Tomaste la llave antigua. Selecciónala o haz clic en el cofre para probar la cerradura.");
                 } else {
-                    setClue("El jarrón con ramas de pino sigue adornando la repisa.");
+                    setClue("Ya tomaste la llave de detrás del jarrón.");
                 }
             } else if (z === "chest") {
-                if (!chestOpen) {
-                    if (hasKey) {
-                        chestOpen = true;
-                        hasGem = true;
-                        selectedItem = "gem";
-                        spawnBurst(ZONES.chest.x, ZONES.chest.y, 22);
-                        updateHud();
-                        setClue("¡El cofre se abrió y reveló una gema de luz! Haz clic en la lámpara de aceite para encenderla.");
-                    } else {
-                        spawnBurst(ZONES.chest.x, ZONES.chest.y, 8);
-                        setClue("El cofre está cerrado con llave. Revisa bien la repisa.");
-                    }
+                if (chestOpen) {
+                    setClue("El cofre ya está abierto.");
+                } else if (hasKey || selectedItem === "key") {
+                    document.getElementById("lockModal").classList.add("show");
+                    setClue("Insertaste la llave. Ajusta los 3 símbolos de la cerradura y pulsa 'Abrir cofre'.");
                 } else {
-                    setClue("El cofre ya está abierto y entregó su gema de luz.");
+                    setClue("El cofre tiene cerradura y necesitas encontrar la llave primero.");
                 }
             } else if (z === "lantern") {
-                if (!lanternLit) {
-                    if (hasGem) {
-                        lanternLit = true;
-                        selectedItem = null;
-                        spawnBurst(ZONES.lantern.x, ZONES.lantern.y, 32);
-                        updateHud();
-                        document.getElementById("winCard").classList.add("show");
-                        setClue("¡La lámpara de aceite se encendió y bañó de luz dorada toda la cabaña!");
-                    } else {
-                        setClue("La lámpara de aceite está apagada. Falta la gema de luz del cofre.");
-                    }
-                } else {
+                if (lanternLit) {
                     spawnBurst(ZONES.lantern.x, ZONES.lantern.y, 12);
-                    setClue("La lámpara brilla cálidamente iluminando toda la cabaña.");
+                    setClue("La lámpara de aceite mantiene iluminada toda la cabaña.");
+                } else if (hasGem || selectedItem === "gem") {
+                    lanternLit = true;
+                    selectedItem = null;
+                    spawnBurst(ZONES.lantern.x, ZONES.lantern.y, 34);
+                    updateHud();
+                    document.getElementById("winCard").classList.add("show");
+                    setClue("¡La gema encendió la lámpara y llenó de luz dorada toda la cabaña!");
+                } else {
+                    setClue("La lámpara necesita la gema de luz escondida dentro del cofre.");
                 }
-            } else if (z === "books") {
-                setClue("Una pila de libros atados con cordel. Guardan notas de invierno, pero la llave no está aquí.");
-            } else if (z === "table") {
-                setClue("En la mesita auxiliar reposa una taza tibia junto al sillón con manta verde y crema.");
             }
         });
 
@@ -11120,30 +11243,28 @@ elif st.session_state.pantalla == "dia":
                 drawFallbackCabin();
             }
 
-            // Atmósfera inicial más tenue hasta encender la lámpara
             if (!lanternLit) {
-                ctx.fillStyle = "rgba(9, 16, 20, 0.24)";
+                ctx.fillStyle = "rgba(8, 15, 19, 0.28)";
                 ctx.fillRect(0, 0, W, H);
             } else {
                 const warmGlow = ctx.createRadialGradient(
                     ZONES.lantern.x * W, ZONES.lantern.y * H, 15,
                     W * 0.55, H * 0.45, W * 0.65
                 );
-                warmGlow.addColorStop(0, "rgba(255, 224, 130, 0.34)");
+                warmGlow.addColorStop(0, "rgba(255, 224, 130, 0.35)");
                 warmGlow.addColorStop(0.55, "rgba(245, 185, 90, 0.12)");
                 warmGlow.addColorStop(1, "rgba(255, 200, 110, 0)");
                 ctx.fillStyle = warmGlow;
                 ctx.fillRect(0, 0, W, H);
             }
 
-            // Resplandor sutil al pasar el cursor sobre zonas interactivas
             if (hoverZone && ZONES[hoverZone]) {
                 const z = ZONES[hoverZone];
                 const zx = z.x * W;
                 const zy = z.y * H;
-                const rad = z.r * W * (0.95 + Math.sin(pulse * 2) * 0.05);
+                const rad = z.r * W * (0.92 + Math.sin(pulse * 2) * 0.05);
                 const halo = ctx.createRadialGradient(zx, zy, 4, zx, zy, rad);
-                halo.addColorStop(0, "rgba(247, 211, 107, 0.36)");
+                halo.addColorStop(0, "rgba(247, 211, 107, 0.34)");
                 halo.addColorStop(1, "rgba(247, 211, 107, 0)");
                 ctx.fillStyle = halo;
                 ctx.beginPath();
@@ -11151,20 +11272,19 @@ elif st.session_state.pantalla == "dia":
                 ctx.fill();
             }
 
-            // Indicador visual de cofre abierto o lámpara encendida
-            if (chestOpen) {
-                const cx = ZONES.chest.x * W;
-                const cy = ZONES.chest.y * H;
-                ctx.fillStyle = "rgba(247, 211, 107, 0.85)";
+            if (movedVase && !hasKey) {
+                const kx = (ZONES.vase.x + 0.03) * W;
+                const ky = (ZONES.vase.y + 0.02) * H;
+                ctx.fillStyle = "#F7D36B";
                 ctx.beginPath();
-                ctx.arc(cx, cy - 6, 5 + Math.sin(pulse * 3) * 1.5, 0, Math.PI * 2);
+                ctx.arc(kx, ky, 4.5 + Math.sin(pulse * 4) * 1.2, 0, Math.PI * 2);
                 ctx.fill();
             }
 
             if (lanternLit) {
                 const lx = ZONES.lantern.x * W;
                 const ly = ZONES.lantern.y * H;
-                const flameR = 12 + Math.sin(pulse * 4) * 2.5;
+                const flameR = 13 + Math.sin(pulse * 4) * 2.5;
                 const flameGrad = ctx.createRadialGradient(lx, ly, 1, lx, ly, flameR * 2.4);
                 flameGrad.addColorStop(0, "rgba(255, 250, 210, 0.95)");
                 flameGrad.addColorStop(0.45, "rgba(255, 196, 77, 0.55)");
@@ -11175,7 +11295,6 @@ elif st.session_state.pantalla == "dia":
                 ctx.fill();
             }
 
-            // Partículas ambientales y destellos
             for (let i = particles.length - 1; i >= 0; i--) {
                 const pt = particles[i];
                 pt.x += pt.vx;
@@ -11187,7 +11306,7 @@ elif st.session_state.pantalla == "dia":
                     if (pt.x > W) pt.x = 0;
                     ctx.fillStyle = lanternLit
                         ? `rgba(255, 232, 145, ${pt.alpha})`
-                        : `rgba(232, 213, 174, ${(pt.alpha * 0.6).toFixed(2)})`;
+                        : `rgba(232, 213, 174, ${(pt.alpha * 0.55).toFixed(2)})`;
                     ctx.beginPath();
                     ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
                     ctx.fill();
@@ -11230,7 +11349,7 @@ elif st.session_state.pantalla == "dia":
         </html>
         """.replace("__B64_IMAGEN_17__", b64_imagen_17).replace("__MIME_IMAGEN_17__", mime_imagen_17)
 
-        st.components.v1.html(html_dia17, height=660, scrolling=False)
+        st.components.v1.html(html_dia17, height=740, scrolling=False)
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
