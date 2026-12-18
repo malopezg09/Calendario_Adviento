@@ -310,7 +310,7 @@ elif st.session_state.pantalla == "calendario":
 
             fecha_dia = date(2026, 12, dia)
 
-            disponible = True
+            disponible = fecha_actual >= fecha_dia
 
             with columnas[columna]:
 
@@ -10978,7 +10978,7 @@ elif st.session_state.pantalla == "dia":
             <div class="win-card" id="winCard">
                 <h3>¡Enigma resuelto en la cabaña!</h3>
                 <p>
-                    Descifraste las notas, abriste la cerradura del cofre y encendiste la lámpara. La cabaña brilla cálida y lista para el siguiente día.
+                    Esoooo, amoooooooooor. WUWUWUWUWU Te amo, te amoo muchísimo.
                 </p>
             </div>
         </div>
