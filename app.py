@@ -11351,782 +11351,1001 @@ elif st.session_state.pantalla == "dia":
 
         st.components.v1.html(html_dia17, height=740, scrolling=False)
 
-# =========================
-    # =========================
-    # DÍA 18 - VITRAL REAL PIEZA POR PIEZA (imagen_18.jpg)
-    # =========================
-    elif dia == 18:
+# ==============================================================================
+# CIERRE DEL CALENDARIO DE ADVIENTO (DÍAS 18 - 20) · BLOQUE UNIFICADO PARA app.py
+# Requiere colocar este bloque dentro de tu flujo donde esté definida `dia` (18, 19 o 20).
+# ==============================================================================
 
-        import base64
-        from pathlib import Path
+if dia in (18, 19, 20):
+    import base64
+    import json
+    from pathlib import Path
 
-        st.markdown("""
-        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 18: EL VITRAL DE CEREZO
-        </h2>
-        <p style="text-align:center; color:#F1E8D5; line-height:1.65;">
-            Mi vida, hoy armamos tu vitral como lo hace un artesano: cada cristal ya cortado según su forma real, color por color, hasta que vuelva a brillar para ti.
-        </p>
-        """, unsafe_allow_html=True)
+    def _load_b64_asset(candidates, default_mime):
+        for cand in candidates:
+            p = Path(cand)
+            if p.exists() and p.is_file():
+                ext = p.suffix.lower()
+                mime = {
+                    ".png": "image/png",
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".webp": "image/webp",
+                    ".mp3": "audio/mpeg",
+                    ".wav": "audio/wav",
+                    ".ogg": "audio/ogg",
+                    ".m4a": "audio/mp4",
+                }.get(ext, default_mime)
+                return base64.b64encode(p.read_bytes()).decode("utf-8"), mime
+        return "", default_mime
 
-        b64_img18, mime_img18 = "", "image/jpeg"
-        for cand in [
-            Path("imagen_18.jpg"), Path("imagen_18.jpeg"), Path("imagen_18.webp"), Path("imagen_18.png"), Path("imagen_18"),
-            Path("static/imagen_18.jpg"), Path("assets/imagen_18.jpg"),
-        ]:
-            if cand.exists() and cand.is_file():
-                b64_img18 = base64.b64encode(cand.read_bytes()).decode("utf-8")
-                ext = cand.suffix.lower()
-                mime_img18 = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
-                break
+    img18_b64, img18_mime = _load_b64_asset([
+        "assets/endgame/imagen_18.jpg", "static/imagen_18.jpg", "imagen_18.jpg",
+        "imagen_18.jpeg", "imagen_18.webp", "imagen_18.png", "imagen_18",
+    ], "image/jpeg")
 
-        html_dia18 = r"""
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-            * { box-sizing: border-box; }
-            body {
-                margin: 0; background: transparent; color: #F1E8D5;
-                font-family: Georgia, serif; text-align: center; user-select: none;
-            }
-            .wrap { max-width: 900px; margin: 0 auto; padding: 6px 8px 28px; }
-            .hud {
-                display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-                background: linear-gradient(145deg, #20392D, #142A21);
-                border: 2px solid #C9A96A; border-radius: 12px; padding: 9px 14px; margin-bottom: 8px;
-                font-size: 13px; color: #E8D5AE;
-            }
-            .badge {
-                background: #641E28; color: #FFF6E0; border: 1px solid #C9A96A;
-                border-radius: 999px; padding: 3px 11px; font-size: 11.5px; font-weight: bold;
-            }
-            .frame {
-                border: 3px solid #C9A96A; border-radius: 16px; overflow: hidden;
-                background: #0B120E; box-shadow: 0 14px 30px rgba(0,0,0,0.55);
-            }
-            #vCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
-            .bar { margin-top: 8px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-            .btn {
-                background: #20392D; color: #F1E8D5; border: 1.5px solid #C9A96A;
-                border-radius: 10px; padding: 8px 14px; font-family: Georgia, serif;
-                font-size: 12.5px; font-weight: bold; cursor: pointer;
-            }
-            .btn:hover { background: #2F5342; }
-            .love-note {
-                display: none; margin-top: 12px;
-                background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
-                color: #20392D; border: 2px solid #C9A96A; border-radius: 15px;
-                padding: 18px 22px; text-align: left; line-height: 1.7;
-            }
-            .love-note.show { display: block; }
-            .love-note h3 { margin: 0 0 8px; color: #641E28; text-align: center; }
-        </style>
-        </head>
-        <body>
-        <div class="wrap">
-            <div class="hud">
-                <span class="badge" id="badge">VITRAL ARTESANAL</span>
-                <span id="hudCount">Cristales colocados: <b>0 / 0</b></span>
-                <span id="hudColor">Tono actual: <b>—</b></span>
-            </div>
-            <div class="frame"><canvas id="vCanvas" width="880" height="540"></canvas></div>
-            <div class="bar">
-                <button class="btn" type="button" onclick="highlightNext()">✨ Iluminar siguiente cristal</button>
-                <button class="btn" type="button" onclick="resetVitral()">↻ Reiniciar taller</button>
-            </div>
-            <div class="love-note" id="loveNote">
-                <h3>Nuestro vitral ya brilla, mi amor</h3>
-                <p>
-                    Armarlo contigo, cristal por cristal, me recordó lo mucho que vale la pena construir algo bonito con paciencia.
-                    Gracias por ser luz en mis días, por tu fuerza y por quedarte. Te amo con todo mi corazón.
-                </p>
-            </div>
+    img19_b64, img19_mime = _load_b64_asset([
+        "assets/endgame/imagen_19.jpg", "static/imagen_19.jpg", "imagen_19.jpg",
+        "imagen_19.webp", "imagen_19.png", "imagen_19",
+    ], "image/jpeg")
+
+    aud19_b64, aud19_mime = _load_b64_asset([
+        "assets/endgame/musica_19.mp3", "static/musica_19.mp3", "musica_19.mp3",
+        "musica_19.wav", "musica_19.ogg", "musica_19.m4a", "musica_19",
+    ], "audio/mpeg")
+
+    carta_dia_20 = (
+        "Amor, te amo con toda mi alma. Eres la persona mas fuerte y valiente que conozco. "
+        "Con un corazón muy valioso y real. Eres lo mejor que me ha pasado y se que este año "
+        "que viene será muy bonito porque te tengo en mi vida y no pienso alejarme de ti en "
+        "ningun momento. Te amo, nunca olvides eso. Cuentas conmigo en todo, cuando los días "
+        "se sientan pesados, yo estaré para ti. Confío enormemente en ti y estoy orgullosa "
+        "de lo que fuiste, eres y serás. Te amo."
+    )
+
+    payload = {
+        "dia": int(dia),
+        "img18": {"b64": img18_b64, "mime": img18_mime},
+        "img19": {"b64": img19_b64, "mime": img19_mime},
+        "aud19": {"b64": aud19_b64, "mime": aud19_mime, "title": "Headpats and Praise"},
+        "carta20": carta_dia_20,
+    }
+
+    endgame_html = r"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  :root {
+    --bg: #0b0f0d;
+    --panel: rgba(18, 27, 23, 0.92);
+    --line: rgba(212, 184, 122, 0.34);
+    --gold: #d4b87a;
+    --gold-soft: #efe1be;
+    --ink: #f3ede2;
+    --muted: #b8b0a2;
+    --accent: #7a2632;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 14px 16px 40px;
+  }
+  .editorial-head {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .eyebrow {
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .title {
+    margin: 0;
+    font-size: clamp(26px, 3.6vw, 38px);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--gold-soft);
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 72ch;
+  }
+  .surface {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(212, 184, 122, 0.16);
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .stepper { display: flex; flex-wrap: wrap; gap: 8px; }
+  .step-pill {
+    padding: 6px 12px;
+    border: 1px solid rgba(212, 184, 122, 0.25);
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 10.5px;
+  }
+  .step-pill.active {
+    border-color: var(--gold);
+    color: var(--gold-soft);
+    background: rgba(212, 184, 122, 0.12);
+  }
+  .step-pill.done {
+    border-color: rgba(154, 198, 172, 0.5);
+    color: #cfe5d7;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.85fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .viewport {
+    position: relative;
+    background: #070a08;
+    border: 1px solid rgba(212, 184, 122, 0.28);
+    border-radius: 4px;
+    overflow: hidden;
+    min-height: 480px;
+  }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; }
+  .controls-card {
+    border: 1px solid rgba(212, 184, 122, 0.22);
+    border-radius: 4px;
+    padding: 16px;
+    background: rgba(9, 14, 11, 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .field label {
+    display: block;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .field input[type="text"],
+  .field textarea,
+  .field select,
+  .field input[type="range"] {
+    width: 100%;
+    background: #0d1410;
+    color: var(--ink);
+    border: 1px solid rgba(212, 184, 122, 0.32);
+    border-radius: 3px;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 15px;
+  }
+  .field textarea { min-height: 82px; resize: vertical; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swatch {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid transparent; cursor: pointer; padding: 0;
+  }
+  .swatch.active { border-color: var(--gold-soft); box-shadow: 0 0 0 2px rgba(212,184,122,0.35); }
+  .btn {
+    appearance: none;
+    background: rgba(212, 184, 122, 0.12);
+    color: var(--gold-soft);
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { background: rgba(212, 184, 122, 0.22); }
+  .btn.primary { background: var(--accent); border-color: var(--gold); color: #fbf4e6; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .meter {
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #9a7b3e, #ebd297);
+    transition: width 0.25s ease;
+  }
+  .letter-panel {
+    margin-top: 18px;
+    padding: 24px 26px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #121814;
+    color: var(--ink);
+    line-height: 1.85;
+    font-size: 18px;
+    display: none;
+  }
+  .letter-panel.show { display: block; }
+  .letter-panel h3 {
+    margin: 0 0 10px;
+    font-weight: 500;
+    color: var(--gold-soft);
+    letter-spacing: 0.04em;
+  }
+  .warn {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 11.5px;
+    color: #e6c68a;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const PAYLOAD = __PAYLOAD_JSON__;
+
+function postHeight() {
+  const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) + 28;
+  window.parent.postMessage({ type: "streamlit:setFrameHeight", height: h }, "*");
+}
+
+function makeImg(asset) {
+  if (!asset || !asset.b64) return null;
+  const img = new Image();
+  img.src = `data:${asset.mime};base64,${asset.b64}`;
+  return img;
+}
+
+// ============================================================================
+// DÍA 18: VITRAL DE CEREZO (TALLER POR FASES CON MÁSCARAS DE ALTA RESOLUCIÓN)
+// ============================================================================
+function renderDay18(root) {
+  root.innerHTML = `
+    <div class="editorial-head">
+      <div class="eyebrow">Acto final · Día 18</div>
+      <h1 class="title">Vitral de cerezo en taller</h1>
+      <p class="subtitle">Para ti, amor: primero trazamos el corte sobre cada zona del vitral, luego asentamos los cristales en el plomo y al final sellamos la soldadura dorada hasta que la luz atraviese toda la rama.</p>
+    </div>
+    <div class="surface">
+      <div class="stage-bar">
+        <div class="stepper">
+          <span class="step-pill active" id="p1">01 · Corte</span>
+          <span class="step-pill" id="p2">02 · Asentado</span>
+          <span class="step-pill" id="p3">03 · Soldadura y luz</span>
         </div>
-        <script>
-        const B64 = "__B64_IMG18__", MIME = "__MIME_IMG18__";
-        const canvas = document.getElementById("vCanvas"), ctx = canvas.getContext("2d");
-        const W = canvas.width, H = canvas.height;
-
-        // Área del vitral centrada respetando proporción vertical de imagen_18.jpg
-        const BOARD = { x: 295, y: 18, w: 290, h: 420 };
-        const GW = 145, GH = 210; // rejilla interna de segmentación (rápida y precisa)
-
-        let img = new Image(), imgReady = false;
-        let pieces = [];
-        let dragging = null, dragDX = 0, dragDY = 0;
-        let hintId = -1, t = 0;
-
-        function classifyTone(r, g, b) {
-            if (r > 205 && g > 155 && b > 170) return { name: "Rosa cerezo", order: 1 };
-            if (g > r && g > b) return { name: "Hoja esmeralda", order: 2 };
-            if (r > 130 && b > 155 && g < 165) return { name: "Lila suave", order: 3 };
-            if (b > r + 15 && b > g) return { name: "Cielo azul", order: 4 };
-            return { name: "Rama y ámbar", order: 5 };
-        }
-
-        function buildPiecesFromImage() {
-            const off = document.createElement("canvas");
-            off.width = GW; off.height = GH;
-            const octx = off.getContext("2d");
-            octx.drawImage(img, 0, 0, GW, GH);
-            const data = octx.getImageData(0, 0, GW, GH).data;
-
-            // Máscara de bordes dorados / plomo oscuro
-            const isBorder = new Uint8Array(GW * GH);
-            for (let i = 0; i < GW * GH; i++) {
-                const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
-                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                const goldish = (r > 135 && g > 105 && b < 95 && Math.abs(r - g) < 65);
-                if (lum < 72 || goldish) isBorder[i] = 1;
-            }
-
-            // Flood-fill para extraer cada fragmento real del vitral
-            const visited = new Uint8Array(GW * GH);
-            const rawRegions = [];
-
-            for (let y = 2; y < GH - 2; y++) {
-                for (let x = 2; x < GW - 2; x++) {
-                    const start = y * GW + x;
-                    if (visited[start] || isBorder[start]) continue;
-
-                    const queue = [start];
-                    visited[start] = 1;
-                    const pixels = [];
-                    let minX = x, maxX = x, minY = y, maxY = y;
-                    let sumR = 0, sumG = 0, sumB = 0;
-
-                    for (let q = 0; q < queue.length; q++) {
-                        const idx = queue[q];
-                        const px = idx % GW, py = (idx - px) / GW;
-                        pixels.push(idx);
-                        if (px < minX) minX = px; if (px > maxX) maxX = px;
-                        if (py < minY) minY = py; if (py > maxY) maxY = py;
-                        sumR += data[idx * 4]; sumG += data[idx * 4 + 1]; sumB += data[idx * 4 + 2];
-
-                        const nbs = [idx - 1, idx + 1, idx - GW, idx + GW];
-                        for (const nb of nbs) {
-                            if (nb >= 0 && nb < GW * GH && !visited[nb] && !isBorder[nb]) {
-                                visited[nb] = 1;
-                                queue.push(nb);
-                            }
-                        }
-                    }
-
-                    if (pixels.length >= 28) {
-                        const n = pixels.length;
-                        const tone = classifyTone(sumR / n, sumG / n, sumB / n);
-                        rawRegions.push({ pixels, minX, maxX, minY, maxY, tone });
-                    }
-                }
-            }
-
-            // Ordenar por tono (color por color) y limitar a un set jugable limpio si hay muchísimos
-            rawRegions.sort((a, b) => a.tone.order - b.tone.order || a.minY - b.minY);
-            const chosen = rawRegions.slice(0, 24);
-
-            pieces = chosen.map((reg, idx) => {
-                const pw = (reg.maxX - reg.minX + 1) * (BOARD.w / GW);
-                const ph = (reg.maxY - reg.minY + 1) * (BOARD.h / GH);
-                const tx = BOARD.x + reg.minX * (BOARD.w / GW);
-                const ty = BOARD.y + reg.minY * (BOARD.h / GH);
-
-                const pCanvas = document.createElement("canvas");
-                pCanvas.width = Math.max(4, Math.ceil(pw));
-                pCanvas.height = Math.max(4, Math.ceil(ph));
-                const pctx = pCanvas.getContext("2d");
-
-                const pImg = pctx.createImageData(pCanvas.width, pCanvas.height);
-                const scaleX = GW / BOARD.w, scaleY = GH / BOARD.h;
-
-                // Dibujar imagen escalada y recortar con máscara exacta del flood-fill
-                const maskCanvas = document.createElement("canvas");
-                maskCanvas.width = pCanvas.width;
-                maskCanvas.height = pCanvas.height;
-                const mctx = maskCanvas.getContext("2d");
-                const mImg = mctx.createImageData(pCanvas.width, pCanvas.height);
-
-                for (const pxIdx of reg.pixels) {
-                    const gx = pxIdx % GW, gy = (pxIdx - gx) / GW;
-                    const lx0 = Math.floor((gx - reg.minX) * (BOARD.w / GW));
-                    const ly0 = Math.floor((gy - reg.minY) * (BOARD.h / GH));
-                    const cw = Math.ceil(BOARD.w / GW), ch = Math.ceil(BOARD.h / GH);
-                    for (let oy = 0; oy < ch; oy++) {
-                        for (let ox = 0; ox < cw; ox++) {
-                            const x = lx0 + ox, y = ly0 + oy;
-                            if (x >= 0 && x < pCanvas.width && y >= 0 && y < pCanvas.height) {
-                                const mi = (y * pCanvas.width + x) * 4;
-                                mImg.data[mi] = 255; mImg.data[mi + 1] = 255; mImg.data[mi + 2] = 255; mImg.data[mi + 3] = 255;
-                            }
-                        }
-                    }
-                }
-                void pImg;
-                mctx.putImageData(mImg, 0, 0);
-
-                pctx.drawImage(
-                    img,
-                    reg.minX * (img.width / GW),
-                    reg.minY * (img.height / GH),
-                    (reg.maxX - reg.minX + 1) * (img.width / GW),
-                    (reg.maxY - reg.minY + 1) * (img.height / GH),
-                    0, 0, pCanvas.width, pCanvas.height
-                );
-                pctx.globalCompositeOperation = "destination-in";
-                pctx.drawImage(maskCanvas, 0, 0);
-                pctx.globalCompositeOperation = "source-over";
-
-                const onLeft = idx % 2 === 0;
-                const slot = Math.floor(idx / 2);
-                const sx = onLeft ? 28 + (slot % 3) * 76 : BOARD.x + BOARD.w + 26 + (slot % 3) * 76;
-                const sy = 36 + Math.floor(slot / 3) * 96;
-
-                return {
-                    id: idx,
-                    name: reg.tone.name,
-                    order: reg.tone.order,
-                    tx, ty, w: pCanvas.width, h: pCanvas.height,
-                    x: sx, y: sy,
-                    canvas: pCanvas,
-                    placed: false
-                };
-            });
-
-            updateHUD();
-        }
-
-        function updateHUD() {
-            const total = pieces.length;
-            const placed = pieces.filter(p => p.placed).length;
-            document.getElementById("hudCount").innerHTML = `Cristales colocados: <b>${placed} / ${total}</b>`;
-            const next = pieces.find(p => !p.placed);
-            document.getElementById("hudColor").innerHTML = next ? `Tono actual: <b>${next.name}</b>` : `Tono actual: <b>¡Completo!</b>`;
-            if (total > 0 && placed === total) {
-                document.getElementById("loveNote").classList.add("show");
-                notifyParentHeight();
-            }
-        }
-
-        function highlightNext() {
-            const next = pieces.find(p => !p.placed);
-            if (next) hintId = next.id;
-        }
-
-        function resetVitral() {
-            document.getElementById("loveNote").classList.remove("show");
-            if (imgReady) buildPiecesFromImage();
-        }
-
-        function notifyParentHeight() {
-            const h = document.documentElement.scrollHeight + 24;
-            window.parent.postMessage({ type: "streamlit:setFrameHeight", height: h }, "*");
-        }
-
-        function getPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            return { x: (e.clientX - rect.left) * (W / rect.width), y: (e.clientY - rect.top) * (H / rect.height) };
-        }
-
-        canvas.addEventListener("pointerdown", (e) => {
-            const p = getPos(e);
-            for (let i = pieces.length - 1; i >= 0; i--) {
-                const pc = pieces[i];
-                if (pc.placed) continue;
-                if (p.x >= pc.x && p.x <= pc.x + pc.w && p.y >= pc.y && p.y <= pc.y + pc.h) {
-                    dragging = pc;
-                    dragDX = p.x - pc.x; dragDY = p.y - pc.y;
-                    pieces.splice(i, 1); pieces.push(pc);
-                    canvas.setPointerCapture(e.pointerId);
-                    break;
-                }
-            }
-        });
-
-        canvas.addEventListener("pointermove", (e) => {
-            if (!dragging) return;
-            const p = getPos(e);
-            dragging.x = p.x - dragDX; dragging.y = p.y - dragDY;
-        });
-
-        canvas.addEventListener("pointerup", () => {
-            if (!dragging) return;
-            if (Math.hypot(dragging.x - dragging.tx, dragging.y - dragging.ty) < 28) {
-                dragging.x = dragging.tx; dragging.y = dragging.ty; dragging.placed = true;
-                if (hintId === dragging.id) hintId = -1;
-                updateHUD();
-            }
-            dragging = null;
-        });
-
-        function render() {
-            t += 0.04;
-            ctx.clearRect(0, 0, W, H);
-
-            const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.65);
-            bg.addColorStop(0, "#1D352B"); bg.addColorStop(1, "#090F0C");
-            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-            // Guías del marco
-            ctx.fillStyle = "rgba(12, 20, 16, 0.85)";
-            ctx.fillRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
-            if (imgReady) {
-                ctx.save(); ctx.globalAlpha = 0.16;
-                ctx.drawImage(img, BOARD.x, BOARD.y, BOARD.w, BOARD.h);
-                ctx.restore();
-            }
-            ctx.strokeStyle = "#C9A96A"; ctx.lineWidth = 3;
-            ctx.strokeRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
-
-            // Bandejas laterales
-            ctx.fillStyle = "rgba(20, 36, 28, 0.55)";
-            ctx.fillRect(14, 18, 265, BOARD.h);
-            ctx.fillRect(BOARD.x + BOARD.w + 16, 18, 265, BOARD.h);
-
-            // Piezas colocadas primero, luego sueltas
-            for (const pc of pieces) {
-                if (!pc.placed) continue;
-                ctx.drawImage(pc.canvas, pc.x, pc.y);
-            }
-            for (const pc of pieces) {
-                if (pc.placed) continue;
-                if (pc.id === hintId) {
-                    ctx.save();
-                    ctx.strokeStyle = `rgba(255, 226, 130, ${(0.55 + Math.sin(t * 4) * 0.35).toFixed(2)})`;
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(pc.tx - 2, pc.ty - 2, pc.w + 4, pc.h + 4);
-                    ctx.restore();
-                }
-                ctx.drawImage(pc.canvas, pc.x, pc.y);
-                ctx.strokeStyle = "rgba(232, 213, 174, 0.45)";
-                ctx.lineWidth = 1;
-                ctx.strokeRect(pc.x, pc.y, pc.w, pc.h);
-            }
-
-            requestAnimationFrame(render);
-        }
-
-        img.onload = () => { imgReady = true; buildPiecesFromImage(); };
-        if (B64) img.src = `data:${MIME};base64,${B64}`;
-        render();
-        </script>
-        </body>
-        </html>
-        """.replace("__B64_IMG18__", b64_img18).replace("__MIME_IMG18__", mime_img18)
-
-        st.components.v1.html(html_dia18, height=920, scrolling=True)
-
-# =========================
-    # =========================
-    # DÍA 19 - CAJA MUSICAL (EJES, ENGRANAJES Y MANIVELA CON INERCIA)
-    # =========================
-    elif dia == 19:
-
-        import base64
-        from pathlib import Path
-
-        st.markdown("""
-        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 19: LA CAJA MUSICAL
-        </h2>
-        <p style="text-align:center; color:#F1E8D5; line-height:1.65;">
-            Amor, hoy armamos juntos la caja musical: lleva cada engranaje de la bandeja a su eje dorado y luego gira la manivela para escuchar <i>Headpats and Praise</i>.
-        </p>
-        """, unsafe_allow_html=True)
-
-        b64_img19, mime_img19 = "", "image/jpeg"
-        for cand in [
-            Path("imagen_19.jpg"), Path("imagen_19.webp"), Path("imagen_19.png"), Path("imagen_19"),
-            Path("static/imagen_19.jpg"), Path("assets/imagen_19.jpg"),
-        ]:
-            if cand.exists() and cand.is_file():
-                b64_img19 = base64.b64encode(cand.read_bytes()).decode("utf-8")
-                ext = cand.suffix.lower()
-                mime_img19 = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
-                break
-
-        b64_aud19, mime_aud19 = "", "audio/mpeg"
-        for cand in [
-            Path("musica_19.mp3"), Path("musica_19.wav"), Path("musica_19.ogg"), Path("musica_19.m4a"), Path("musica_19"),
-            Path("static/musica_19.mp3"), Path("assets/musica_19.mp3"),
-        ]:
-            if cand.exists() and cand.is_file():
-                b64_aud19 = base64.b64encode(cand.read_bytes()).decode("utf-8")
-                ext = cand.suffix.lower()
-                mime_aud19 = "audio/wav" if ext == ".wav" else ("audio/ogg" if ext == ".ogg" else ("audio/mp4" if ext == ".m4a" else "audio/mpeg"))
-                break
-
-        html_dia19 = r"""
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-            * { box-sizing: border-box; }
-            body { margin:0; background:transparent; color:#F1E8D5; font-family:Georgia,serif; text-align:center; user-select:none; }
-            .wrap { max-width:860px; margin:0 auto; padding:6px; }
-            .hud {
-                display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
-                background:linear-gradient(145deg,#20392D,#142A21); border:2px solid #C9A96A;
-                border-radius:12px; padding:9px 14px; margin-bottom:8px; font-size:13px; color:#E8D5AE;
-            }
-            .badge { background:#641E28; color:#FFF6E0; border:1px solid #C9A96A; border-radius:999px; padding:3px 11px; font-size:11.5px; font-weight:bold; }
-            .frame { border:3px solid #C9A96A; border-radius:16px; overflow:hidden; background:#140E0A; box-shadow:0 14px 30px rgba(0,0,0,0.55); }
-            #mCanvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
-            .love-note {
-                display:none; margin-top:10px; background:linear-gradient(155deg,#FFFDF7,#F5E8CE);
-                color:#20392D; border:2px solid #C9A96A; border-radius:15px; padding:16px;
-            }
-            .love-note.show { display:block; }
-            .love-note h3 { margin:0 0 6px; color:#641E28; }
-        </style>
-        </head>
-        <body>
-        <div class="wrap">
-            <div class="hud">
-                <span class="badge">DÍA 19 · CAJA MUSICAL</span>
-                <span id="hudGears">Engranajes en eje: <b>0 / 3</b></span>
-                <span id="hudVel">Cuerda: <b>0%</b></span>
-            </div>
-            <div class="frame"><canvas id="mCanvas" width="840" height="500"></canvas></div>
-            <audio id="audio19" loop></audio>
-            <div class="love-note" id="loveNote">
-                <h3>♪ Headpats and Praise ♪</h3>
-                <p>Qué bonito suena cuando lo armamos juntos. Ojalá esta melodía te abrace cada vez que te sientas cansado.</p>
-            </div>
+        <div id="d18Status">0 / 8 zonas listas</div>
+      </div>
+      <div class="grid-2">
+        <div class="viewport"><canvas id="c18" width="680" height="580"></canvas></div>
+        <div class="controls-card">
+          <div class="field">
+            <label>Avance de fase</label>
+            <div class="meter"><i id="m18"></i></div>
+          </div>
+          <p class="warn" id="d18Copy">Mantén pulsado y arrastra sobre cada zona marcada para cortar el vidrio siguiendo el trazado.</p>
+          <button class="btn primary" id="d18Next" disabled>Continuar a asentado</button>
+          <button class="btn" id="d18Reset">Reiniciar taller</button>
+          <p class="warn" id="d18AssetNote"></p>
         </div>
-        <script>
-        const B64_IMG="__B64_IMG19__", MIME_IMG="__MIME_IMG19__", B64_AUD="__B64_AUD19__", MIME_AUD="__MIME_AUD19__";
-        const canvas = document.getElementById("mCanvas"), ctx = canvas.getContext("2d");
-        const W = canvas.width, H = canvas.height;
-        const audio = document.getElementById("audio19");
-        if(B64_AUD) audio.src = `data:${MIME_AUD};base64,${B64_AUD}`;
+      </div>
+      <div class="letter-panel" id="d18Final">
+        <h3>La luz que dejaste entrar</h3>
+        <p>Terminar este vitral contigo me recuerda que lo más valioso no se arma a las prisas. Gracias por ser calma, por tu fuerza y por quedarte a mi lado.</p>
+      </div>
+    </div>
+  `;
 
-        let img = new Image(), imgReady = false;
+  const img = makeImg(PAYLOAD.img18);
+  const note = document.getElementById("d18AssetNote");
+  if (!img) note.textContent = "Sugerencia: coloca imagen_18.jpg en assets/endgame/ o junto a app.py para ver el vitral fotográfico completo.";
 
-        // 3 ejes en el interior de la caja y 3 engranajes en la bandeja inferior
-        const SLOTS = [
-            { x:260, y:245, r:40, teeth:12, dir:1 },
-            { x:345, y:245, r:32, teeth:10, dir:-1 },
-            { x:425, y:245, r:38, teeth:12, dir:1 }
-        ];
-        const GEARS = [
-            { id:0, x:180, y:425, r:40, teeth:12, mounted:-1, angle:0 },
-            { id:1, x:320, y:425, r:32, teeth:10, mounted:-1, angle:0 },
-            { id:2, x:460, y:425, r:38, teeth:12, mounted:-1, angle:0 }
-        ];
-        const CRANK = { x:695, y:320, r:66, angle:0, dragging:false, lastAngle:0 };
+  const canvas = document.getElementById("c18");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const frame = { x: 165, y: 24, w: 350, h: 532 };
 
-        let draggingGear = null, vel = 0, drumAngle = 0, charge = 0, noteIdx = 0, audioCtx = null;
-        const NOTES = [698.46, 880.00, 1046.50, 1174.66, 1046.50, 880.00, 783.99, 1318.51];
+  const ZONES = [
+    { id: 0, label: "Flor superior",    rx: 0.52, ry: 0.23, r: 58, cut: 0, placed: false, rot: 90,  px: 74,  py: 120, soldered: false },
+    { id: 1, label: "Pétalos superiores",rx: 0.30, ry: 0.16, r: 52, cut: 0, placed: false, rot: 180, px: 74,  py: 260, soldered: false },
+    { id: 2, label: "Flor izquierda",   rx: 0.36, ry: 0.38, r: 60, cut: 0, placed: false, rot: 270, px: 74,  py: 410, soldered: false },
+    { id: 3, label: "Rama y corteza",   rx: 0.34, ry: 0.67, r: 56, cut: 0, placed: false, rot: 90,  px: 606, py: 120, soldered: false },
+    { id: 4, label: "Flor central",     rx: 0.56, ry: 0.56, r: 56, cut: 0, placed: false, rot: 180, px: 606, py: 260, soldered: false },
+    { id: 5, label: "Flor inferior",    rx: 0.50, ry: 0.84, r: 58, cut: 0, placed: false, rot: 270, px: 606, py: 410, soldered: false },
+    { id: 6, label: "Brotes laterales", rx: 0.80, ry: 0.30, r: 48, cut: 0, placed: false, rot: 90,  px: 84,  py: 525, soldered: false },
+    { id: 7, label: "Hojas esmeralda",  rx: 0.76, ry: 0.66, r: 52, cut: 0, placed: false, rot: 180, px: 596, py: 525, soldered: false },
+  ];
 
-        function playSynth(freq){
-            if(B64_AUD && audio.src){ if(audio.paused) audio.play().catch(()=>{}); return; }
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if(!AC) return;
-            if(!audioCtx) audioCtx = new AC();
-            if(audioCtx.state === "suspended") audioCtx.resume();
-            const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-            osc.type = "sine"; osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.11, now+0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0007, now+0.65);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now+0.7);
+  let phase = 1, activeZone = null, dragging = null, glow = 0, t = 0;
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  }
+
+  function syncUI() {
+    const p1 = document.getElementById("p1"), p2 = document.getElementById("p2"), p3 = document.getElementById("p3");
+    p1.className = "step-pill " + (phase > 1 ? "done" : phase === 1 ? "active" : "");
+    p2.className = "step-pill " + (phase > 2 ? "done" : phase === 2 ? "active" : "");
+    p3.className = "step-pill " + (phase === 3 ? "active" : "");
+
+    const next = document.getElementById("d18Next");
+    const copy = document.getElementById("d18Copy");
+    const meter = document.getElementById("m18");
+    const status = document.getElementById("d18Status");
+
+    if (phase === 1) {
+      const val = ZONES.reduce((a, z) => a + Math.min(1, z.cut), 0);
+      meter.style.width = `${(val / ZONES.length) * 100}%`;
+      status.textContent = `Corte: ${val.toFixed(1)} / ${ZONES.length}`;
+      copy.textContent = "Arrastra con el puntero sobre cada zona marcada para cortar el vidrio con precisión.";
+      next.disabled = val < ZONES.length - 0.05;
+      next.textContent = "Continuar a asentado";
+    } else if (phase === 2) {
+      const val = ZONES.filter(z => z.placed).length;
+      meter.style.width = `${(val / ZONES.length) * 100}%`;
+      status.textContent = `Asentado: ${val} / ${ZONES.length}`;
+      copy.textContent = "Arrastra cada cristal a su hueco; haz clic derecho o doble clic sobre una pieza para girarla hasta 0°.";
+      next.disabled = val < ZONES.length;
+      next.textContent = "Continuar a soldadura";
+    } else {
+      const val = ZONES.filter(z => z.soldered).length;
+      meter.style.width = `${(val / ZONES.length) * 100}%`;
+      status.textContent = `Soldadura: ${val} / ${ZONES.length}`;
+      copy.textContent = "Pasa o haz clic sobre las juntas doradas para fundir el estaño y encender la retroiluminación.";
+      next.disabled = true;
+      next.textContent = "Taller completado";
+      if (val === ZONES.length) {
+        document.getElementById("d18Final").classList.add("show");
+        postHeight();
+      }
+    }
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    const p = pos(e);
+    if (phase === 1) {
+      activeZone = ZONES.find(z => Math.hypot(p.x - (frame.x + frame.w * z.rx), p.y - (frame.y + frame.h * z.ry)) <= z.r + 14) || null;
+    } else if (phase === 2) {
+      for (let i = ZONES.length - 1; i >= 0; i--) {
+        const z = ZONES[i];
+        if (z.placed) continue;
+        if (Math.hypot(p.x - z.px, p.y - z.py) <= z.r + 14) {
+          dragging = z;
+          canvas.setPointerCapture(e.pointerId);
+          return;
         }
-
-        function allMounted(){ return GEARS.every(g => g.mounted !== -1); }
-
-        function updateHUD(){
-            const m = GEARS.filter(g=>g.mounted!==-1).length;
-            document.getElementById("hudGears").innerHTML = `Engranajes en eje: <b>${m} / 3</b>`;
-            document.getElementById("hudVel").innerHTML = `Cuerda: <b>${Math.min(100, Math.round(charge))}%</b>`;
+      }
+    } else if (phase === 3) {
+      for (const z of ZONES) {
+        const tx = frame.x + frame.w * z.rx, ty = frame.y + frame.h * z.ry;
+        if (!z.soldered && Math.hypot(p.x - tx, p.y - ty) <= z.r + 16) {
+          z.soldered = true;
+          syncUI();
+          return;
         }
+      }
+    }
+  });
 
-        function getPos(e){
-            const rect = canvas.getBoundingClientRect();
-            return { x:(e.clientX-rect.left)*(W/rect.width), y:(e.clientY-rect.top)*(H/rect.height) };
+  canvas.addEventListener("dblclick", (e) => {
+    if (phase !== 2) return;
+    const p = pos(e);
+    const z = ZONES.find(o => !o.placed && Math.hypot(p.x - o.px, p.y - o.py) <= o.r + 14);
+    if (z) {
+      z.rot = (z.rot + 90) % 360;
+      const tx = frame.x + frame.w * z.rx, ty = frame.y + frame.h * z.ry;
+      if (Math.hypot(z.px - tx, z.py - ty) < 36 && z.rot === 0) { z.px = tx; z.py = ty; z.placed = true; }
+      syncUI();
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const p = pos(e);
+    if (phase === 1 && e.buttons) {
+      for (const z of ZONES) {
+        const tx = frame.x + frame.w * z.rx, ty = frame.y + frame.h * z.ry;
+        if (Math.hypot(p.x - tx, p.y - ty) <= z.r + 14) {
+          z.cut = Math.min(1, z.cut + 0.08);
+          syncUI();
         }
+      }
+    } else if (phase === 2 && dragging) {
+      dragging.px = p.x; dragging.py = p.y;
+      const tx = frame.x + frame.w * dragging.rx, ty = frame.y + frame.h * dragging.ry;
+      if (Math.hypot(dragging.px - tx, dragging.py - ty) < 36 && dragging.rot === 0) {
+        dragging.px = tx; dragging.py = ty; dragging.placed = true; dragging = null;
+      }
+      syncUI();
+    }
+  });
 
-        canvas.addEventListener("pointerdown", (e)=>{
-            const p = getPos(e);
-            for(let i=GEARS.length-1;i>=0;i--){
-                const g = GEARS[i];
-                if(Math.hypot(p.x-g.x, p.y-g.y) <= g.r+12){
-                    draggingGear = g; g.mounted = -1;
-                    canvas.setPointerCapture(e.pointerId); updateHUD(); return;
-                }
-            }
-            if(allMounted() && Math.hypot(p.x-CRANK.x, p.y-CRANK.y) <= CRANK.r+28){
-                CRANK.dragging = true;
-                CRANK.lastAngle = Math.atan2(p.y-CRANK.y, p.x-CRANK.x);
-                canvas.setPointerCapture(e.pointerId);
-            }
-        });
+  canvas.addEventListener("pointerup", () => { dragging = null; activeZone = null; });
 
-        canvas.addEventListener("pointermove", (e)=>{
-            const p = getPos(e);
-            if(draggingGear){ draggingGear.x = p.x; draggingGear.y = p.y; return; }
-            if(CRANK.dragging){
-                const ang = Math.atan2(p.y-CRANK.y, p.x-CRANK.x);
-                let d = ang - CRANK.lastAngle;
-                if(d>Math.PI) d-=Math.PI*2; if(d<-Math.PI) d+=Math.PI*2;
-                CRANK.lastAngle = ang;
-                vel = d * 1.45;
-                CRANK.angle += d;
-                charge = Math.min(100, charge + Math.abs(d)*4.5);
-                if(charge >= 100) document.getElementById("loveNote").classList.add("show");
-                updateHUD();
-            }
-        });
+  document.getElementById("d18Next").addEventListener("click", () => {
+    if (phase === 1) phase = 2;
+    else if (phase === 2) phase = 3;
+    syncUI();
+  });
 
-        canvas.addEventListener("pointerup", ()=>{
-            if(draggingGear){
-                for(let i=0;i<SLOTS.length;i++){
-                    const s = SLOTS[i];
-                    if(Math.hypot(draggingGear.x-s.x, draggingGear.y-s.y) < 42 && !GEARS.some(o=>o.mounted===i)){
-                        draggingGear.x = s.x; draggingGear.y = s.y; draggingGear.mounted = i; break;
-                    }
-                }
-                draggingGear = null; updateHUD();
-            }
-            CRANK.dragging = false;
-        });
+  document.getElementById("d18Reset").addEventListener("click", () => {
+    phase = 1; glow = 0;
+    document.getElementById("d18Final").classList.remove("show");
+    ZONES.forEach((z, idx) => {
+      z.cut = 0; z.placed = false; z.soldered = false;
+      z.rot = [90, 180, 270][idx % 3];
+      z.px = idx < 3 ? 74 : (idx < 6 ? 606 : (idx === 6 ? 84 : 596));
+      z.py = [120, 260, 410, 120, 260, 410, 525, 525][idx];
+    });
+    syncUI(); postHeight();
+  });
 
-        function drawGear(x,y,r,teeth,angle,active){
-            ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
-            ctx.fillStyle = active ? "#D8AE58" : "#4A3726";
-            ctx.strokeStyle = active ? "#FFF0C4" : "#9E804B";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            for(let i=0;i<teeth;i++){
-                const a0=(i/teeth)*Math.PI*2, a1=a0+(Math.PI/teeth)*0.55, a2=a0+(Math.PI/teeth);
-                const rOut=r+7, rIn=r-3;
-                if(i===0) ctx.moveTo(Math.cos(a0)*rIn, Math.sin(a0)*rIn);
-                ctx.lineTo(Math.cos(a0)*rOut, Math.sin(a0)*rOut);
-                ctx.lineTo(Math.cos(a1)*rOut, Math.sin(a1)*rOut);
-                ctx.lineTo(Math.cos(a1)*rIn, Math.sin(a1)*rIn);
-                ctx.lineTo(Math.cos(a2)*rIn, Math.sin(a2)*rIn);
-            }
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle="#24160E"; ctx.beginPath(); ctx.arc(0,0,r*0.33,0,Math.PI*2); ctx.fill();
-            ctx.restore();
+  function drawGlassClip(z, cx, cy, rot, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((rot * Math.PI) / 180);
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.arc(0, 0, z.r, 0, Math.PI * 2);
+    ctx.clip();
+    if (img && img.complete && img.naturalWidth) {
+      const sx = (z.rx - z.r / frame.w) * img.naturalWidth;
+      const sy = (z.ry - z.r / frame.h) * img.naturalHeight;
+      const sw = (z.r * 2 / frame.w) * img.naturalWidth;
+      const sh = (z.r * 2 / frame.h) * img.naturalHeight;
+      ctx.drawImage(img, sx, sy, sw, sh, -z.r, -z.r, z.r * 2, z.r * 2);
+    } else {
+      ctx.fillStyle = "#5c3b4c";
+      ctx.fillRect(-z.r, -z.r, z.r * 2, z.r * 2);
+    }
+    ctx.restore();
+  }
+
+  function loop() {
+    t += 0.03;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#080c0a";
+    ctx.fillRect(0, 0, W, H);
+
+    // Mesa de trabajo
+    ctx.fillStyle = "#121a16";
+    ctx.fillRect(frame.x - 10, frame.y - 10, frame.w + 20, frame.h + 20);
+    if (img && img.complete && img.naturalWidth) {
+      ctx.save();
+      ctx.globalAlpha = phase === 3 ? 0.92 : 0.16;
+      ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h);
+      ctx.restore();
+    }
+    ctx.strokeStyle = "rgba(212, 184, 122, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(frame.x, frame.y, frame.w, frame.h);
+
+    for (const z of ZONES) {
+      const tx = frame.x + frame.w * z.rx, ty = frame.y + frame.h * z.ry;
+      if (phase === 1) {
+        ctx.strokeStyle = z.cut >= 0.98 ? "#ebd297" : "rgba(235, 210, 151, 0.45)";
+        ctx.setLineDash(z.cut >= 0.98 ? [] : [6, 5]);
+        ctx.beginPath(); ctx.arc(tx, ty, z.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        if (z.cut > 0) drawGlassClip(z, tx, ty, 0, 0.25 + z.cut * 0.55);
+      } else if (phase === 2) {
+        if (z.placed) {
+          drawGlassClip(z, tx, ty, 0, 1);
+        } else {
+          ctx.strokeStyle = "rgba(212, 184, 122, 0.28)";
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath(); ctx.arc(tx, ty, z.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          drawGlassClip(z, z.px, z.py, z.rot, 0.96);
+          ctx.strokeStyle = "#d4b87a";
+          ctx.beginPath(); ctx.arc(z.px, z.py, z.r, 0, Math.PI * 2); ctx.stroke();
         }
+      } else {
+        drawGlassClip(z, tx, ty, 0, 1);
+        ctx.strokeStyle = z.soldered ? "#f5df9e" : `rgba(245, 223, 158, ${0.4 + Math.sin(t * 4) * 0.3})`;
+        ctx.lineWidth = z.soldered ? 3 : 2;
+        ctx.beginPath(); ctx.arc(tx, ty, z.r, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
 
-        function render(){
-            ctx.clearRect(0,0,W,H);
-            if(imgReady) ctx.drawImage(img, 0, 0, W, H);
-            else {
-                const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#2B1C12"); g.addColorStop(1,"#13221A");
-                ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-            }
+    if (phase === 3 && ZONES.every(z => z.soldered)) {
+      glow = Math.min(1, glow + 0.015);
+      const g = ctx.createRadialGradient(W * 0.5, H * 0.48, 20, W * 0.5, H * 0.48, 360);
+      g.addColorStop(0, `rgba(255, 232, 175, ${0.26 * glow})`);
+      g.addColorStop(1, "rgba(255, 200, 120, 0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    requestAnimationFrame(loop);
+  }
 
-            // Caja abierta con cilindro de latón superior
-            ctx.fillStyle="rgba(20,13,9,0.78)"; ctx.fillRect(120,46,440,285);
-            ctx.strokeStyle="#C9A96A"; ctx.lineWidth=3; ctx.strokeRect(120,46,440,285);
+  syncUI();
+  loop();
+  postHeight();
+}
 
-            const cyl=ctx.createLinearGradient(0,75,0,175);
-            cyl.addColorStop(0,"#7A5A1E"); cyl.addColorStop(0.5,"#F3D58D"); cyl.addColorStop(1,"#5C4214");
-            ctx.fillStyle=cyl; ctx.fillRect(160,78,360,92);
-
-            // Ejes huecos
-            SLOTS.forEach(s=>{
-                ctx.strokeStyle="rgba(247,211,107,0.55)"; ctx.setLineDash([5,5]);
-                ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
-            });
-
-            // Física de inercia
-            if(allMounted()){
-                drumAngle += vel;
-                GEARS.forEach(g=>{ if(g.mounted!==-1) g.angle += vel * SLOTS[g.mounted].dir; });
-                if(Math.abs(vel) > 0.025 && Math.abs(drumAngle) % 0.85 < Math.abs(vel)*1.1){
-                    playSynth(NOTES[noteIdx % NOTES.length]); noteIdx++;
-                }
-                if(B64_AUD && Math.abs(vel) < 0.015 && !audio.paused) audio.pause();
-            }
-            vel *= 0.965;
-
-            // Bandeja de engranajes
-            ctx.fillStyle="rgba(18,30,24,0.88)"; ctx.fillRect(90,368,480,112);
-            ctx.strokeStyle="#C9A96A"; ctx.lineWidth=2; ctx.strokeRect(90,368,480,112);
-
-            GEARS.forEach(g=>drawGear(g.x,g.y,g.r,g.teeth,g.angle,g.mounted!==-1));
-
-            // Manivela con inercia
-            ctx.save(); ctx.translate(CRANK.x, CRANK.y);
-            ctx.strokeStyle = allMounted() ? "#F7D36B" : "#7B6A4C"; ctx.lineWidth=3;
-            ctx.beginPath(); ctx.arc(0,0,CRANK.r,0,Math.PI*2); ctx.stroke();
-            ctx.rotate(CRANK.angle);
-            ctx.strokeStyle="#EBC878"; ctx.lineWidth=9;
-            ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(CRANK.r-10,0); ctx.stroke();
-            ctx.fillStyle="#641E28"; ctx.beginPath(); ctx.arc(CRANK.r-10,0,14,0,Math.PI*2); ctx.fill();
-            ctx.restore();
-
-            requestAnimationFrame(render);
-        }
-
-        img.onload=()=>{ imgReady=true; };
-        if(B64_IMG) img.src=`data:${MIME_IMG};base64,${B64_IMG}`;
-        updateHUD(); render();
-        </script>
-        </body>
-        </html>
-        """.replace("__B64_IMG19__", b64_img19).replace("__MIME_IMG19__", mime_img19).replace("__B64_AUD19__", b64_aud19).replace("__MIME_AUD19__", mime_aud19)
-
-        st.components.v1.html(html_dia19, height=650, scrolling=False)
-    
-
-# =========================
-    # DÍA 20 - RITUAL DE LINTERNAS (4 PASOS + CARTA GUARDADA)
-    # =========================
-    elif dia == 20:
-
-        st.markdown("""
-        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 20: NUESTRAS LINTERNAS EN EL CIELO
-        </h2>
-        <p style="text-align:center; color:#F1E8D5; line-height:1.65;">
-            Prepara tu linterna con calma, enciende su llama y déjala subir: allá arriba ya te espera la mía con todo lo que siento por ti.
-        </p>
-        """, unsafe_allow_html=True)
-
-        html_dia20 = r"""
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-            * { box-sizing: border-box; }
-            body { margin:0; background:transparent; color:#F1E8D5; font-family:Georgia,serif; text-align:center; user-select:none; }
-            .wrap { max-width:860px; margin:0 auto; padding:6px; }
-            .frame { border:3px solid #C9A96A; border-radius:16px; overflow:hidden; background:#050B14; box-shadow:0 14px 30px rgba(0,0,0,0.6); }
-            #lCanvas { display:block; width:100%; height:auto; cursor:pointer; }
-            .panel {
-                margin-top:8px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;
-                background:linear-gradient(155deg,#1E362B,#13251D); border:1.5px solid #C9A96A; border-radius:12px; padding:10px 12px;
-            }
-            .panel input, .panel select {
-                background:#101E17; color:#FFF6E0; border:1.5px solid #C9A96A; border-radius:8px; padding:7px 10px; font-family:Georgia,serif; font-size:13px;
-            }
-            .btn {
-                background:#641E28; color:#FFF6E0; border:1.5px solid #F7D36B; border-radius:10px;
-                padding:8px 15px; font-family:Georgia,serif; font-size:13px; font-weight:bold; cursor:pointer;
-            }
-            .letter-box {
-                display:none; margin-top:10px; text-align:left; line-height:1.75;
-                background:linear-gradient(160deg,#FFFDF7,#F5E8CE); color:#20392D;
-                border:2px solid #C9A96A; border-radius:16px; padding:18px 22px; font-size:14.5px;
-            }
-            .letter-box.show { display:block; }
-            .letter-box h3 { margin:0 0 8px; color:#641E28; text-align:center; }
-        </style>
-        </head>
-        <body>
-        <div class="wrap">
-            <div class="frame"><canvas id="lCanvas" width="840" height="470"></canvas></div>
-            <div class="panel">
-                <select id="colorSel">
-                    <option value="#E5B85B">Dorado cálido</option>
-                    <option value="#E89DB1">Rosa cerezo</option>
-                    <option value="#641E28">Borgoña</option>
-                    <option value="#F4E8CE">Crema</option>
-                </select>
-                <input id="wishInp" type="text" maxlength="90" placeholder="Escribe tu deseo para este año..." style="width:260px;" />
-                <button class="btn" id="stepBtn" type="button" onclick="nextRitualStep()">1. Sellar deseo</button>
-            </div>
-            <div class="letter-box" id="letterBox">
-                <h3>Mi linterna para ti</h3>
-                <p id="savedLetterText"></p>
-            </div>
+// ============================================================================
+// DÍA 19: CAJA MUSICAL (ACOPLE DE EJES + MANIVELA CON INERCIA + AUDIO REAL)
+// ============================================================================
+function renderDay19(root) {
+  root.innerHTML = `
+    <div class="editorial-head">
+      <div class="eyebrow">Acto final · Día 19</div>
+      <h1 class="title">Caja musical · Headpats and Praise</h1>
+      <p class="subtitle">Monta los tres engranajes en sus ejes de latón y gira la manivela con calma. La melodía responde a tu inercia y se apaga si dejas de darle cuerda.</p>
+    </div>
+    <div class="surface">
+      <div class="stage-bar">
+        <div class="stepper">
+          <span class="step-pill active" id="m19p1">01 · Acoplar ejes</span>
+          <span class="step-pill" id="m19p2">02 · Manivela con inercia</span>
         </div>
-        <script>
-        const MI_CARTA = "Amor, te amo con toda mi alma. Eres la persona mas fuerte y valiente que conozco. Con un corazón muy valioso y real. Eres lo mejor que me ha pasado y se que este año que viene será muy bonito porque te tengo en mi vida y no pienso alejarme de ti en ningun momento. Te amo, nunca olvides eso. Cuentas conmigo en todo, cuando los días se sientan pesados, yo estaré para ti. Confío enormemente en ti y estoy orgullosa de lo que fuiste, eres y serás. Te amo.";
-        document.getElementById("savedLetterText").textContent = MI_CARTA;
+        <div id="d19Status">Ejes: 0 / 3 · Inercia: 0%</div>
+      </div>
+      <div class="grid-2">
+        <div class="viewport"><canvas id="c19" width="700" height="500"></canvas></div>
+        <div class="controls-card">
+          <div class="field">
+            <label>Volumen de escucha</label>
+            <input id="d19Vol" type="range" min="0" max="1" step="0.02" value="0.72" />
+          </div>
+          <div class="field">
+            <label>Reserva de cuerda</label>
+            <div class="meter"><i id="d19Meter"></i></div>
+          </div>
+          <p class="warn" id="d19Note"></p>
+          <button class="btn" id="d19Reset">Desmontar y empezar de nuevo</button>
+        </div>
+      </div>
+      <div class="letter-panel" id="d19Final">
+        <h3>Headpats and Praise</h3>
+        <p>Cada vuelta de esta manivela es un recordatorio de lo orgullosa que estoy de ti. Si algún día el ruido afuera es demasiado, vuelve aquí.</p>
+      </div>
+    </div>
+  `;
 
-        const canvas = document.getElementById("lCanvas"), ctx = canvas.getContext("2d");
-        const W = canvas.width, H = canvas.height;
-        const stars = Array.from({length:110}, ()=>({x:Math.random()*W,y:Math.random()*(H*0.76),r:0.7+Math.random()*1.6,p:Math.random()*6.28}));
+  const img = makeImg(PAYLOAD.img19);
+  const note = document.getElementById("d19Note");
+  const audio = new Audio();
+  audio.loop = true;
+  if (PAYLOAD.aud19 && PAYLOAD.aud19.b64) {
+    audio.src = `data:${PAYLOAD.aud19.mime};base64,${PAYLOAD.aud19.b64}`;
+    note.textContent = "Audio real musica_19 cargado; se sincroniza con el giro de tu manivela.";
+  } else {
+    note.textContent = "Sin archivo musica_19 detectado: usando síntesis de caja musical en vivo al girar la manivela.";
+  }
 
-        let step = 0; // 0=preparar, 1=sellada, 2=encendiendo, 3=volando
-        let flameProgress = 0;
-        let userLantern = { color:"#E5B85B", wish:"", y:H-75, targetY:H*0.33, x:W*0.58 };
-        let myLantern   = { color:"#1B5E43", wish:MI_CARTA, y:H+60, targetY:H*0.31, x:W*0.42 };
-        let t = 0;
+  const canvas = document.getElementById("c19");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
 
-        function nextRitualStep(){
-            const btn = document.getElementById("stepBtn");
-            userLantern.color = document.getElementById("colorSel").value;
-            userLantern.wish = document.getElementById("wishInp").value.trim() || "Seguir caminando juntos";
+  const AXLES = [
+    { x: 205, y: 245, r: 38, teeth: 12, dir: 1 },
+    { x: 292, y: 245, r: 30, teeth: 10, dir: -1 },
+    { x: 372, y: 245, r: 36, teeth: 12, dir: 1 },
+  ];
+  const gears = [
+    { x: 145, y: 425, r: 38, teeth: 12, axle: -1, angle: 0 },
+    { x: 285, y: 425, r: 30, teeth: 10, axle: -1, angle: 0 },
+    { x: 425, y: 425, r: 36, teeth: 12, axle: -1, angle: 0 },
+  ];
+  const crank = { x: 585, y: 285, r: 66, angle: 0, dragging: false, last: 0 };
 
-            if(step === 0){
-                step = 1;
-                btn.textContent = "2. Encender llama";
-            } else if(step === 1){
-                step = 2;
-                btn.disabled = true;
-                btn.textContent = "Encendiendo con amor...";
-                const timer = setInterval(()=>{
-                    flameProgress += 0.04;
-                    if(flameProgress >= 1){
-                        flameProgress = 1;
-                        clearInterval(timer);
-                        step = 3;
-                        btn.disabled = false;
-                        btn.textContent = "Leer mi carta completa";
-                        document.getElementById("letterBox").classList.add("show");
-                    }
-                }, 60);
-            } else {
-                document.getElementById("letterBox").classList.toggle("show");
-            }
+  let dragGear = null, vel = 0, tension = 0, drum = 0, audioCtx = null, stepNote = 0;
+  const scale = [698.46, 880.0, 1046.5, 1174.66, 1046.5, 880.0, 783.99, 1318.51];
+
+  function synthPing(freq) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(0.09 * Number(document.getElementById("d19Vol").value), now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0006, now + 0.55);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.6);
+  }
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    const p = pos(e);
+    for (let i = gears.length - 1; i >= 0; i--) {
+      const g = gears[i];
+      if (Math.hypot(p.x - g.x, p.y - g.y) <= g.r + 12) {
+        dragGear = g; g.axle = -1; canvas.setPointerCapture(e.pointerId); return;
+      }
+    }
+    if (gears.every(g => g.axle !== -1) && Math.hypot(p.x - crank.x, p.y - crank.y) <= crank.r + 28) {
+      crank.dragging = true;
+      crank.last = Math.atan2(p.y - crank.y, p.x - crank.x);
+      canvas.setPointerCapture(e.pointerId);
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const p = pos(e);
+    if (dragGear) { dragGear.x = p.x; dragGear.y = p.y; return; }
+    if (crank.dragging) {
+      const a = Math.atan2(p.y - crank.y, p.x - crank.x);
+      let d = a - crank.last;
+      if (d > Math.PI) d -= Math.PI * 2;
+      if (d < -Math.PI) d += Math.PI * 2;
+      crank.last = a;
+      vel = d * 1.4;
+      crank.angle += d;
+      tension = Math.min(100, tension + Math.abs(d) * 5.2);
+      if (tension >= 100) {
+        document.getElementById("d19Final").classList.add("show");
+        postHeight();
+      }
+    }
+  });
+
+  canvas.addEventListener("pointerup", () => {
+    if (dragGear) {
+      AXLES.forEach((ax, idx) => {
+        if (Math.hypot(dragGear.x - ax.x, dragGear.y - ax.y) < 42 && !gears.some(o => o.axle === idx)) {
+          dragGear.x = ax.x; dragGear.y = ax.y; dragGear.axle = idx;
         }
+      });
+      dragGear = null;
+    }
+    crank.dragging = false;
+  });
 
-        function drawLantern(l, litIntensity){
-            const sway = step >= 3 ? Math.sin(t*1.2 + l.x)*12 : 0;
-            const lx = l.x + sway, ly = l.y;
-            if(litIntensity > 0){
-                const halo = ctx.createRadialGradient(lx,ly,4,lx,ly,115*litIntensity);
-                halo.addColorStop(0,`rgba(255,224,135,${(0.55*litIntensity).toFixed(2)})`);
-                halo.addColorStop(1,"rgba(255,190,90,0)");
-                ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(lx,ly,115*litIntensity,0,Math.PI*2); ctx.fill();
-            }
-            ctx.save(); ctx.translate(lx,ly);
-            ctx.fillStyle=l.color; ctx.strokeStyle="#F7D36B"; ctx.lineWidth=2.4;
-            ctx.beginPath(); ctx.roundRect(-34,-48,68,96,15); ctx.fill(); ctx.stroke();
-            ctx.fillStyle="rgba(255,244,200,0.85)";
-            ctx.beginPath(); ctx.arc(0,42,6+litIntensity*4,0,Math.PI*2); ctx.fill();
-            ctx.restore();
+  document.getElementById("d19Reset").addEventListener("click", () => {
+    vel = 0; tension = 0;
+    audio.pause();
+    document.getElementById("d19Final").classList.remove("show");
+    gears.forEach((g, i) => { g.axle = -1; g.x = [145, 285, 425][i]; g.y = 425; });
+    postHeight();
+  });
+
+  function drawGear(x, y, r, teeth, angle, active) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+    ctx.fillStyle = active ? "#d4b87a" : "#3a2e24";
+    ctx.strokeStyle = active ? "#f6e7c1" : "#7e6b4d";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i < teeth; i++) {
+      const a0 = (i / teeth) * Math.PI * 2, a1 = a0 + Math.PI / teeth * 0.55, a2 = a0 + Math.PI / teeth;
+      const ro = r + 6, ri = r - 3;
+      if (i === 0) ctx.moveTo(Math.cos(a0) * ri, Math.sin(a0) * ri);
+      ctx.lineTo(Math.cos(a0) * ro, Math.sin(a0) * ro);
+      ctx.lineTo(Math.cos(a1) * ro, Math.sin(a1) * ro);
+      ctx.lineTo(Math.cos(a1) * ri, Math.sin(a1) * ri);
+      ctx.lineTo(Math.cos(a2) * ri, Math.sin(a2) * ri);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#140e0a"; ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    if (img && img.complete && img.naturalWidth) {
+      ctx.drawImage(img, 0, 0, W, H);
+      ctx.fillStyle = "rgba(8, 12, 10, 0.52)";
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      ctx.fillStyle = "#12100d"; ctx.fillRect(0, 0, W, H);
+    }
+
+    // Cilindro
+    const cg = ctx.createLinearGradient(0, 70, 0, 170);
+    cg.addColorStop(0, "#6e521e"); cg.addColorStop(0.5, "#ebd08c"); cg.addColorStop(1, "#4e3912");
+    ctx.fillStyle = cg; ctx.fillRect(145, 72, 330, 92);
+
+    // Ejes
+    AXLES.forEach(ax => {
+      ctx.strokeStyle = "rgba(235, 208, 140, 0.5)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(ax.x, ax.y, ax.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    const mounted = gears.filter(g => g.axle !== -1).length;
+    document.getElementById("m19p1").className = "step-pill " + (mounted === 3 ? "done" : "active");
+    document.getElementById("m19p2").className = "step-pill " + (mounted === 3 ? "active" : "");
+
+    if (mounted === 3) {
+      drum += vel;
+      gears.forEach(g => { if (g.axle !== -1) g.angle += vel * AXLES[g.axle].dir; });
+      const vol = Number(document.getElementById("d19Vol").value);
+      const speedRatio = Math.min(1, Math.abs(vel) * 4.5);
+      if (PAYLOAD.aud19 && PAYLOAD.aud19.b64) {
+        audio.volume = Math.max(0, Math.min(1, vol * speedRatio));
+        if (speedRatio > 0.05 && audio.paused) audio.play().catch(() => {});
+        else if (speedRatio <= 0.05 && !audio.paused) audio.pause();
+      } else if (Math.abs(vel) > 0.025 && Math.abs(drum) % 0.9 < Math.abs(vel) * 1.2) {
+        synthPing(scale[stepNote % scale.length]); stepNote++;
+      }
+    }
+    vel *= 0.968;
+    tension = Math.max(0, tension - 0.04);
+
+    document.getElementById("d19Meter").style.width = `${tension}%`;
+    document.getElementById("d19Status").textContent = `Ejes: ${mounted} / 3 · Inercia: ${Math.round(Math.min(100, Math.abs(vel) * 180))}%`;
+
+    gears.forEach(g => drawGear(g.x, g.y, g.r, g.teeth, g.angle, g.axle !== -1));
+
+    // Manivela
+    ctx.save(); ctx.translate(crank.x, crank.y);
+    ctx.strokeStyle = mounted === 3 ? "#ebd08c" : "#6b5d47";
+    ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, crank.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.rotate(crank.angle);
+    ctx.strokeStyle = "#d4b87a"; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(crank.r - 10, 0); ctx.stroke();
+    ctx.fillStyle = "#7a2632"; ctx.beginPath(); ctx.arc(crank.r - 10, 0, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    requestAnimationFrame(loop);
+  }
+  loop();
+  postHeight();
+}
+
+// ============================================================================
+// DÍA 20: ESTUDIO DE LINTERNAS (PERSONALIZACIÓN COMPLETA + RITUAL + CARTA)
+// ============================================================================
+function renderDay20(root) {
+  root.innerHTML = `
+    <div class="editorial-head">
+      <div class="eyebrow">Acto final · Día 20</div>
+      <h1 class="title">Estudio de linternas en el cielo</h1>
+      <p class="subtitle">Diseña tu linterna con el mismo cuidado que las esferas del árbol, sella tu deseo, enciende la mecha y suéltala para reunirse con la mía.</p>
+    </div>
+    <div class="surface">
+      <div class="stage-bar">
+        <div class="stepper">
+          <span class="step-pill active" id="l20p1">01 · Diseño</span>
+          <span class="step-pill" id="l20p2">02 · Sello</span>
+          <span class="step-pill" id="l20p3">03 · Llama</span>
+          <span class="step-pill" id="l20p4">04 · Ascenso</span>
+        </div>
+        <div id="d20Status">Listo para diseñar</div>
+      </div>
+      <div class="grid-2">
+        <div class="viewport"><canvas id="c20" width="680" height="520"></canvas></div>
+        <div class="controls-card">
+          <div class="field">
+            <label>Papel de la linterna</label>
+            <div class="swatches" id="swatches"></div>
+          </div>
+          <div class="field">
+            <label>Textura y filo</label>
+            <select id="paperStyle">
+              <option value="rice">Papel de arroz con filigrana dorada</option>
+              <option value="silk">Seda cálida con costura tenue</option>
+              <option value="lattice">Rejilla de cedro y ámbar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Emblema</label>
+            <select id="emblemSel">
+              <option value="cerezo">Flor de cerezo</option>
+              <option value="estrella">Estrella de invierno</option>
+              <option value="buhito">Búho de medianoche</option>
+              <option value="corazon">Vínculo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Intensidad de vela</label>
+            <input id="flameRange" type="range" min="0.4" max="1.4" step="0.05" value="1.0" />
+          </div>
+          <div class="field">
+            <label>Tu deseo para este año</label>
+            <textarea id="wishText" placeholder="Escribe lo que quieres pedir para nosotros..."></textarea>
+          </div>
+          <button class="btn primary" id="d20Action">Sellar y encender ritual</button>
+          <button class="btn" id="d20Snap">Guardar captura del cielo</button>
+        </div>
+      </div>
+      <div class="letter-panel" id="d20Letter">
+        <h3>Mi linterna para ti</h3>
+        <p id="d20CartaBody"></p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("d20CartaBody").textContent = PAYLOAD.carta20;
+
+  const palette = ["#d4b87a", "#7a2632", "#265441", "#e9dcc4", "#46637a"];
+  const swWrap = document.getElementById("swatches");
+  let cfg = { color: palette[0], style: "rice", emblem: "cerezo", flame: 1.0, wish: "" };
+
+  palette.forEach((hex, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "swatch" + (idx === 0 ? " active" : "");
+    b.style.background = hex;
+    b.addEventListener("click", () => {
+      cfg.color = hex;
+      swWrap.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+      b.classList.add("active");
+    });
+    swWrap.appendChild(b);
+  });
+
+  const canvas = document.getElementById("c20");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const stars = Array.from({ length: 130 }, () => ({ x: Math.random() * W, y: Math.random() * (H * 0.78), r: 0.6 + Math.random() * 1.6, p: Math.random() * 6.28 }));
+
+  let state = "design", burn = 0, t = 0;
+  let userL = { x: W * 0.6, y: H - 110, targetY: H * 0.30 };
+  let mineL = { x: W * 0.4, y: H + 120, targetY: H * 0.27 };
+
+  document.getElementById("d20Action").addEventListener("click", () => {
+    cfg.style = document.getElementById("paperStyle").value;
+    cfg.emblem = document.getElementById("emblemSel").value;
+    cfg.flame = Number(document.getElementById("flameRange").value);
+    cfg.wish = document.getElementById("wishText").value.trim() || "Caminar juntos cada estación.";
+
+    if (state === "design") {
+      state = "seal";
+      document.getElementById("l20p2").classList.add("active");
+      document.getElementById("d20Status").textContent = "Deseo sellado · listo para encender";
+      document.getElementById("d20Action").textContent = "Encender mecha y soltar";
+    } else if (state === "seal") {
+      state = "ignite";
+      document.getElementById("l20p3").classList.add("active");
+      document.getElementById("d20Action").disabled = true;
+      const iv = setInterval(() => {
+        burn += 0.03;
+        document.getElementById("d20Status").textContent = `Encendiendo llama… ${Math.round(burn * 100)}%`;
+        if (burn >= 1) {
+          burn = 1;
+          clearInterval(iv);
+          state = "ascend";
+          document.getElementById("l20p4").classList.add("active");
+          document.getElementById("d20Status").textContent = "Ambas linternas en ascenso";
+          document.getElementById("d20Letter").classList.add("show");
+          postHeight();
         }
+      }, 70);
+    }
+  });
 
-        function render(){
-            t += 0.025;
-            const sky = ctx.createLinearGradient(0,0,0,H);
-            sky.addColorStop(0,"#040912"); sky.addColorStop(0.68,"#0E1F30"); sky.addColorStop(1,"#1B2E36");
-            ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+  document.getElementById("d20Snap").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.download = "dia_20_linternas.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  });
 
-            for(const s of stars){
-                const a = 0.35 + Math.sin(t*2+s.p)*0.35;
-                ctx.fillStyle=`rgba(255,245,215,${a.toFixed(2)})`;
-                ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
-            }
+  function drawEmblem(kind, y) {
+    ctx.save();
+    ctx.strokeStyle = "#fff4d6";
+    ctx.fillStyle = "rgba(255, 244, 214, 0.25)";
+    ctx.lineWidth = 1.6;
+    if (kind === "cerezo") {
+      for (let i = 0; i < 5; i++) {
+        const ang = (Math.PI * 2 * i) / 5;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(ang) * 11, y + Math.sin(ang) * 11, 9, 5, ang, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+    } else if (kind === "estrella") {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? 16 : 6;
+        const ang = (Math.PI * i) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, y + Math.sin(ang) * rad);
+        else ctx.lineTo(Math.cos(ang) * rad, y + Math.sin(ang) * rad);
+      }
+      ctx.closePath(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(0, y, 13, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
 
-            if(step >= 3){
-                userLantern.y += (userLantern.targetY - userLantern.y) * 0.012;
-                myLantern.y   += (myLantern.targetY - myLantern.y) * 0.011;
-            }
+  function drawLantern(l, color, style, emblem, power, isMine) {
+    const sway = state === "ascend" ? Math.sin(t * 1.1 + l.x) * 14 : 0;
+    const x = l.x + sway, y = l.y;
+    const glowR = 135 * power * (state === "ignite" ? burn : (state === "ascend" ? 1 : 0.25));
+    if (glowR > 6) {
+      const g = ctx.createRadialGradient(x, y, 6, x, y, glowR);
+      g.addColorStop(0, isMine ? "rgba(212, 184, 122, 0.42)" : "rgba(255, 224, 155, 0.46)");
+      g.addColorStop(1, "rgba(255, 200, 120, 0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, glowR, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = style === "lattice" ? "#f6e7c1" : "#d4b87a";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.roundRect(-38, -56, 76, 112, 18); ctx.fill(); ctx.stroke();
+    drawEmblem(emblem, -4);
+    ctx.fillStyle = "rgba(255, 245, 210, 0.9)";
+    ctx.beginPath(); ctx.arc(0, 48, 6 + Math.sin(t * 7) * 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 
-            drawLantern(userLantern, step >= 2 ? flameProgress : 0.15);
-            if(step >= 3) drawLantern(myLantern, 1);
+  function loop() {
+    t += 0.025;
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#04080f"); sky.addColorStop(0.7, "#0d1c29"); sky.addColorStop(1, "#162629");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
-            requestAnimationFrame(render);
-        }
-        render();
-        </script>
-        </body>
-        </html>
-        """
+    for (const s of stars) {
+      const a = 0.35 + Math.sin(t * 2 + s.p) * 0.35;
+      ctx.fillStyle = `rgba(246, 237, 214, ${a.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
 
-        st.components.v1.html(html_dia20, height=760, scrolling=False)
+    if (state === "ascend") {
+      userL.y += (userL.targetY - userL.y) * 0.011;
+      mineL.y += (mineL.targetY - mineL.y) * 0.010;
+    }
+
+    drawLantern(userL, cfg.color, cfg.style, cfg.emblem, cfg.flame, false);
+    if (state === "ascend") drawLantern(mineL, "#1f4d3b", "silk", "cerezo", 1.15, true);
+    requestAnimationFrame(loop);
+  }
+  loop();
+  postHeight();
+}
+
+const mount = document.getElementById("app");
+if (PAYLOAD.dia === 18) renderDay18(mount);
+else if (PAYLOAD.dia === 19) renderDay19(mount);
+else if (PAYLOAD.dia === 20) renderDay20(mount);
+</script>
+</body>
+</html>
+""".replace("__PAYLOAD_JSON__", json.dumps(payload, ensure_ascii=False))
+
+    st.components.v1.html(endgame_html, height=1120, scrolling=True)
     
                
 # =========================
