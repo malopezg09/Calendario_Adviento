@@ -11352,8 +11352,9 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia17, height=740, scrolling=False)
 
 # ==============================================================================
-# CIERRE DEL CALENDARIO DE ADVIENTO (DÍAS 18 - 20) · BLOQUE UNIFICADO PARA app.py
-# Requiere colocar este bloque dentro de tu flujo donde esté definida `dia` (18, 19 o 20).
+    # ==============================================================================
+# BLOQUE UNIFICADO FINAL PARA app.py · DÍAS 18, 19 Y 20
+# Colócalo dentro de tu flujo donde esté definida `dia` (18, 19 o 20).
 # ==============================================================================
 
 if dia in (18, 19, 20):
@@ -11361,7 +11362,7 @@ if dia in (18, 19, 20):
     import json
     from pathlib import Path
 
-    def _load_b64_asset(candidates, default_mime):
+    def _load_asset_b64(candidates, default_mime):
         for cand in candidates:
             p = Path(cand)
             if p.exists() and p.is_file():
@@ -11379,19 +11380,24 @@ if dia in (18, 19, 20):
                 return base64.b64encode(p.read_bytes()).decode("utf-8"), mime
         return "", default_mime
 
-    img18_b64, img18_mime = _load_b64_asset([
+    img18_b64, img18_mime = _load_asset_b64([
         "assets/endgame/imagen_18.jpg", "static/imagen_18.jpg", "imagen_18.jpg",
         "imagen_18.jpeg", "imagen_18.webp", "imagen_18.png", "imagen_18",
     ], "image/jpeg")
 
-    img19_b64, img19_mime = _load_b64_asset([
-        "assets/endgame/imagen_19.jpg", "static/imagen_19.jpg", "imagen_19.jpg",
-        "imagen_19.webp", "imagen_19.png", "imagen_19",
-    ], "image/jpeg")
-
-    aud19_b64, aud19_mime = _load_b64_asset([
+    aud19_a_b64, aud19_a_mime = _load_asset_b64([
         "assets/endgame/musica_19.mp3", "static/musica_19.mp3", "musica_19.mp3",
         "musica_19.wav", "musica_19.ogg", "musica_19.m4a", "musica_19",
+    ], "audio/mpeg")
+
+    aud19_b_b64, aud19_b_mime = _load_asset_b64([
+        "assets/endgame/musica_19_b.mp3", "static/musica_19_b.mp3", "musica_19_b.mp3",
+        "musica_19_b.wav", "musica_19_b.ogg", "musica_19_b.m4a", "musica_19_b",
+    ], "audio/mpeg")
+
+    aud19_c_b64, aud19_c_mime = _load_asset_b64([
+        "assets/endgame/musica_19_c.mp3", "static/musica_19_c.mp3", "musica_19_c.mp3",
+        "musica_19_c.wav", "musica_19_c.ogg", "musica_19_c.m4a", "musica_19_c",
     ], "audio/mpeg")
 
     carta_dia_20 = (
@@ -11406,365 +11412,238 @@ if dia in (18, 19, 20):
     payload = {
         "dia": int(dia),
         "img18": {"b64": img18_b64, "mime": img18_mime},
-        "img19": {"b64": img19_b64, "mime": img19_mime},
-        "aud19": {"b64": aud19_b64, "mime": aud19_mime, "title": "Headpats and Praise"},
+        "tracks19": [
+            {"id": "harp",   "label": "Arpa · Headpats and Praise", "b64": aud19_a_b64, "mime": aud19_a_mime},
+            {"id": "violin", "label": "Violín · Cuerdas de invierno", "b64": aud19_b_b64, "mime": aud19_b_mime},
+            {"id": "chorus", "label": "Cierre · Armonía del viaje",  "b64": aud19_c_b64, "mime": aud19_c_mime},
+        ],
         "carta20": carta_dia_20,
+        "estrellas20": [
+            {"titulo": "Tu fuerza",    "nota": "Incluso cuando todo pesa, sigues de pie con una entereza que admiro."},
+            {"titulo": "Tu valentía",  "nota": "Tienes un corazón real y valioso que no se esconde."},
+            {"titulo": "Lo mejor",     "nota": "Eres lo más bonito que me ha pasado en este camino."},
+            {"titulo": "Este año",     "nota": "Sé que lo que viene será muy bonito porque te tengo en mi vida."},
+            {"titulo": "Mi refugio",   "nota": "Cuando los días se sientan pesados, cuentas conmigo en todo."},
+            {"titulo": "Mi orgullo",   "nota": "Confío en ti y estoy orgullosa de lo que fuiste, eres y serás."},
+        ],
     }
 
-    endgame_html = r"""<!DOCTYPE html>
+    html_final = r"""<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <style>
   :root {
-    --bg: #0b0f0d;
-    --panel: rgba(18, 27, 23, 0.92);
+    --bg: #0a0e0c;
+    --panel: rgba(16, 25, 21, 0.94);
     --line: rgba(212, 184, 122, 0.34);
     --gold: #d4b87a;
-    --gold-soft: #efe1be;
-    --ink: #f3ede2;
-    --muted: #b8b0a2;
-    --accent: #7a2632;
+    --gold-soft: #f2e5c4;
+    --ink: #f4efe6;
+    --muted: #b6b0a3;
+    --wine: #6e232e;
   }
   * { box-sizing: border-box; }
   html, body {
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    color: var(--ink);
+    margin: 0; padding: 0; background: transparent; color: var(--ink);
     font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
     -webkit-font-smoothing: antialiased;
   }
-  .app {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 14px 16px 40px;
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 12px 14px 36px; }
+  .head {
+    border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px;
   }
-  .editorial-head {
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 14px;
-    margin-bottom: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .eyebrow {
-    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
-  .title {
-    margin: 0;
-    font-size: clamp(26px, 3.6vw, 38px);
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    color: var(--gold-soft);
-  }
-  .subtitle {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.55;
-    color: var(--muted);
-    max-width: 72ch;
-  }
-  .surface {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 18px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  }
-  .stage-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(212, 184, 122, 0.16);
+  .kicker {
     font-family: ui-sans-serif, system-ui, sans-serif;
-    font-size: 12px;
-    color: var(--muted);
+    font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold);
   }
-  .stepper { display: flex; flex-wrap: wrap; gap: 8px; }
-  .step-pill {
-    padding: 6px 12px;
-    border: 1px solid rgba(212, 184, 122, 0.25);
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.02);
-    color: var(--muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-size: 10.5px;
+  .title { margin: 4px 0; font-size: clamp(25px, 3.4vw, 36px); font-weight: 500; color: var(--gold-soft); }
+  .sub { margin: 0; font-size: 17px; line-height: 1.55; color: var(--muted); }
+  .surface {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 18px; box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
   }
-  .step-pill.active {
-    border-color: var(--gold);
-    color: var(--gold-soft);
-    background: rgba(212, 184, 122, 0.12);
+  .bar {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(212, 184, 122, 0.16);
+    font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11.5px; color: var(--gold);
   }
-  .step-pill.done {
-    border-color: rgba(154, 198, 172, 0.5);
-    color: #cfe5d7;
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 5px 11px; border: 1px solid rgba(212, 184, 122, 0.26); border-radius: 999px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px;
   }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.85fr);
-    gap: 18px;
-    align-items: start;
+  .pill.active { border-color: var(--gold); color: var(--gold-soft); background: rgba(212, 184, 122, 0.14); }
+  .pill.done { border-color: rgba(154, 205, 174, 0.55); color: #d6ecdf; }
+  .grid {
+    display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(275px, 0.85fr);
+    gap: 18px; align-items: start;
   }
-  @media (max-width: 820px) {
-    .grid-2 { grid-template-columns: 1fr; }
-  }
-  .viewport {
-    position: relative;
-    background: #070a08;
-    border: 1px solid rgba(212, 184, 122, 0.28);
-    border-radius: 4px;
-    overflow: hidden;
-    min-height: 480px;
+  @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+  .box {
+    background: #070b09; border: 1px solid rgba(212, 184, 122, 0.28);
+    border-radius: 6px; overflow: hidden;
   }
   canvas { display: block; width: 100%; height: auto; touch-action: none; }
-  .controls-card {
-    border: 1px solid rgba(212, 184, 122, 0.22);
-    border-radius: 4px;
-    padding: 16px;
-    background: rgba(9, 14, 11, 0.72);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+  .side {
+    background: rgba(9, 14, 11, 0.78); border: 1px solid rgba(212, 184, 122, 0.22);
+    border-radius: 6px; padding: 15px; display: flex; flex-direction: column; gap: 12px;
   }
-  .field label {
-    display: block;
-    font-family: ui-sans-serif, system-ui, sans-serif;
-    font-size: 10.5px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 6px;
+  .side label {
+    display: block; font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold);
+    margin-bottom: 5px;
   }
-  .field input[type="text"],
-  .field textarea,
-  .field select,
-  .field input[type="range"] {
-    width: 100%;
-    background: #0d1410;
-    color: var(--ink);
-    border: 1px solid rgba(212, 184, 122, 0.32);
-    border-radius: 3px;
-    padding: 9px 11px;
-    font-family: inherit;
-    font-size: 15px;
-  }
-  .field textarea { min-height: 82px; resize: vertical; }
-  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-  .swatch {
-    width: 30px; height: 30px; border-radius: 50%;
-    border: 2px solid transparent; cursor: pointer; padding: 0;
-  }
-  .swatch.active { border-color: var(--gold-soft); box-shadow: 0 0 0 2px rgba(212,184,122,0.35); }
+  .side input[type="range"] { width: 100%; }
+  .meter { height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .meter > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #9a7b3e, #ebd297); }
   .btn {
-    appearance: none;
-    background: rgba(212, 184, 122, 0.12);
-    color: var(--gold-soft);
-    border: 1px solid var(--gold);
-    border-radius: 3px;
-    padding: 10px 14px;
-    font-family: ui-sans-serif, system-ui, sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    cursor: pointer;
+    appearance: none; background: rgba(212, 184, 122, 0.12); color: var(--gold-soft);
+    border: 1px solid var(--gold); border-radius: 4px; padding: 9px 13px;
+    font-family: ui-sans-serif, system-ui, sans-serif; font-size: 10.5px;
+    letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
   }
-  .btn:hover:not(:disabled) { background: rgba(212, 184, 122, 0.22); }
-  .btn.primary { background: var(--accent); border-color: var(--gold); color: #fbf4e6; }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .meter {
-    height: 6px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 999px;
-    overflow: hidden;
+  .btn:hover:not(:disabled) { background: rgba(212, 184, 122, 0.24); }
+  .btn.primary { background: var(--wine); color: #fbf4e6; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .hint { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .letter-card {
+    margin-top: 16px; display: none;
+    background: linear-gradient(165deg, #f7f1e3, #e7d7b8);
+    color: #1b2b23; border: 1px solid var(--gold); border-radius: 8px;
+    padding: 22px 24px; line-height: 1.85; font-size: 18px;
   }
-  .meter > i {
-    display: block;
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #9a7b3e, #ebd297);
-    transition: width 0.25s ease;
+  .letter-card.show { display: block; }
+  .letter-card h3 { margin: 0 0 10px; color: #641e28; font-size: 24px; font-weight: 600; }
+  .track-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 10px; border: 1px solid rgba(212, 184, 122, 0.2); border-radius: 4px;
+    font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11.5px;
   }
-  .letter-panel {
-    margin-top: 18px;
-    padding: 24px 26px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: #121814;
-    color: var(--ink);
-    line-height: 1.85;
-    font-size: 18px;
-    display: none;
-  }
-  .letter-panel.show { display: block; }
-  .letter-panel h3 {
-    margin: 0 0 10px;
-    font-weight: 500;
-    color: var(--gold-soft);
-    letter-spacing: 0.04em;
-  }
-  .warn {
-    font-family: ui-sans-serif, system-ui, sans-serif;
-    font-size: 11.5px;
-    color: #e6c68a;
-    line-height: 1.5;
-  }
+  .track-row.on { border-color: var(--gold); background: rgba(212, 184, 122, 0.12); color: var(--gold-soft); }
 </style>
 </head>
 <body>
-<div class="app" id="app"></div>
+<div class="wrap" id="root"></div>
 <script>
-const PAYLOAD = __PAYLOAD_JSON__;
+const DATA = __PAYLOAD_JSON__;
 
-function postHeight() {
+function setFrameHeight() {
   const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) + 28;
   window.parent.postMessage({ type: "streamlit:setFrameHeight", height: h }, "*");
 }
 
-function makeImg(asset) {
+function loadImg(asset) {
   if (!asset || !asset.b64) return null;
-  const img = new Image();
-  img.src = `data:${asset.mime};base64,${asset.b64}`;
-  return img;
+  const im = new Image();
+  im.src = `data:${asset.mime};base64,${asset.b64}`;
+  return im;
 }
 
-// ============================================================================
-// DÍA 18: VITRAL DE CEREZO (TALLER POR FASES CON MÁSCARAS DE ALTA RESOLUCIÓN)
-// ============================================================================
-function renderDay18(root) {
+// ----------------------------------------------------------------------------
+// DÍA 18: TALLER DE VITRAL (CORTE, ASENTADO Y SOLDADURA SOBRE imagen_18.jpg)
+// ----------------------------------------------------------------------------
+function mountDay18(root) {
   root.innerHTML = `
-    <div class="editorial-head">
-      <div class="eyebrow">Acto final · Día 18</div>
+    <div class="head">
+      <div class="kicker">Cierre · Día 18</div>
       <h1 class="title">Vitral de cerezo en taller</h1>
-      <p class="subtitle">Para ti, amor: primero trazamos el corte sobre cada zona del vitral, luego asentamos los cristales en el plomo y al final sellamos la soldadura dorada hasta que la luz atraviese toda la rama.</p>
+      <p class="sub">Amor, armamos este vitral con calma: corta cada zona, asienta el cristal en su lugar y funde la soldadura dorada hasta encender toda la luz.</p>
     </div>
     <div class="surface">
-      <div class="stage-bar">
-        <div class="stepper">
-          <span class="step-pill active" id="p1">01 · Corte</span>
-          <span class="step-pill" id="p2">02 · Asentado</span>
-          <span class="step-pill" id="p3">03 · Soldadura y luz</span>
+      <div class="bar">
+        <div class="pills">
+          <span class="pill active" id="p1">01 · Corte</span>
+          <span class="pill" id="p2">02 · Asentado</span>
+          <span class="pill" id="p3">03 · Soldadura</span>
         </div>
-        <div id="d18Status">0 / 8 zonas listas</div>
+        <span id="st18">0 / 8</span>
       </div>
-      <div class="grid-2">
-        <div class="viewport"><canvas id="c18" width="680" height="580"></canvas></div>
-        <div class="controls-card">
-          <div class="field">
-            <label>Avance de fase</label>
-            <div class="meter"><i id="m18"></i></div>
-          </div>
-          <p class="warn" id="d18Copy">Mantén pulsado y arrastra sobre cada zona marcada para cortar el vidrio siguiendo el trazado.</p>
-          <button class="btn primary" id="d18Next" disabled>Continuar a asentado</button>
-          <button class="btn" id="d18Reset">Reiniciar taller</button>
-          <p class="warn" id="d18AssetNote"></p>
+      <div class="grid">
+        <div class="box"><canvas id="c18" width="680" height="560"></canvas></div>
+        <div class="side">
+          <div><label>Progreso</label><div class="meter"><i id="m18"></i></div></div>
+          <div class="hint" id="h18">Arrastra con el puntero sobre cada zona marcada para cortar el vidrio.</div>
+          <button class="btn primary" id="next18" disabled>Siguiente fase</button>
+          <button class="btn" id="reset18">Reiniciar taller</button>
+          <div class="hint" id="warn18"></div>
         </div>
       </div>
-      <div class="letter-panel" id="d18Final">
-        <h3>La luz que dejaste entrar</h3>
-        <p>Terminar este vitral contigo me recuerda que lo más valioso no se arma a las prisas. Gracias por ser calma, por tu fuerza y por quedarte a mi lado.</p>
+      <div class="letter-card" id="end18">
+        <h3>Nuestro vitral encendido</h3>
+        <p>Cada fragmento tomó su lugar con paciencia, igual que tú en mi vida. Gracias por ser luz, fuerza y abrigo. Te amo.</p>
       </div>
     </div>
   `;
 
-  const img = makeImg(PAYLOAD.img18);
-  const note = document.getElementById("d18AssetNote");
-  if (!img) note.textContent = "Sugerencia: coloca imagen_18.jpg en assets/endgame/ o junto a app.py para ver el vitral fotográfico completo.";
+  const img = loadImg(DATA.img18);
+  if (!img) document.getElementById("warn18").textContent = "Coloca imagen_18.jpg en assets/endgame/ o junto a app.py para ver el vitral completo.";
 
-  const canvas = document.getElementById("c18");
-  const ctx = canvas.getContext("2d");
+  const canvas = document.getElementById("c18"), ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
-  const frame = { x: 165, y: 24, w: 350, h: 532 };
+  const frame = { x: 165, y: 20, w: 350, h: 520 };
 
   const ZONES = [
-    { id: 0, label: "Flor superior",    rx: 0.52, ry: 0.23, r: 58, cut: 0, placed: false, rot: 90,  px: 74,  py: 120, soldered: false },
-    { id: 1, label: "Pétalos superiores",rx: 0.30, ry: 0.16, r: 52, cut: 0, placed: false, rot: 180, px: 74,  py: 260, soldered: false },
-    { id: 2, label: "Flor izquierda",   rx: 0.36, ry: 0.38, r: 60, cut: 0, placed: false, rot: 270, px: 74,  py: 410, soldered: false },
-    { id: 3, label: "Rama y corteza",   rx: 0.34, ry: 0.67, r: 56, cut: 0, placed: false, rot: 90,  px: 606, py: 120, soldered: false },
-    { id: 4, label: "Flor central",     rx: 0.56, ry: 0.56, r: 56, cut: 0, placed: false, rot: 180, px: 606, py: 260, soldered: false },
-    { id: 5, label: "Flor inferior",    rx: 0.50, ry: 0.84, r: 58, cut: 0, placed: false, rot: 270, px: 606, py: 410, soldered: false },
-    { id: 6, label: "Brotes laterales", rx: 0.80, ry: 0.30, r: 48, cut: 0, placed: false, rot: 90,  px: 84,  py: 525, soldered: false },
-    { id: 7, label: "Hojas esmeralda",  rx: 0.76, ry: 0.66, r: 52, cut: 0, placed: false, rot: 180, px: 596, py: 525, soldered: false },
+    { rx: 0.52, ry: 0.23, r: 56, cut: 0, placed: false, rot: 90,  px: 74,  py: 115, soldered: false },
+    { rx: 0.30, ry: 0.16, r: 50, cut: 0, placed: false, rot: 180, px: 74,  py: 255, soldered: false },
+    { rx: 0.36, ry: 0.38, r: 58, cut: 0, placed: false, rot: 270, px: 74,  py: 395, soldered: false },
+    { rx: 0.34, ry: 0.67, r: 54, cut: 0, placed: false, rot: 90,  px: 606, py: 115, soldered: false },
+    { rx: 0.56, ry: 0.56, r: 54, cut: 0, placed: false, rot: 180, px: 606, py: 255, soldered: false },
+    { rx: 0.50, ry: 0.84, r: 56, cut: 0, placed: false, rot: 270, px: 606, py: 395, soldered: false },
+    { rx: 0.80, ry: 0.30, r: 46, cut: 0, placed: false, rot: 90,  px: 84,  py: 505, soldered: false },
+    { rx: 0.76, ry: 0.66, r: 50, cut: 0, placed: false, rot: 180, px: 596, py: 505, soldered: false },
   ];
 
-  let phase = 1, activeZone = null, dragging = null, glow = 0, t = 0;
-
-  function pos(e) {
+  let phase = 1, drag = null, glow = 0, t = 0;
+  const pos = (e) => {
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
-  }
+  };
 
-  function syncUI() {
-    const p1 = document.getElementById("p1"), p2 = document.getElementById("p2"), p3 = document.getElementById("p3");
-    p1.className = "step-pill " + (phase > 1 ? "done" : phase === 1 ? "active" : "");
-    p2.className = "step-pill " + (phase > 2 ? "done" : phase === 2 ? "active" : "");
-    p3.className = "step-pill " + (phase === 3 ? "active" : "");
-
-    const next = document.getElementById("d18Next");
-    const copy = document.getElementById("d18Copy");
-    const meter = document.getElementById("m18");
-    const status = document.getElementById("d18Status");
-
+  function sync() {
+    ["p1","p2","p3"].forEach((id, idx) => {
+      const p = idx + 1;
+      document.getElementById(id).className = "pill " + (phase > p ? "done" : phase === p ? "active" : "");
+    });
+    const next = document.getElementById("next18"), hint = document.getElementById("h18");
     if (phase === 1) {
-      const val = ZONES.reduce((a, z) => a + Math.min(1, z.cut), 0);
-      meter.style.width = `${(val / ZONES.length) * 100}%`;
-      status.textContent = `Corte: ${val.toFixed(1)} / ${ZONES.length}`;
-      copy.textContent = "Arrastra con el puntero sobre cada zona marcada para cortar el vidrio con precisión.";
-      next.disabled = val < ZONES.length - 0.05;
+      const v = ZONES.reduce((a, z) => a + Math.min(1, z.cut), 0);
+      document.getElementById("m18").style.width = `${(v / ZONES.length) * 100}%`;
+      document.getElementById("st18").textContent = `Corte ${v.toFixed(1)} / ${ZONES.length}`;
+      hint.textContent = "Arrastra con el puntero sobre cada zona marcada para cortar el vidrio.";
+      next.disabled = v < ZONES.length - 0.05;
       next.textContent = "Continuar a asentado";
     } else if (phase === 2) {
-      const val = ZONES.filter(z => z.placed).length;
-      meter.style.width = `${(val / ZONES.length) * 100}%`;
-      status.textContent = `Asentado: ${val} / ${ZONES.length}`;
-      copy.textContent = "Arrastra cada cristal a su hueco; haz clic derecho o doble clic sobre una pieza para girarla hasta 0°.";
-      next.disabled = val < ZONES.length;
+      const v = ZONES.filter(z => z.placed).length;
+      document.getElementById("m18").style.width = `${(v / ZONES.length) * 100}%`;
+      document.getElementById("st18").textContent = `Asentado ${v} / ${ZONES.length}`;
+      hint.textContent = "Arrastra cada cristal a su hueco; haz doble clic sobre él para girarlo hasta 0°.";
+      next.disabled = v < ZONES.length;
       next.textContent = "Continuar a soldadura";
     } else {
-      const val = ZONES.filter(z => z.soldered).length;
-      meter.style.width = `${(val / ZONES.length) * 100}%`;
-      status.textContent = `Soldadura: ${val} / ${ZONES.length}`;
-      copy.textContent = "Pasa o haz clic sobre las juntas doradas para fundir el estaño y encender la retroiluminación.";
-      next.disabled = true;
-      next.textContent = "Taller completado";
-      if (val === ZONES.length) {
-        document.getElementById("d18Final").classList.add("show");
-        postHeight();
-      }
+      const v = ZONES.filter(z => z.soldered).length;
+      document.getElementById("m18").style.width = `${(v / ZONES.length) * 100}%`;
+      document.getElementById("st18").textContent = `Soldadura ${v} / ${ZONES.length}`;
+      hint.textContent = "Toca o pasa por las juntas doradas para encender la luz completa.";
+      next.disabled = true; next.textContent = "Taller completado";
+      if (v === ZONES.length) { document.getElementById("end18").classList.add("show"); setFrameHeight(); }
     }
   }
 
   canvas.addEventListener("pointerdown", (e) => {
     const p = pos(e);
-    if (phase === 1) {
-      activeZone = ZONES.find(z => Math.hypot(p.x - (frame.x + frame.w * z.rx), p.y - (frame.y + frame.h * z.ry)) <= z.r + 14) || null;
-    } else if (phase === 2) {
+    if (phase === 2) {
       for (let i = ZONES.length - 1; i >= 0; i--) {
         const z = ZONES[i];
-        if (z.placed) continue;
-        if (Math.hypot(p.x - z.px, p.y - z.py) <= z.r + 14) {
-          dragging = z;
-          canvas.setPointerCapture(e.pointerId);
-          return;
+        if (!z.placed && Math.hypot(p.x - z.px, p.y - z.py) <= z.r + 14) {
+          drag = z; canvas.setPointerCapture(e.pointerId); return;
         }
       }
     } else if (phase === 3) {
       for (const z of ZONES) {
         const tx = frame.x + frame.w * z.rx, ty = frame.y + frame.h * z.ry;
-        if (!z.soldered && Math.hypot(p.x - tx, p.y - ty) <= z.r + 16) {
-          z.soldered = true;
-          syncUI();
-          return;
-        }
+        if (!z.soldered && Math.hypot(p.x - tx, p.y - ty) <= z.r + 16) { z.soldered = true; sync(); return; }
       }
     }
   });
@@ -11777,575 +11656,328 @@ function renderDay18(root) {
       z.rot = (z.rot + 90) % 360;
       const tx = frame.x + frame.w * z.rx, ty = frame.y + frame.h * z.ry;
       if (Math.hypot(z.px - tx, z.py - ty) < 36 && z.rot === 0) { z.px = tx; z.py = ty; z.placed = true; }
-      syncUI();
+      sync();
     }
   });
 
   canvas.addEventListener("pointermove", (e) => {
     const p = pos(e);
     if (phase === 1 && e.buttons) {
-      for (const z of ZONES) {
+      ZONES.forEach(z => {
         const tx = frame.x + frame.w * z.rx, ty = frame.y + frame.h * z.ry;
-        if (Math.hypot(p.x - tx, p.y - ty) <= z.r + 14) {
-          z.cut = Math.min(1, z.cut + 0.08);
-          syncUI();
-        }
-      }
-    } else if (phase === 2 && dragging) {
-      dragging.px = p.x; dragging.py = p.y;
-      const tx = frame.x + frame.w * dragging.rx, ty = frame.y + frame.h * dragging.ry;
-      if (Math.hypot(dragging.px - tx, dragging.py - ty) < 36 && dragging.rot === 0) {
-        dragging.px = tx; dragging.py = ty; dragging.placed = true; dragging = null;
-      }
-      syncUI();
+        if (Math.hypot(p.x - tx, p.y - ty) <= z.r + 14) { z.cut = Math.min(1, z.cut + 0.09); sync(); }
+      });
+    } else if (phase === 2 && drag) {
+      drag.px = p.x; drag.py = p.y;
+      const tx = frame.x + frame.w * drag.rx, ty = frame.y + frame.h * drag.ry;
+      if (Math.hypot(drag.px - tx, drag.py - ty) < 36 && drag.rot === 0) { drag.px = tx; drag.py = ty; drag.placed = true; drag = null; }
+      sync();
     }
   });
 
-  canvas.addEventListener("pointerup", () => { dragging = null; activeZone = null; });
-
-  document.getElementById("d18Next").addEventListener("click", () => {
-    if (phase === 1) phase = 2;
-    else if (phase === 2) phase = 3;
-    syncUI();
-  });
-
-  document.getElementById("d18Reset").addEventListener("click", () => {
-    phase = 1; glow = 0;
-    document.getElementById("d18Final").classList.remove("show");
-    ZONES.forEach((z, idx) => {
-      z.cut = 0; z.placed = false; z.soldered = false;
-      z.rot = [90, 180, 270][idx % 3];
-      z.px = idx < 3 ? 74 : (idx < 6 ? 606 : (idx === 6 ? 84 : 596));
-      z.py = [120, 260, 410, 120, 260, 410, 525, 525][idx];
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  document.getElementById("next18").addEventListener("click", () => { phase = phase === 1 ? 2 : 3; sync(); });
+  document.getElementById("reset18").addEventListener("click", () => {
+    phase = 1; glow = 0; document.getElementById("end18").classList.remove("show");
+    ZONES.forEach((z, i) => {
+      z.cut = 0; z.placed = false; z.soldered = false; z.rot = [90,180,270][i%3];
+      z.px = i < 3 ? 74 : (i < 6 ? 606 : (i === 6 ? 84 : 596));
+      z.py = [115,255,395,115,255,395,505,505][i];
     });
-    syncUI(); postHeight();
+    sync(); setFrameHeight();
   });
 
-  function drawGlassClip(z, cx, cy, rot, alpha) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate((rot * Math.PI) / 180);
-    ctx.globalAlpha = alpha;
-    ctx.beginPath();
-    ctx.arc(0, 0, z.r, 0, Math.PI * 2);
-    ctx.clip();
+  function drawClip(z, cx, cy, rot, alpha) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 180); ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.clip();
     if (img && img.complete && img.naturalWidth) {
-      const sx = (z.rx - z.r / frame.w) * img.naturalWidth;
-      const sy = (z.ry - z.r / frame.h) * img.naturalHeight;
-      const sw = (z.r * 2 / frame.w) * img.naturalWidth;
-      const sh = (z.r * 2 / frame.h) * img.naturalHeight;
-      ctx.drawImage(img, sx, sy, sw, sh, -z.r, -z.r, z.r * 2, z.r * 2);
-    } else {
-      ctx.fillStyle = "#5c3b4c";
-      ctx.fillRect(-z.r, -z.r, z.r * 2, z.r * 2);
-    }
+      ctx.drawImage(
+        img,
+        (z.rx - z.r / frame.w) * img.naturalWidth,
+        (z.ry - z.r / frame.h) * img.naturalHeight,
+        (z.r * 2 / frame.w) * img.naturalWidth,
+        (z.r * 2 / frame.h) * img.naturalHeight,
+        -z.r, -z.r, z.r * 2, z.r * 2
+      );
+    } else { ctx.fillStyle = "#5b3b4c"; ctx.fillRect(-z.r, -z.r, z.r * 2, z.r * 2); }
     ctx.restore();
   }
 
   function loop() {
     t += 0.03;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#080c0a";
-    ctx.fillRect(0, 0, W, H);
-
-    // Mesa de trabajo
-    ctx.fillStyle = "#121a16";
-    ctx.fillRect(frame.x - 10, frame.y - 10, frame.w + 20, frame.h + 20);
+    ctx.fillStyle = "#080c0a"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#121a16"; ctx.fillRect(frame.x - 8, frame.y - 8, frame.w + 16, frame.h + 16);
     if (img && img.complete && img.naturalWidth) {
-      ctx.save();
-      ctx.globalAlpha = phase === 3 ? 0.92 : 0.16;
-      ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h);
-      ctx.restore();
+      ctx.save(); ctx.globalAlpha = phase === 3 ? 0.92 : 0.16;
+      ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h); ctx.restore();
     }
-    ctx.strokeStyle = "rgba(212, 184, 122, 0.55)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(212,184,122,0.55)"; ctx.lineWidth = 2;
     ctx.strokeRect(frame.x, frame.y, frame.w, frame.h);
 
-    for (const z of ZONES) {
+    ZONES.forEach(z => {
       const tx = frame.x + frame.w * z.rx, ty = frame.y + frame.h * z.ry;
       if (phase === 1) {
-        ctx.strokeStyle = z.cut >= 0.98 ? "#ebd297" : "rgba(235, 210, 151, 0.45)";
-        ctx.setLineDash(z.cut >= 0.98 ? [] : [6, 5]);
-        ctx.beginPath(); ctx.arc(tx, ty, z.r, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-        if (z.cut > 0) drawGlassClip(z, tx, ty, 0, 0.25 + z.cut * 0.55);
+        ctx.strokeStyle = z.cut >= 0.98 ? "#ebd297" : "rgba(235,210,151,0.45)";
+        ctx.setLineDash(z.cut >= 0.98 ? [] : [6,5]);
+        ctx.beginPath(); ctx.arc(tx, ty, z.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        if (z.cut > 0) drawClip(z, tx, ty, 0, 0.25 + z.cut * 0.55);
       } else if (phase === 2) {
-        if (z.placed) {
-          drawGlassClip(z, tx, ty, 0, 1);
-        } else {
-          ctx.strokeStyle = "rgba(212, 184, 122, 0.28)";
-          ctx.setLineDash([4, 5]);
-          ctx.beginPath(); ctx.arc(tx, ty, z.r, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]);
-          drawGlassClip(z, z.px, z.py, z.rot, 0.96);
-          ctx.strokeStyle = "#d4b87a";
-          ctx.beginPath(); ctx.arc(z.px, z.py, z.r, 0, Math.PI * 2); ctx.stroke();
+        if (z.placed) drawClip(z, tx, ty, 0, 1);
+        else {
+          ctx.strokeStyle = "rgba(212,184,122,0.28)"; ctx.setLineDash([4,5]);
+          ctx.beginPath(); ctx.arc(tx, ty, z.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          drawClip(z, z.px, z.py, z.rot, 0.96);
+          ctx.strokeStyle = "#d4b87a"; ctx.beginPath(); ctx.arc(z.px, z.py, z.r, 0, Math.PI * 2); ctx.stroke();
         }
       } else {
-        drawGlassClip(z, tx, ty, 0, 1);
-        ctx.strokeStyle = z.soldered ? "#f5df9e" : `rgba(245, 223, 158, ${0.4 + Math.sin(t * 4) * 0.3})`;
+        drawClip(z, tx, ty, 0, 1);
+        ctx.strokeStyle = z.soldered ? "#f5df9e" : `rgba(245,223,158,${0.4 + Math.sin(t*4)*0.3})`;
         ctx.lineWidth = z.soldered ? 3 : 2;
         ctx.beginPath(); ctx.arc(tx, ty, z.r, 0, Math.PI * 2); ctx.stroke();
       }
-    }
+    });
 
     if (phase === 3 && ZONES.every(z => z.soldered)) {
       glow = Math.min(1, glow + 0.015);
-      const g = ctx.createRadialGradient(W * 0.5, H * 0.48, 20, W * 0.5, H * 0.48, 360);
-      g.addColorStop(0, `rgba(255, 232, 175, ${0.26 * glow})`);
-      g.addColorStop(1, "rgba(255, 200, 120, 0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
+      const g = ctx.createRadialGradient(W/2, H/2, 20, W/2, H/2, 340);
+      g.addColorStop(0, `rgba(255,232,175,${0.26*glow})`); g.addColorStop(1, "rgba(255,200,120,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
     requestAnimationFrame(loop);
   }
-
-  syncUI();
-  loop();
-  postHeight();
+  sync(); loop(); setFrameHeight();
 }
 
-// ============================================================================
-// DÍA 19: CAJA MUSICAL (ACOPLE DE EJES + MANIVELA CON INERCIA + AUDIO REAL)
-// ============================================================================
-function renderDay19(root) {
+// ----------------------------------------------------------------------------
+// DÍA 19: SANTUARIO MUSICAL (ARPA + VIOLÍN + CIERRE CON CROSSFADE REAL)
+// ----------------------------------------------------------------------------
+function mountDay19(root) {
   root.innerHTML = `
-    <div class="editorial-head">
-      <div class="eyebrow">Acto final · Día 19</div>
-      <h1 class="title">Caja musical · Headpats and Praise</h1>
-      <p class="subtitle">Monta los tres engranajes en sus ejes de latón y gira la manivela con calma. La melodía responde a tu inercia y se apaga si dejas de darle cuerda.</p>
+    <div class="head">
+      <div class="kicker">Cierre · Día 19</div>
+      <h1 class="title">Santuario de cuerdas · Frieren</h1>
+      <p class="sub">Toca o rasguea cada instrumento para que entren sus capas en armonía: arpa (<i>Headpats and Praise</i>), violín y cierre de cuerdas.</p>
     </div>
     <div class="surface">
-      <div class="stage-bar">
-        <div class="stepper">
-          <span class="step-pill active" id="m19p1">01 · Acoplar ejes</span>
-          <span class="step-pill" id="m19p2">02 · Manivela con inercia</span>
-        </div>
-        <div id="d19Status">Ejes: 0 / 3 · Inercia: 0%</div>
+      <div class="bar">
+        <div class="pills"><span class="pill active">3 capas · mezcla viva</span></div>
+        <span id="st19">0 / 3 activas</span>
       </div>
-      <div class="grid-2">
-        <div class="viewport"><canvas id="c19" width="700" height="500"></canvas></div>
-        <div class="controls-card">
-          <div class="field">
-            <label>Volumen de escucha</label>
-            <input id="d19Vol" type="range" min="0" max="1" step="0.02" value="0.72" />
-          </div>
-          <div class="field">
-            <label>Reserva de cuerda</label>
-            <div class="meter"><i id="d19Meter"></i></div>
-          </div>
-          <p class="warn" id="d19Note"></p>
-          <button class="btn" id="d19Reset">Desmontar y empezar de nuevo</button>
+      <div class="grid">
+        <div class="box"><canvas id="c19" width="680" height="460"></canvas></div>
+        <div class="side">
+          <div><label>Volumen general</label><input id="vol19" type="range" min="0" max="1" step="0.02" value="0.78" /></div>
+          <div id="tracksList"></div>
+          <button class="btn" id="stop19">Silenciar santuario</button>
         </div>
       </div>
-      <div class="letter-panel" id="d19Final">
-        <h3>Headpats and Praise</h3>
-        <p>Cada vuelta de esta manivela es un recordatorio de lo orgullosa que estoy de ti. Si algún día el ruido afuera es demasiado, vuelve aquí.</p>
+      <div class="letter-card show" style="background:rgba(16,25,21,0.75);color:var(--ink);font-size:16px;">
+        <p style="margin:0;">Si algún día necesitas paz, deja sonar el arpa primero y suma el violín cuando quieras respirar más hondo.</p>
       </div>
     </div>
   `;
 
-  const img = makeImg(PAYLOAD.img19);
-  const note = document.getElementById("d19Note");
-  const audio = new Audio();
-  audio.loop = true;
-  if (PAYLOAD.aud19 && PAYLOAD.aud19.b64) {
-    audio.src = `data:${PAYLOAD.aud19.mime};base64,${PAYLOAD.aud19.b64}`;
-    note.textContent = "Audio real musica_19 cargado; se sincroniza con el giro de tu manivela.";
-  } else {
-    note.textContent = "Sin archivo musica_19 detectado: usando síntesis de caja musical en vivo al girar la manivela.";
-  }
+  const players = DATA.tracks19.map((tr) => {
+    const a = new Audio();
+    a.loop = true;
+    if (tr.b64) a.src = `data:${tr.mime};base64,${tr.b64}`;
+    return { ...tr, audio: a, active: false, gain: 0 };
+  });
 
-  const canvas = document.getElementById("c19");
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height;
+  const list = document.getElementById("tracksList");
+  players.forEach((p, idx) => {
+    const row = document.createElement("div");
+    row.className = "track-row";
+    row.id = `tr_${idx}`;
+    row.innerHTML = `<span>${p.label}</span><button class="btn" type="button">Tocar</button>`;
+    row.querySelector("button").addEventListener("click", () => toggleTrack(idx));
+    list.appendChild(row);
+  });
 
-  const AXLES = [
-    { x: 205, y: 245, r: 38, teeth: 12, dir: 1 },
-    { x: 292, y: 245, r: 30, teeth: 10, dir: -1 },
-    { x: 372, y: 245, r: 36, teeth: 12, dir: 1 },
-  ];
-  const gears = [
-    { x: 145, y: 425, r: 38, teeth: 12, axle: -1, angle: 0 },
-    { x: 285, y: 425, r: 30, teeth: 10, axle: -1, angle: 0 },
-    { x: 425, y: 425, r: 36, teeth: 12, axle: -1, angle: 0 },
-  ];
-  const crank = { x: 585, y: 285, r: 66, angle: 0, dragging: false, last: 0 };
-
-  let dragGear = null, vel = 0, tension = 0, drum = 0, audioCtx = null, stepNote = 0;
-  const scale = [698.46, 880.0, 1046.5, 1174.66, 1046.5, 880.0, 783.99, 1318.51];
-
-  function synthPing(freq) {
+  let audioCtx = null;
+  const bases = [523.25, 659.25, 783.99];
+  function ping(idx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!audioCtx) audioCtx = new AC();
     if (audioCtx.state === "suspended") audioCtx.resume();
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, now);
+    osc.type = idx === 1 ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(bases[idx], now);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.exponentialRampToValueAtTime(0.09 * Number(document.getElementById("d19Vol").value), now + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0006, now + 0.55);
-    osc.connect(g); g.connect(audioCtx.destination);
-    osc.start(now); osc.stop(now + 0.6);
+    g.gain.exponentialRampToValueAtTime(0.08 * Number(document.getElementById("vol19").value), now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.9);
+    osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.95);
   }
 
-  function pos(e) {
-    const r = canvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  function toggleTrack(idx) {
+    const p = players[idx];
+    p.active = !p.active;
+    if (p.active && p.b64) p.audio.play().catch(() => {});
+    else if (!p.active && p.b64) p.audio.pause();
+    ping(idx);
+    syncTracks();
   }
+
+  function syncTracks() {
+    const onCount = players.filter(p => p.active).length;
+    document.getElementById("st19").textContent = `${onCount} / 3 activas`;
+    players.forEach((p, idx) => {
+      const el = document.getElementById(`tr_${idx}`);
+      el.className = "track-row" + (p.active ? " on" : "");
+      el.querySelector("button").textContent = p.active ? "Pausar" : "Tocar";
+    });
+  }
+
+  document.getElementById("stop19").addEventListener("click", () => {
+    players.forEach(p => { p.active = false; p.audio.pause(); });
+    syncTracks();
+  });
+
+  const canvas = document.getElementById("c19"), ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const INSTR = [
+    { x: 135, y: 230, label: "ARPA" },
+    { x: 340, y: 230, label: "VIOLÍN" },
+    { x: 545, y: 230, label: "CIERRE" },
+  ];
+  let t = 0;
 
   canvas.addEventListener("pointerdown", (e) => {
-    const p = pos(e);
-    for (let i = gears.length - 1; i >= 0; i--) {
-      const g = gears[i];
-      if (Math.hypot(p.x - g.x, p.y - g.y) <= g.r + 12) {
-        dragGear = g; g.axle = -1; canvas.setPointerCapture(e.pointerId); return;
-      }
-    }
-    if (gears.every(g => g.axle !== -1) && Math.hypot(p.x - crank.x, p.y - crank.y) <= crank.r + 28) {
-      crank.dragging = true;
-      crank.last = Math.atan2(p.y - crank.y, p.x - crank.x);
-      canvas.setPointerCapture(e.pointerId);
-    }
+    const r = canvas.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * (W / r.width), my = (e.clientY - r.top) * (H / r.height);
+    INSTR.forEach((ins, idx) => { if (Math.hypot(mx - ins.x, my - ins.y) < 85) toggleTrack(idx); });
   });
-
-  canvas.addEventListener("pointermove", (e) => {
-    const p = pos(e);
-    if (dragGear) { dragGear.x = p.x; dragGear.y = p.y; return; }
-    if (crank.dragging) {
-      const a = Math.atan2(p.y - crank.y, p.x - crank.x);
-      let d = a - crank.last;
-      if (d > Math.PI) d -= Math.PI * 2;
-      if (d < -Math.PI) d += Math.PI * 2;
-      crank.last = a;
-      vel = d * 1.4;
-      crank.angle += d;
-      tension = Math.min(100, tension + Math.abs(d) * 5.2);
-      if (tension >= 100) {
-        document.getElementById("d19Final").classList.add("show");
-        postHeight();
-      }
-    }
-  });
-
-  canvas.addEventListener("pointerup", () => {
-    if (dragGear) {
-      AXLES.forEach((ax, idx) => {
-        if (Math.hypot(dragGear.x - ax.x, dragGear.y - ax.y) < 42 && !gears.some(o => o.axle === idx)) {
-          dragGear.x = ax.x; dragGear.y = ax.y; dragGear.axle = idx;
-        }
-      });
-      dragGear = null;
-    }
-    crank.dragging = false;
-  });
-
-  document.getElementById("d19Reset").addEventListener("click", () => {
-    vel = 0; tension = 0;
-    audio.pause();
-    document.getElementById("d19Final").classList.remove("show");
-    gears.forEach((g, i) => { g.axle = -1; g.x = [145, 285, 425][i]; g.y = 425; });
-    postHeight();
-  });
-
-  function drawGear(x, y, r, teeth, angle, active) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-    ctx.fillStyle = active ? "#d4b87a" : "#3a2e24";
-    ctx.strokeStyle = active ? "#f6e7c1" : "#7e6b4d";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    for (let i = 0; i < teeth; i++) {
-      const a0 = (i / teeth) * Math.PI * 2, a1 = a0 + Math.PI / teeth * 0.55, a2 = a0 + Math.PI / teeth;
-      const ro = r + 6, ri = r - 3;
-      if (i === 0) ctx.moveTo(Math.cos(a0) * ri, Math.sin(a0) * ri);
-      ctx.lineTo(Math.cos(a0) * ro, Math.sin(a0) * ro);
-      ctx.lineTo(Math.cos(a1) * ro, Math.sin(a1) * ro);
-      ctx.lineTo(Math.cos(a1) * ri, Math.sin(a1) * ri);
-      ctx.lineTo(Math.cos(a2) * ri, Math.sin(a2) * ri);
-    }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#140e0a"; ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
 
   function loop() {
-    ctx.clearRect(0, 0, W, H);
-    if (img && img.complete && img.naturalWidth) {
-      ctx.drawImage(img, 0, 0, W, H);
-      ctx.fillStyle = "rgba(8, 12, 10, 0.52)";
-      ctx.fillRect(0, 0, W, H);
-    } else {
-      ctx.fillStyle = "#12100d"; ctx.fillRect(0, 0, W, H);
-    }
-
-    // Cilindro
-    const cg = ctx.createLinearGradient(0, 70, 0, 170);
-    cg.addColorStop(0, "#6e521e"); cg.addColorStop(0.5, "#ebd08c"); cg.addColorStop(1, "#4e3912");
-    ctx.fillStyle = cg; ctx.fillRect(145, 72, 330, 92);
-
-    // Ejes
-    AXLES.forEach(ax => {
-      ctx.strokeStyle = "rgba(235, 208, 140, 0.5)";
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.arc(ax.x, ax.y, ax.r, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
+    t += 0.04;
+    const vol = Number(document.getElementById("vol19").value);
+    players.forEach(p => {
+      p.gain += ((p.active ? 1 : 0) - p.gain) * 0.05;
+      if (p.b64) p.audio.volume = Math.max(0, Math.min(1, vol * p.gain));
     });
 
-    const mounted = gears.filter(g => g.axle !== -1).length;
-    document.getElementById("m19p1").className = "step-pill " + (mounted === 3 ? "done" : "active");
-    document.getElementById("m19p2").className = "step-pill " + (mounted === 3 ? "active" : "");
-
-    if (mounted === 3) {
-      drum += vel;
-      gears.forEach(g => { if (g.axle !== -1) g.angle += vel * AXLES[g.axle].dir; });
-      const vol = Number(document.getElementById("d19Vol").value);
-      const speedRatio = Math.min(1, Math.abs(vel) * 4.5);
-      if (PAYLOAD.aud19 && PAYLOAD.aud19.b64) {
-        audio.volume = Math.max(0, Math.min(1, vol * speedRatio));
-        if (speedRatio > 0.05 && audio.paused) audio.play().catch(() => {});
-        else if (speedRatio <= 0.05 && !audio.paused) audio.pause();
-      } else if (Math.abs(vel) > 0.025 && Math.abs(drum) % 0.9 < Math.abs(vel) * 1.2) {
-        synthPing(scale[stepNote % scale.length]); stepNote++;
+    ctx.fillStyle = "#080d0b"; ctx.fillRect(0, 0, W, H);
+    INSTR.forEach((ins, idx) => {
+      const p = players[idx];
+      ctx.save(); ctx.translate(ins.x, ins.y);
+      ctx.strokeStyle = p.active ? "#f3dc9d" : "rgba(212,184,122,0.32)";
+      ctx.lineWidth = p.active ? 2.6 : 1.5;
+      ctx.strokeRect(-76, -135, 152, 270);
+      for (let s = -48; s <= 48; s += 16) {
+        const vib = p.active ? Math.sin(t * 9 + s) * 4.5 : 0;
+        ctx.beginPath(); ctx.moveTo(s, -110); ctx.quadraticCurveTo(s + vib, 0, s, 110); ctx.stroke();
       }
-    }
-    vel *= 0.968;
-    tension = Math.max(0, tension - 0.04);
-
-    document.getElementById("d19Meter").style.width = `${tension}%`;
-    document.getElementById("d19Status").textContent = `Ejes: ${mounted} / 3 · Inercia: ${Math.round(Math.min(100, Math.abs(vel) * 180))}%`;
-
-    gears.forEach(g => drawGear(g.x, g.y, g.r, g.teeth, g.angle, g.axle !== -1));
-
-    // Manivela
-    ctx.save(); ctx.translate(crank.x, crank.y);
-    ctx.strokeStyle = mounted === 3 ? "#ebd08c" : "#6b5d47";
-    ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, crank.r, 0, Math.PI * 2); ctx.stroke();
-    ctx.rotate(crank.angle);
-    ctx.strokeStyle = "#d4b87a"; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(crank.r - 10, 0); ctx.stroke();
-    ctx.fillStyle = "#7a2632"; ctx.beginPath(); ctx.arc(crank.r - 10, 0, 13, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
+      ctx.fillStyle = "#efe1be"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(ins.label, 0, 158);
+      ctx.restore();
+    });
     requestAnimationFrame(loop);
   }
-  loop();
-  postHeight();
+  syncTracks(); loop(); setFrameHeight();
 }
 
-// ============================================================================
-// DÍA 20: ESTUDIO DE LINTERNAS (PERSONALIZACIÓN COMPLETA + RITUAL + CARTA)
-// ============================================================================
-function renderDay20(root) {
+// ----------------------------------------------------------------------------
+// DÍA 20: CONSTELACIÓN DE RECUERDOS + CARTA COMPLETA
+// ----------------------------------------------------------------------------
+function mountDay20(root) {
   root.innerHTML = `
-    <div class="editorial-head">
-      <div class="eyebrow">Acto final · Día 20</div>
-      <h1 class="title">Estudio de linternas en el cielo</h1>
-      <p class="subtitle">Diseña tu linterna con el mismo cuidado que las esferas del árbol, sella tu deseo, enciende la mecha y suéltala para reunirse con la mía.</p>
+    <div class="head">
+      <div class="kicker">Cierre · Día 20</div>
+      <h1 class="title">Nuestra constelación</h1>
+      <p class="sub">Conecta las 6 estrellas en orden para unir lo que siento por ti y abrir mi carta completa.</p>
     </div>
     <div class="surface">
-      <div class="stage-bar">
-        <div class="stepper">
-          <span class="step-pill active" id="l20p1">01 · Diseño</span>
-          <span class="step-pill" id="l20p2">02 · Sello</span>
-          <span class="step-pill" id="l20p3">03 · Llama</span>
-          <span class="step-pill" id="l20p4">04 · Ascenso</span>
+      <div class="grid">
+        <div class="box">
+          <div class="bar" style="margin:0;padding:10px 14px;">
+            <span>Mapa estelar</span><span id="st20">0 / 6</span>
+          </div>
+          <canvas id="c20" width="640" height="480"></canvas>
+          <div class="bar" style="margin:0;padding:10px 14px;border-bottom:none;border-top:1px solid rgba(212,184,122,0.16);">
+            <span id="note20" style="color:var(--gold-soft);text-transform:none;letter-spacing:0;">Toca la estrella 1 para empezar.</span>
+            <button class="btn" id="rst20">Reiniciar</button>
+          </div>
         </div>
-        <div id="d20Status">Listo para diseñar</div>
-      </div>
-      <div class="grid-2">
-        <div class="viewport"><canvas id="c20" width="680" height="520"></canvas></div>
-        <div class="controls-card">
-          <div class="field">
-            <label>Papel de la linterna</label>
-            <div class="swatches" id="swatches"></div>
-          </div>
-          <div class="field">
-            <label>Textura y filo</label>
-            <select id="paperStyle">
-              <option value="rice">Papel de arroz con filigrana dorada</option>
-              <option value="silk">Seda cálida con costura tenue</option>
-              <option value="lattice">Rejilla de cedro y ámbar</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Emblema</label>
-            <select id="emblemSel">
-              <option value="cerezo">Flor de cerezo</option>
-              <option value="estrella">Estrella de invierno</option>
-              <option value="buhito">Búho de medianoche</option>
-              <option value="corazon">Vínculo</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Intensidad de vela</label>
-            <input id="flameRange" type="range" min="0.4" max="1.4" step="0.05" value="1.0" />
-          </div>
-          <div class="field">
-            <label>Tu deseo para este año</label>
-            <textarea id="wishText" placeholder="Escribe lo que quieres pedir para nosotros..."></textarea>
-          </div>
-          <button class="btn primary" id="d20Action">Sellar y encender ritual</button>
-          <button class="btn" id="d20Snap">Guardar captura del cielo</button>
-        </div>
-      </div>
-      <div class="letter-panel" id="d20Letter">
-        <h3>Mi linterna para ti</h3>
-        <p id="d20CartaBody"></p>
+        <aside class="letter-card show" style="margin:0;">
+          <h3>Para ti, con todo mi amor</h3>
+          <p id="carta20" style="margin:0;opacity:0.35;transition:opacity 0.6s ease;"></p>
+        </aside>
       </div>
     </div>
   `;
+  document.getElementById("carta20").textContent = DATA.carta20;
 
-  document.getElementById("d20CartaBody").textContent = PAYLOAD.carta20;
-
-  const palette = ["#d4b87a", "#7a2632", "#265441", "#e9dcc4", "#46637a"];
-  const swWrap = document.getElementById("swatches");
-  let cfg = { color: palette[0], style: "rice", emblem: "cerezo", flame: 1.0, wish: "" };
-
-  palette.forEach((hex, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "swatch" + (idx === 0 ? " active" : "");
-    b.style.background = hex;
-    b.addEventListener("click", () => {
-      cfg.color = hex;
-      swWrap.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
-      b.classList.add("active");
-    });
-    swWrap.appendChild(b);
-  });
-
-  const canvas = document.getElementById("c20");
-  const ctx = canvas.getContext("2d");
+  const canvas = document.getElementById("c20"), ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
-  const stars = Array.from({ length: 130 }, () => ({ x: Math.random() * W, y: Math.random() * (H * 0.78), r: 0.6 + Math.random() * 1.6, p: Math.random() * 6.28 }));
+  const COORDS = [[0.18,0.72],[0.34,0.46],[0.52,0.64],[0.65,0.34],[0.80,0.52],[0.88,0.22]];
+  const STARS = DATA.estrellas20.map((s, i) => ({ ...s, x: COORDS[i][0]*W, y: COORDS[i][1]*H }));
+  const bg = Array.from({length:110}, () => ({ x:Math.random()*W, y:Math.random()*H, r:0.6+Math.random()*1.5, p:Math.random()*6.28 }));
+  let count = 0, t = 0;
 
-  let state = "design", burn = 0, t = 0;
-  let userL = { x: W * 0.6, y: H - 110, targetY: H * 0.30 };
-  let mineL = { x: W * 0.4, y: H + 120, targetY: H * 0.27 };
-
-  document.getElementById("d20Action").addEventListener("click", () => {
-    cfg.style = document.getElementById("paperStyle").value;
-    cfg.emblem = document.getElementById("emblemSel").value;
-    cfg.flame = Number(document.getElementById("flameRange").value);
-    cfg.wish = document.getElementById("wishText").value.trim() || "Caminar juntos cada estación.";
-
-    if (state === "design") {
-      state = "seal";
-      document.getElementById("l20p2").classList.add("active");
-      document.getElementById("d20Status").textContent = "Deseo sellado · listo para encender";
-      document.getElementById("d20Action").textContent = "Encender mecha y soltar";
-    } else if (state === "seal") {
-      state = "ignite";
-      document.getElementById("l20p3").classList.add("active");
-      document.getElementById("d20Action").disabled = true;
-      const iv = setInterval(() => {
-        burn += 0.03;
-        document.getElementById("d20Status").textContent = `Encendiendo llama… ${Math.round(burn * 100)}%`;
-        if (burn >= 1) {
-          burn = 1;
-          clearInterval(iv);
-          state = "ascend";
-          document.getElementById("l20p4").classList.add("active");
-          document.getElementById("d20Status").textContent = "Ambas linternas en ascenso";
-          document.getElementById("d20Letter").classList.add("show");
-          postHeight();
-        }
-      }, 70);
-    }
-  });
-
-  document.getElementById("d20Snap").addEventListener("click", () => {
-    const a = document.createElement("a");
-    a.download = "dia_20_linternas.png";
-    a.href = canvas.toDataURL("image/png");
-    a.click();
-  });
-
-  function drawEmblem(kind, y) {
-    ctx.save();
-    ctx.strokeStyle = "#fff4d6";
-    ctx.fillStyle = "rgba(255, 244, 214, 0.25)";
-    ctx.lineWidth = 1.6;
-    if (kind === "cerezo") {
-      for (let i = 0; i < 5; i++) {
-        const ang = (Math.PI * 2 * i) / 5;
-        ctx.beginPath();
-        ctx.ellipse(Math.cos(ang) * 11, y + Math.sin(ang) * 11, 9, 5, ang, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-      }
-    } else if (kind === "estrella") {
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const rad = i % 2 === 0 ? 16 : 6;
-        const ang = (Math.PI * i) / 5 - Math.PI / 2;
-        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, y + Math.sin(ang) * rad);
-        else ctx.lineTo(Math.cos(ang) * rad, y + Math.sin(ang) * rad);
-      }
-      ctx.closePath(); ctx.stroke();
+  function sync20() {
+    document.getElementById("st20").textContent = `${count} / ${STARS.length}`;
+    if (count > 0) {
+      const cur = STARS[count - 1];
+      document.getElementById("note20").textContent = `${cur.titulo}: ${cur.nota}`;
     } else {
-      ctx.beginPath(); ctx.arc(0, y, 13, 0, Math.PI * 2); ctx.stroke();
+      document.getElementById("note20").textContent = "Toca la estrella 1 para empezar.";
     }
-    ctx.restore();
+    if (count === STARS.length) {
+      document.getElementById("carta20").style.opacity = "1";
+      setFrameHeight();
+    }
   }
 
-  function drawLantern(l, color, style, emblem, power, isMine) {
-    const sway = state === "ascend" ? Math.sin(t * 1.1 + l.x) * 14 : 0;
-    const x = l.x + sway, y = l.y;
-    const glowR = 135 * power * (state === "ignite" ? burn : (state === "ascend" ? 1 : 0.25));
-    if (glowR > 6) {
-      const g = ctx.createRadialGradient(x, y, 6, x, y, glowR);
-      g.addColorStop(0, isMine ? "rgba(212, 184, 122, 0.42)" : "rgba(255, 224, 155, 0.46)");
-      g.addColorStop(1, "rgba(255, 200, 120, 0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, glowR, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.save(); ctx.translate(x, y);
-    ctx.fillStyle = color;
-    ctx.strokeStyle = style === "lattice" ? "#f6e7c1" : "#d4b87a";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.roundRect(-38, -56, 76, 112, 18); ctx.fill(); ctx.stroke();
-    drawEmblem(emblem, -4);
-    ctx.fillStyle = "rgba(255, 245, 210, 0.9)";
-    ctx.beginPath(); ctx.arc(0, 48, 6 + Math.sin(t * 7) * 1.4, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
+  canvas.addEventListener("pointerdown", (e) => {
+    const r = canvas.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * (W / r.width), my = (e.clientY - r.top) * (H / r.height);
+    const target = STARS[count];
+    if (target && Math.hypot(mx - target.x, my - target.y) <= 34) { count++; sync20(); }
+  });
+
+  document.getElementById("rst20").addEventListener("click", () => {
+    count = 0; document.getElementById("carta20").style.opacity = "0.35"; sync20();
+  });
 
   function loop() {
     t += 0.025;
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#04080f"); sky.addColorStop(0.7, "#0d1c29"); sky.addColorStop(1, "#162629");
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-
-    for (const s of stars) {
-      const a = 0.35 + Math.sin(t * 2 + s.p) * 0.35;
-      ctx.fillStyle = `rgba(246, 237, 214, ${a.toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#040812"); g.addColorStop(1,"#15262e");
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    bg.forEach(s => {
+      ctx.fillStyle = `rgba(245,238,220,${(0.25+Math.sin(t*2+s.p)*0.35).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+    });
+    if (count > 1) {
+      ctx.strokeStyle = "#f3dc9d"; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i < count; i++) { if (i===0) ctx.moveTo(STARS[i].x, STARS[i].y); else ctx.lineTo(STARS[i].x, STARS[i].y); }
+      ctx.stroke();
     }
-
-    if (state === "ascend") {
-      userL.y += (userL.targetY - userL.y) * 0.011;
-      mineL.y += (mineL.targetY - mineL.y) * 0.010;
-    }
-
-    drawLantern(userL, cfg.color, cfg.style, cfg.emblem, cfg.flame, false);
-    if (state === "ascend") drawLantern(mineL, "#1f4d3b", "silk", "cerezo", 1.15, true);
+    STARS.forEach((st, i) => {
+      const done = i < count, next = i === count;
+      ctx.fillStyle = done ? "#fff3cf" : (next ? "#f5d78e" : "rgba(183,194,204,0.45)");
+      ctx.beginPath(); ctx.arc(st.x, st.y, done ? 6.5 : 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#efe1be"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`${i+1}`, st.x, st.y - 13);
+    });
     requestAnimationFrame(loop);
   }
-  loop();
-  postHeight();
+  sync20(); loop(); setFrameHeight();
 }
 
-const mount = document.getElementById("app");
-if (PAYLOAD.dia === 18) renderDay18(mount);
-else if (PAYLOAD.dia === 19) renderDay19(mount);
-else if (PAYLOAD.dia === 20) renderDay20(mount);
+const mount = document.getElementById("root");
+if (DATA.dia === 18) mountDay18(mount);
+else if (DATA.dia === 19) mountDay19(mount);
+else if (DATA.dia === 20) mountDay20(mount);
 </script>
 </body>
 </html>
 """.replace("__PAYLOAD_JSON__", json.dumps(payload, ensure_ascii=False))
 
-    st.components.v1.html(endgame_html, height=1120, scrolling=True)
+    st.components.v1.html(html_final, height=980, scrolling=True)
+
+
     
                
 # =========================
