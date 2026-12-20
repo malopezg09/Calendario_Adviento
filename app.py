@@ -11352,8 +11352,8 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia17, height=740, scrolling=False)
 
 # =========================
-    # =========================
-    # DÍA 18 - VITRAL ROMPECABEZAS DE CEREZO
+   # =========================
+    # DÍA 18 - TALLER DE VITRAL (3 FASES: CORTE, ENCAJE Y SOLDADURA)
     # =========================
     elif dia == 18:
 
@@ -11364,21 +11364,20 @@ elif st.session_state.pantalla == "dia":
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
             DÍA 18: EL VITRAL DE CEREZO
         </h2>
-        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Arrastra cada pieza de vidrio con encajes hacia su hueco en el marco. La imagen base solo aporta textura si existe; el juego funciona completo sin archivos extra.
+        <p style="text-align:center; color:#F1E8D5; line-height:1.65;">
+            Mi amor, hoy armamos este vitral con calma, pieza por pieza, para que la luz te regale una flor tan bonita como tú.
         </p>
         """, unsafe_allow_html=True)
 
-        b64_imagen_18, mime_imagen_18 = "", "image/webp"
+        b64_img18, mime_img18 = "", "image/jpeg"
         for cand in [
-            Path("imagen_18.webp"), Path("imagen_18.png"), Path("imagen_18.jpg"), Path("imagen_18.jpeg"), Path("imagen_18"),
-            Path("static/imagen_18.webp"), Path("static/imagen_18.png"), Path("static/imagen_18.jpg"),
-            Path("assets/imagen_18.webp"), Path("assets/imagen_18.png"), Path("assets/imagen_18.jpg"),
+            Path("imagen_18.jpg"), Path("imagen_18.jpeg"), Path("imagen_18.webp"), Path("imagen_18.png"), Path("imagen_18"),
+            Path("static/imagen_18.jpg"), Path("assets/imagen_18.jpg"),
         ]:
             if cand.exists() and cand.is_file():
-                b64_imagen_18 = base64.b64encode(cand.read_bytes()).decode("utf-8")
+                b64_img18 = base64.b64encode(cand.read_bytes()).decode("utf-8")
                 ext = cand.suffix.lower()
-                mime_imagen_18 = "image/png" if ext == ".png" else ("image/jpeg" if ext in (".jpg", ".jpeg") else "image/webp")
+                mime_img18 = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
                 break
 
         html_dia18 = r"""
@@ -11388,671 +11387,285 @@ elif st.session_state.pantalla == "dia":
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
             * { box-sizing: border-box; }
-            body {
-                margin: 0; background: transparent; color: #F1E8D5;
-                font-family: Georgia, serif; text-align: center; user-select: none;
-            }
-            .wrap { width: 100%; max-width: 820px; margin: 0 auto; padding: 4px 6px 14px; }
+            body { margin:0; background:transparent; color:#F1E8D5; font-family:Georgia,serif; text-align:center; user-select:none; }
+            .wrap { max-width:860px; margin:0 auto; padding:6px; }
             .hud {
-                display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-                background: linear-gradient(145deg, #20392D, #142A21);
-                border: 2px solid #C9A96A; border-radius: 12px; padding: 8px 14px; margin-bottom: 8px;
-                font-size: 13px; color: #E8D5AE;
+                display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+                background:linear-gradient(145deg,#20392D,#142A21); border:2px solid #C9A96A;
+                border-radius:12px; padding:9px 14px; margin-bottom:8px; font-size:13px; color:#E8D5AE;
             }
-            .badge {
-                background: #641E28; color: #F5E8D3; border: 1px solid #C9A96A;
-                border-radius: 999px; padding: 3px 11px; font-size: 11.5px; font-weight: bold;
-            }
-            .frame {
-                border: 3px solid #C9A96A; border-radius: 16px; overflow: hidden;
-                background: #0E1813; box-shadow: 0 12px 28px rgba(0,0,0,0.52);
-            }
-            #puzzleCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
-            .controls { margin-top: 8px; display: flex; justify-content: center; gap: 10px; }
+            .badge { background:#641E28; color:#FFF6E0; border:1px solid #C9A96A; border-radius:999px; padding:3px 11px; font-size:11.5px; font-weight:bold; }
+            .frame { border:3px solid #C9A96A; border-radius:16px; overflow:hidden; background:#0B120E; box-shadow:0 14px 30px rgba(0,0,0,0.55); }
+            #vCanvas { display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; }
+            .bar { margin-top:8px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
             .btn {
-                background: #20392D; color: #F1E8D5; border: 1.5px solid #C9A96A;
-                border-radius: 10px; padding: 7px 14px; font-family: Georgia, serif;
-                font-size: 12.5px; font-weight: bold; cursor: pointer;
+                background:#20392D; color:#F1E8D5; border:1.5px solid #C9A96A; border-radius:10px;
+                padding:8px 14px; font-family:Georgia,serif; font-size:12.5px; font-weight:bold; cursor:pointer;
             }
-            .btn:hover { background: #2F5342; }
-            .win-card {
-                display: none; margin-top: 10px;
-                background: linear-gradient(155deg, #FFFDF7, #F5E8CE); color: #20392D;
-                border: 2px solid #C9A96A; border-radius: 15px; padding: 15px;
+            .btn:hover:not(:disabled) { background:#2F5342; }
+            .btn:disabled { opacity:0.45; cursor:not-allowed; }
+            .love-note {
+                display:none; margin-top:10px; background:linear-gradient(155deg,#FFFDF7,#F5E8CE);
+                color:#20392D; border:2px solid #C9A96A; border-radius:15px; padding:16px;
             }
-            .win-card.show { display: block; }
-            .win-card h3 { margin: 2px 0 6px; color: #641E28; font-size: 19px; }
-            .win-card p { margin: 0; font-size: 14px; }
+            .love-note.show { display:block; }
+            .love-note h3 { margin:0 0 6px; color:#641E28; }
         </style>
         </head>
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="badge">DÍA 18 · VITRAL ROMPECABEZAS</span>
-                <span id="hudPlaced">Encajadas: <b>0 / 9</b></span>
-                <span id="hudEstado">Arrastra cada pieza al marco</span>
+                <span class="badge" id="phaseBadge">FASE 1/3 · CORTE DE CRISTAL</span>
+                <span id="hudProg">Progreso: <b>0 / 6</b></span>
+                <span id="hudTip">Traza o haz clic en cada cristal para cortarlo con cariño</span>
             </div>
-            <div class="frame">
-                <canvas id="puzzleCanvas" width="800" height="470"></canvas>
+            <div class="frame"><canvas id="vCanvas" width="840" height="500"></canvas></div>
+            <div class="bar">
+                <button class="btn" id="btnRotate" type="button" onclick="rotateSelected()" disabled>↻ Rotar cristal (R)</button>
+                <button class="btn" id="btnNext" type="button" onclick="advancePhase()" disabled>Siguiente paso →</button>
             </div>
-            <div class="controls">
-                <button class="btn" type="button" onclick="resetPuzzle()">↻ Reacomodar piezas</button>
-            </div>
-            <div class="win-card" id="winCard">
-                <h3>¡Vitral de cerezo restaurado!</h3>
-                <p>Todas las piezas encajaron en su lugar y la luz cálida atraviesa la flor completa.</p>
-            </div>
-        </div>
-        <script>
-        const B64 = "__B64_IMAGEN_18__";
-        const MIME = "__MIME_IMAGEN_18__";
-        const canvas = document.getElementById("puzzleCanvas");
-        const ctx = canvas.getContext("2d");
-        const W = canvas.width, H = canvas.height;
-
-        const COLS = 3, ROWS = 3;
-        const BOARD = { x: 185, y: 26, w: 430, h: 310 };
-        const PW = BOARD.w / COLS, PH = BOARD.h / ROWS;
-
-        // Pestañas por borde: 1 = saliente, -1 = entrante, 0 = plano
-        const TABS = [
-            { t: 0, r: 1,  b: 1,  l: 0 },
-            { t: 0, r: -1, b: -1, l: -1 },
-            { t: 0, r: 0,  b: 1,  l: 1 },
-            { t: -1, r: 1, b: 1,  l: 0 },
-            { t: 1,  r: -1, b: -1, l: -1 },
-            { t: -1, r: 0, b: 1,  l: 1 },
-            { t: -1, r: 1, b: 0,  l: 0 },
-            { t: 1,  r: -1, b: 0,  l: -1 },
-            { t: -1, r: 0, b: 0,  l: 1 }
-        ];
-
-        const GLASS_PALETTE = [
-            "#1E563F", "#E8B7C2", "#2C6E52",
-            "#F3D2D9", "#D79AA9", "#E5B85B",
-            "#163F2E", "#F7E5C6", "#23523D"
-        ];
-
-        let sourceCanvas = document.createElement("canvas");
-        sourceCanvas.width = BOARD.w;
-        sourceCanvas.height = BOARD.h;
-        let sctx = sourceCanvas.getContext("2d");
-
-        let userImg = new Image();
-        let hasUserImg = false;
-        let pieces = [];
-        let dragging = null;
-        let dragOffset = { x: 0, y: 0 };
-
-        function drawProceduralCherryVitral() {
-            const g = sctx.createLinearGradient(0, 0, BOARD.w, BOARD.h);
-            g.addColorStop(0, "#15382B");
-            g.addColorStop(0.55, "#235340");
-            g.addColorStop(1, "#3A281E");
-            sctx.fillStyle = g;
-            sctx.fillRect(0, 0, BOARD.w, BOARD.h);
-
-            // Celdas de vidrio emplomado
-            for (let r = 0; r < ROWS; r++) {
-                for (let c = 0; c < COLS; c++) {
-                    sctx.fillStyle = GLASS_PALETTE[(r * COLS + c) % GLASS_PALETTE.length];
-                    sctx.globalAlpha = 0.72;
-                    sctx.fillRect(c * PW + 3, r * PH + 3, PW - 6, PH - 6);
-                }
-            }
-            sctx.globalAlpha = 1;
-
-            // Rama oscura
-            sctx.strokeStyle = "#2A1B14";
-            sctx.lineWidth = 12;
-            sctx.lineCap = "round";
-            sctx.beginPath();
-            sctx.moveTo(25, BOARD.h - 45);
-            sctx.quadraticCurveTo(BOARD.w * 0.45, BOARD.h * 0.58, BOARD.w - 30, BOARD.h * 0.34);
-            sctx.stroke();
-
-            // Flores de cerezo
-            const centers = [
-                [BOARD.w * 0.28, BOARD.h * 0.45],
-                [BOARD.w * 0.52, BOARD.h * 0.38],
-                [BOARD.w * 0.74, BOARD.h * 0.52],
-                [BOARD.w * 0.42, BOARD.h * 0.72]
-            ];
-            for (const [cx, cy] of centers) {
-                for (let k = 0; k < 5; k++) {
-                    const ang = (Math.PI * 2 * k) / 5;
-                    sctx.fillStyle = k % 2 === 0 ? "#F9DCE4" : "#EBB4C3";
-                    sctx.beginPath();
-                    sctx.ellipse(cx + Math.cos(ang) * 18, cy + Math.sin(ang) * 18, 16, 10, ang, 0, Math.PI * 2);
-                    sctx.fill();
-                    sctx.strokeStyle = "#3A2329";
-                    sctx.lineWidth = 2;
-                    sctx.stroke();
-                }
-                sctx.fillStyle = "#E5B85B";
-                sctx.beginPath();
-                sctx.arc(cx, cy, 6, 0, Math.PI * 2);
-                sctx.fill();
-            }
-        }
-
-        function rebuildSource() {
-            sctx.clearRect(0, 0, BOARD.w, BOARD.h);
-            if (hasUserImg) {
-                sctx.drawImage(userImg, 0, 0, BOARD.w, BOARD.h);
-            } else {
-                drawProceduralCherryVitral();
-            }
-        }
-
-        function tracePiecePath(ctxTarget, x, y, w, h, tabs) {
-            const tab = Math.min(w, h) * 0.17;
-            ctxTarget.beginPath();
-            ctxTarget.moveTo(x, y);
-
-            // Arriba
-            if (tabs.t === 0) ctxTarget.lineTo(x + w, y);
-            else {
-                ctxTarget.lineTo(x + w * 0.36, y);
-                ctxTarget.arc(x + w * 0.5, y + tabs.t * tab * 0.55, tab * 0.55, Math.PI, 0, tabs.t < 0);
-                ctxTarget.lineTo(x + w, y);
-            }
-            // Derecha
-            if (tabs.r === 0) ctxTarget.lineTo(x + w, y + h);
-            else {
-                ctxTarget.lineTo(x + w, y + h * 0.36);
-                ctxTarget.arc(x + w + tabs.r * tab * 0.55, y + h * 0.5, tab * 0.55, -Math.PI / 2, Math.PI / 2, tabs.r < 0);
-                ctxTarget.lineTo(x + w, y + h);
-            }
-            // Abajo
-            if (tabs.b === 0) ctxTarget.lineTo(x, y + h);
-            else {
-                ctxTarget.lineTo(x + w * 0.64, y + h);
-                ctxTarget.arc(x + w * 0.5, y + h + tabs.b * tab * 0.55, tab * 0.55, 0, Math.PI, tabs.b < 0);
-                ctxTarget.lineTo(x, y + h);
-            }
-            // Izquierda
-            if (tabs.l === 0) ctxTarget.lineTo(x, y);
-            else {
-                ctxTarget.lineTo(x, y + h * 0.64);
-                ctxTarget.arc(x + tabs.l * tab * 0.55, y + h * 0.5, tab * 0.55, Math.PI / 2, -Math.PI / 2, tabs.l < 0);
-                ctxTarget.lineTo(x, y);
-            }
-            ctxTarget.closePath();
-        }
-
-        function resetPuzzle() {
-            pieces = [];
-            const traySlots = Array.from({ length: COLS * ROWS }, (_, i) => i).sort(() => Math.random() - 0.5);
-            for (let i = 0; i < COLS * ROWS; i++) {
-                const c = i % COLS, r = Math.floor(i / COLS);
-                const slot = traySlots[i];
-                const sc = slot % 9;
-                pieces.push({
-                    id: i,
-                    tx: BOARD.x + c * PW,
-                    ty: BOARD.y + r * PH,
-                    x: 24 + sc * 84 + (Math.random() - 0.5) * 14,
-                    y: 365 + (slot % 2) * 26,
-                    tabs: TABS[i],
-                    locked: false
-                });
-            }
-            document.getElementById("winCard").classList.remove("show");
-            updateHud();
-        }
-
-        function updateHud() {
-            const ok = pieces.filter(p => p.locked).length;
-            document.getElementById("hudPlaced").innerHTML = `Encajadas: <b>${ok} / 9</b>`;
-            if (ok === 9) {
-                document.getElementById("hudEstado").innerHTML = `<b style="color:#F7D36B;">¡Completado!</b>`;
-                document.getElementById("winCard").classList.add("show");
-            }
-        }
-
-        function getPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            return {
-                x: (e.clientX - rect.left) * (W / rect.width),
-                y: (e.clientY - rect.top) * (H / rect.height)
-            };
-        }
-
-        canvas.addEventListener("pointerdown", (e) => {
-            const p = getPos(e);
-            for (let i = pieces.length - 1; i >= 0; i--) {
-                const pc = pieces[i];
-                if (pc.locked) continue;
-                if (p.x >= pc.x - 18 && p.x <= pc.x + PW + 18 && p.y >= pc.y - 18 && p.y <= pc.y + PH + 18) {
-                    dragging = pc;
-                    dragOffset = { x: p.x - pc.x, y: p.y - pc.y };
-                    pieces.splice(i, 1);
-                    pieces.push(pc);
-                    canvas.setPointerCapture(e.pointerId);
-                    break;
-                }
-            }
-        });
-
-        canvas.addEventListener("pointermove", (e) => {
-            if (!dragging) return;
-            const p = getPos(e);
-            dragging.x = p.x - dragOffset.x;
-            dragging.y = p.y - dragOffset.y;
-        });
-
-        canvas.addEventListener("pointerup", () => {
-            if (!dragging) return;
-            if (Math.hypot(dragging.x - dragging.tx, dragging.y - dragging.ty) < 34) {
-                dragging.x = dragging.tx;
-                dragging.y = dragging.ty;
-                dragging.locked = true;
-                updateHud();
-            }
-            dragging = null;
-        });
-
-        function render() {
-            ctx.clearRect(0, 0, W, H);
-
-            // Fondo de marco
-            const bg = ctx.createRadialGradient(W * 0.5, H * 0.4, 30, W * 0.5, H * 0.5, W * 0.65);
-            bg.addColorStop(0, "#1D362B");
-            bg.addColorStop(1, "#0B130F");
-            ctx.fillStyle = bg;
-            ctx.fillRect(0, 0, W, H);
-
-            // Guías del tablero
-            ctx.fillStyle = "rgba(10, 18, 14, 0.72)";
-            ctx.fillRect(BOARD.x - 6, BOARD.y - 6, BOARD.w + 12, BOARD.h + 12);
-            ctx.strokeStyle = "#C9A96A";
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(BOARD.x - 6, BOARD.y - 6, BOARD.w + 12, BOARD.h + 12);
-
-            for (const pc of pieces) {
-                ctx.save();
-                tracePiecePath(ctx, pc.tx, pc.ty, PW, PH, pc.tabs);
-                ctx.strokeStyle = "rgba(232, 213, 174, 0.22)";
-                ctx.lineWidth = 1.4;
-                ctx.stroke();
-                ctx.restore();
-            }
-
-            // Piezas
-            for (const pc of pieces) {
-                ctx.save();
-                tracePiecePath(ctx, pc.x, pc.y, PW, PH, pc.tabs);
-                ctx.clip();
-                const srcX = (pc.id % COLS) * PW;
-                const srcY = Math.floor(pc.id / COLS) * PH;
-                ctx.drawImage(sourceCanvas, srcX - 18, srcY - 18, PW + 36, PH + 36, pc.x - 18, pc.y - 18, PW + 36, PH + 36);
-                ctx.restore();
-
-                ctx.save();
-                tracePiecePath(ctx, pc.x, pc.y, PW, PH, pc.tabs);
-                ctx.lineWidth = pc.locked ? 1.5 : 2.6;
-                ctx.strokeStyle = pc.locked ? "rgba(247, 211, 107, 0.55)" : "#1B1511";
-                ctx.stroke();
-                ctx.restore();
-            }
-
-            requestAnimationFrame(render);
-        }
-
-        userImg.onload = () => { hasUserImg = true; rebuildSource(); };
-        if (B64) userImg.src = `data:${MIME};base64,${B64}`;
-        rebuildSource();
-        resetPuzzle();
-        render();
-        </script>
-        </body>
-        </html>
-        """.replace("__B64_IMAGEN_18__", b64_imagen_18).replace("__MIME_IMAGEN_18__", mime_imagen_18)
-
-        st.components.v1.html(html_dia18, height=640, scrolling=False)
-
-# =========================
-    # DÍA 19 - CAJA MUSICAL (ENGRANAJES + MANIVELA MANUAL)
-    # =========================
-    elif dia == 19:
-
-        import base64
-        from pathlib import Path
-
-        st.markdown("""
-        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 19: LA CAJA MUSICAL
-        </h2>
-        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            1) Conecta los 3 engranajes para enlazar la manivela con el cilindro. 2) Arrastra la manivela en círculos para girar el mecanismo y escuchar <i>Headpats and Praise</i> en vivo.
-        </p>
-        """, unsafe_allow_html=True)
-
-        b64_img19, mime_img19 = "", "image/webp"
-        for cand in [
-            Path("imagen_19.webp"), Path("imagen_19.png"), Path("imagen_19.jpg"), Path("imagen_19.jpeg"), Path("imagen_19"),
-            Path("static/imagen_19.webp"), Path("static/imagen_19.png"), Path("static/imagen_19.jpg"),
-            Path("assets/imagen_19.webp"), Path("assets/imagen_19.png"), Path("assets/imagen_19.jpg"),
-        ]:
-            if cand.exists() and cand.is_file():
-                b64_img19 = base64.b64encode(cand.read_bytes()).decode("utf-8")
-                ext = cand.suffix.lower()
-                mime_img19 = "image/png" if ext == ".png" else ("image/jpeg" if ext in (".jpg", ".jpeg") else "image/webp")
-                break
-
-        b64_aud19, mime_aud19 = "", "audio/mpeg"
-        for cand in [
-            Path("musica_19.mp3"), Path("musica_19.wav"), Path("musica_19.ogg"), Path("musica_19.m4a"), Path("musica_19"),
-            Path("static/musica_19.mp3"), Path("static/musica_19.wav"), Path("static/musica_19.ogg"),
-            Path("assets/musica_19.mp3"), Path("assets/musica_19.wav"), Path("assets/musica_19.ogg"),
-        ]:
-            if cand.exists() and cand.is_file():
-                b64_aud19 = base64.b64encode(cand.read_bytes()).decode("utf-8")
-                ext = cand.suffix.lower()
-                mime_aud19 = "audio/wav" if ext == ".wav" else ("audio/ogg" if ext == ".ogg" else ("audio/mp4" if ext == ".m4a" else "audio/mpeg"))
-                break
-
-        html_dia19 = r"""
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-            * { box-sizing: border-box; }
-            body {
-                margin: 0; background: transparent; color: #F1E8D5;
-                font-family: Georgia, serif; text-align: center; user-select: none;
-            }
-            .wrap { width: 100%; max-width: 820px; margin: 0 auto; padding: 4px 6px 14px; }
-            .hud {
-                display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-                background: linear-gradient(145deg, #20392D, #142A21);
-                border: 2px solid #C9A96A; border-radius: 12px; padding: 8px 14px; margin-bottom: 8px;
-                font-size: 13px; color: #E8D5AE;
-            }
-            .badge {
-                background: #641E28; color: #F5E8D3; border: 1px solid #C9A96A;
-                border-radius: 999px; padding: 3px 11px; font-size: 11.5px; font-weight: bold;
-            }
-            .frame {
-                border: 3px solid #C9A96A; border-radius: 16px; overflow: hidden;
-                background: #17100B; box-shadow: 0 12px 28px rgba(0,0,0,0.52);
-            }
-            #boxCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; }
-            .win-card {
-                display: none; margin-top: 10px;
-                background: linear-gradient(155deg, #FFFDF7, #F5E8CE); color: #20392D;
-                border: 2px solid #C9A96A; border-radius: 15px; padding: 15px;
-            }
-            .win-card.show { display: block; }
-            .win-card h3 { margin: 2px 0 6px; color: #641E28; font-size: 19px; }
-            .win-card p { margin: 0; font-size: 14px; }
-        </style>
-        </head>
-        <body>
-        <div class="wrap">
-            <div class="hud">
-                <span class="badge">DÍA 19 · CAJA MUSICAL</span>
-                <span id="hudGears">Engranajes conectados: <b>0 / 3</b></span>
-                <span id="hudCrank">Manivela: <b>Conecta los engranajes</b></span>
-            </div>
-            <div class="frame">
-                <canvas id="boxCanvas" width="800" height="460"></canvas>
-            </div>
-            <audio id="audio19" loop></audio>
-            <div class="win-card" id="winCard">
-                <h3>♪ Headpats and Praise ♪</h3>
-                <p>El mecanismo está completo y la manivela hizo sonar la melodía.</p>
+            <div class="love-note" id="loveNote">
+                <h3>Nuestro vitral ya brilla, amor</h3>
+                <p>Cada fragmento encajó como encajaste tú en mi vida. Gracias por dejarme cuidar cada detalle.</p>
             </div>
         </div>
         <script>
-        const B64_IMG = "__B64_IMG19__";
-        const MIME_IMG = "__MIME_IMG19__";
-        const B64_AUD = "__B64_AUD19__";
-        const MIME_AUD = "__MIME_AUD19__";
-
-        const canvas = document.getElementById("boxCanvas");
-        const ctx = canvas.getContext("2d");
+        const B64 = "__B64_IMG18__", MIME = "__MIME_IMG18__";
+        const canvas = document.getElementById("vCanvas"), ctx = canvas.getContext("2d");
         const W = canvas.width, H = canvas.height;
-        const audio = document.getElementById("audio19");
-        if (B64_AUD) audio.src = `data:${MIME_AUD};base64,${B64_AUD}`;
+        const BOARD = { x: 255, y: 24, w: 330, h: 452 };
 
-        let userImg = new Image();
-        let hasUserImg = false;
-
-        // 3 engranajes acoplables en el banco inferior
-        const GEARS = [
-            { x: 245, y: 365, r: 36, teeth: 10, mounted: false, angle: 0 },
-            { x: 332, y: 365, r: 28, teeth: 8,  mounted: false, angle: 0 },
-            { x: 405, y: 365, r: 34, teeth: 10, mounted: false, angle: 0 }
+        const SHARDS = [
+            { id:0, name:"Flor superior",   rx:0.52, ry:0.22, r:56, cut:false, placed:false, rot:90,  sx:70,  sy:95,  soldered:false },
+            { id:1, name:"Pétalo lila",     rx:0.24, ry:0.24, r:52, cut:false, placed:false, rot:180, sx:70,  sy:245, soldered:false },
+            { id:2, name:"Flor izquierda",  rx:0.35, ry:0.39, r:58, cut:false, placed:false, rot:270, sx:70,  sy:395, soldered:false },
+            { id:3, name:"Rama central",    rx:0.65, ry:0.56, r:56, cut:false, placed:false, rot:90,  sx:770, sy:95,  soldered:false },
+            { id:4, name:"Flor inferior",   rx:0.48, ry:0.83, r:56, cut:false, placed:false, rot:180, sx:770, sy:245, soldered:false },
+            { id:5, name:"Brotes dorados",  rx:0.78, ry:0.28, r:48, cut:false, placed:false, rot:270, sx:770, sy:395, soldered:false }
         ];
-        const CRANK = { x: 645, y: 345, r: 58, angle: 0, dragging: false, lastAngle: 0 };
 
-        let drumAngle = 0;
-        let soundDecay = 0;
-        let noteStep = 0;
-        let audioCtx = null;
-        let completed = false;
+        let img = new Image(), imgReady = false;
+        let phase = 1; // 1=cut, 2=place, 3=solder/glow
+        let dragging = null, selectedId = null, glow = 0, t = 0;
 
-        // Frase suave inspirada en Headpats and Praise (F / G / A / C / D)
-        const MELODY = [698.46, 783.99, 880.00, 1046.50, 987.77, 880.00, 783.99, 1174.66];
-
-        function playMusicBoxNote(freq) {
-            if (B64_AUD && audio.src) {
-                if (audio.paused) audio.play().catch(() => {});
-                return;
-            }
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return;
-            if (!audioCtx) audioCtx = new AC();
-            if (audioCtx.state === "suspended") audioCtx.resume();
-
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.11, now + 0.012);
-            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.52);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.55);
-        }
-
-        function allGearsMounted() {
-            return GEARS.every(g => g.mounted);
-        }
-
-        function updateHud() {
-            const count = GEARS.filter(g => g.mounted).length;
-            document.getElementById("hudGears").innerHTML = `Engranajes conectados: <b>${count} / 3</b>`;
-            document.getElementById("hudCrank").innerHTML = count < 3
-                ? `Manivela: <b>Bloqueada</b>`
-                : (soundDecay > 0 ? `Manivela: <b style="color:#F7D36B;">Girando ♪</b>` : `Manivela: <b>Arrastra en círculo</b>`);
-        }
-
-        function getPos(e) {
+        function getPos(e){
             const rect = canvas.getBoundingClientRect();
-            return {
-                x: (e.clientX - rect.left) * (W / rect.width),
-                y: (e.clientY - rect.top) * (H / rect.height)
-            };
+            return { x:(e.clientX-rect.left)*(W/rect.width), y:(e.clientY-rect.top)*(H/rect.height) };
         }
 
-        canvas.addEventListener("pointerdown", (e) => {
-            const p = getPos(e);
-            for (const g of GEARS) {
-                if (Math.hypot(p.x - g.x, p.y - g.y) <= g.r + 12) {
-                    g.mounted = !g.mounted;
-                    updateHud();
-                    return;
-                }
-            }
-            if (allGearsMounted() && Math.hypot(p.x - CRANK.x, p.y - CRANK.y) <= CRANK.r + 24) {
-                CRANK.dragging = true;
-                CRANK.lastAngle = Math.atan2(p.y - CRANK.y, p.x - CRANK.x);
-                canvas.setPointerCapture(e.pointerId);
-            }
-        });
+        function updateHUD(){
+            const badge = document.getElementById("phaseBadge");
+            const prog = document.getElementById("hudProg");
+            const tip = document.getElementById("hudTip");
+            const btnRot = document.getElementById("btnRotate");
+            const btnNext = document.getElementById("btnNext");
 
-        canvas.addEventListener("pointermove", (e) => {
-            if (!CRANK.dragging) return;
-            const p = getPos(e);
-            const ang = Math.atan2(p.y - CRANK.y, p.x - CRANK.x);
-            let delta = ang - CRANK.lastAngle;
-            if (delta > Math.PI) delta -= Math.PI * 2;
-            if (delta < -Math.PI) delta += Math.PI * 2;
-            CRANK.lastAngle = ang;
-
-            const step = Math.abs(delta);
-            if (step > 0.01) {
-                CRANK.angle += delta;
-                drumAngle += delta * 0.65;
-                GEARS.forEach((g, idx) => { g.angle += delta * (idx % 2 === 0 ? 1.2 : -1.4); });
-                soundDecay = 12;
-
-                if (Math.abs(drumAngle) % 1.1 < step * 0.9) {
-                    playMusicBoxNote(MELODY[noteStep % MELODY.length]);
-                    noteStep++;
-                }
-                if (!completed && Math.abs(CRANK.angle) > Math.PI * 4) {
-                    completed = true;
-                    document.getElementById("winCard").classList.add("show");
-                }
-                updateHud();
-            }
-        });
-
-        canvas.addEventListener("pointerup", () => {
-            CRANK.dragging = false;
-            updateHud();
-        });
-
-        function drawGear(g) {
-            ctx.save();
-            ctx.translate(g.x, g.y);
-            ctx.rotate(g.angle);
-
-            ctx.fillStyle = g.mounted ? "#D9B05B" : "rgba(45, 34, 24, 0.72)";
-            ctx.strokeStyle = g.mounted ? "#FFF0C2" : "#9E804B";
-            ctx.lineWidth = 2;
-
-            ctx.beginPath();
-            for (let i = 0; i < g.teeth; i++) {
-                const a0 = (i / g.teeth) * Math.PI * 2;
-                const a1 = a0 + (Math.PI / g.teeth) * 0.55;
-                const a2 = a0 + (Math.PI / g.teeth);
-                const rOut = g.r + 7, rIn = g.r - 3;
-                if (i === 0) ctx.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
-                ctx.lineTo(Math.cos(a0) * rOut, Math.sin(a0) * rOut);
-                ctx.lineTo(Math.cos(a1) * rOut, Math.sin(a1) * rOut);
-                ctx.lineTo(Math.cos(a1) * rIn, Math.sin(a1) * rIn);
-                ctx.lineTo(Math.cos(a2) * rIn, Math.sin(a2) * rIn);
-            }
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#2A1B12";
-            ctx.beginPath();
-            ctx.arc(0, 0, g.r * 0.34, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        }
-
-        function render() {
-            ctx.clearRect(0, 0, W, H);
-            if (hasUserImg) {
-                ctx.drawImage(userImg, 0, 0, W, H);
-                ctx.fillStyle = "rgba(14, 10, 7, 0.45)";
-                ctx.fillRect(0, 285, W, 175);
+            if(phase === 1){
+                const c = SHARDS.filter(s=>s.cut).length;
+                badge.textContent = "FASE 1/3 · CORTE DE CRISTAL";
+                prog.innerHTML = `Cortados: <b>${c} / 6</b>`;
+                tip.textContent = "Toca cada cristal del vitral para cortarlo con precisión";
+                btnRot.disabled = true;
+                btnNext.disabled = c < 6;
+            } else if(phase === 2){
+                const p = SHARDS.filter(s=>s.placed).length;
+                badge.textContent = "FASE 2/3 · ENCAJE";
+                prog.innerHTML = `Encajados: <b>${p} / 6</b>`;
+                tip.textContent = "Arrastra a su hueco y rota (0°) para que encaje";
+                btnRot.disabled = selectedId === null;
+                btnNext.disabled = p < 6;
             } else {
-                const g = ctx.createLinearGradient(0, 0, 0, H);
-                g.addColorStop(0, "#2B1E14");
-                g.addColorStop(1, "#16261E");
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, W, H);
+                const so = SHARDS.filter(s=>s.soldered).length;
+                badge.textContent = "FASE 3/3 · SOLDADURA Y LUZ";
+                prog.innerHTML = `Sellados: <b>${so} / 6</b>`;
+                tip.textContent = "Pasa o haz clic sobre las uniones doradas para encender la luz";
+                btnRot.disabled = true;
+                btnNext.disabled = true;
             }
+        }
 
-            // Cilindro de latón superior
-            ctx.fillStyle = "#2A1A10";
-            ctx.fillRect(195, 70, 410, 175);
-            ctx.strokeStyle = "#C9A96A";
-            ctx.lineWidth = 3;
-            ctx.strokeRect(195, 70, 410, 175);
+        function rotateSelected(){
+            if(phase !== 2 || selectedId === null) return;
+            const s = SHARDS[selectedId];
+            if(s.placed) return;
+            s.rot = (s.rot + 90) % 360;
+            snapIfReady(s);
+            updateHUD();
+        }
 
-            const cylGrad = ctx.createLinearGradient(0, 105, 0, 205);
-            cylGrad.addColorStop(0, "#8B6926");
-            cylGrad.addColorStop(0.5, "#F2D488");
-            cylGrad.addColorStop(1, "#6E5019");
-            ctx.fillStyle = cylGrad;
-            ctx.fillRect(230, 108, 340, 96);
+        function advancePhase(){
+            if(phase === 1 && SHARDS.every(s=>s.cut)){ phase = 2; updateHUD(); }
+            else if(phase === 2 && SHARDS.every(s=>s.placed)){ phase = 3; updateHUD(); }
+        }
 
-            // Púas girando en el cilindro
-            ctx.fillStyle = "#FFF7DC";
-            for (let i = 0; i < 28; i++) {
-                const px = 242 + ((i * 37 + drumAngle * 60) % 316);
-                const py = 118 + ((i * 19) % 76);
-                ctx.fillRect(px, py, 4, 4);
+        function snapIfReady(s){
+            const tx = BOARD.x + BOARD.w * s.rx;
+            const ty = BOARD.y + BOARD.h * s.ry;
+            if(Math.hypot(s.sx - tx, s.sy - ty) < 42 && s.rot % 360 === 0){
+                s.sx = tx; s.sy = ty; s.placed = true;
             }
+        }
 
-            // Engranajes
-            GEARS.forEach(drawGear);
+        canvas.addEventListener("pointerdown", (e)=>{
+            const p = getPos(e);
+            if(phase === 1){
+                for(const s of SHARDS){
+                    const tx = BOARD.x + BOARD.w * s.rx, ty = BOARD.y + BOARD.h * s.ry;
+                    if(!s.cut && Math.hypot(p.x - tx, p.y - ty) <= s.r + 12){
+                        s.cut = true;
+                        for(let k=0;k<8;k++) sparks.push({x:tx,y:ty,vx:(Math.random()-0.5)*3,vy:(Math.random()-0.5)*3,a:1});
+                        updateHUD(); return;
+                    }
+                }
+            } else if(phase === 2){
+                for(let i=SHARDS.length-1;i>=0;i--){
+                    const s = SHARDS[i];
+                    if(s.placed) continue;
+                    if(Math.hypot(p.x - s.sx, p.y - s.sy) <= s.r + 16){
+                        dragging = s; selectedId = s.id;
+                        canvas.setPointerCapture(e.pointerId);
+                        updateHUD(); return;
+                    }
+                }
+            } else if(phase === 3){
+                for(const s of SHARDS){
+                    const tx = BOARD.x + BOARD.w * s.rx, ty = BOARD.y + BOARD.h * s.ry;
+                    if(!s.soldered && Math.hypot(p.x - tx, p.y - ty) <= s.r + 14){
+                        s.soldered = true;
+                        for(let k=0;k<14;k++) sparks.push({x:tx,y:ty,vx:(Math.random()-0.5)*4,vy:(Math.random()-0.5)*4,a:1});
+                        updateHUD();
+                        if(SHARDS.every(x=>x.soldered)) document.getElementById("loveNote").classList.add("show");
+                        return;
+                    }
+                }
+            }
+        });
 
-            // Manivela manual
+        canvas.addEventListener("pointermove", (e)=>{
+            if(!dragging || phase !== 2) return;
+            const p = getPos(e);
+            dragging.sx = p.x; dragging.sy = p.y;
+            snapIfReady(dragging);
+            updateHUD();
+        });
+
+        canvas.addEventListener("pointerup", ()=>{ dragging = null; });
+
+        window.addEventListener("keydown", (e)=>{ if(e.key.toLowerCase()==="r") rotateSelected(); });
+
+        let sparks = [];
+
+        function drawShard(s, x, y, rot, alpha=1, highlight=false){
             ctx.save();
-            ctx.translate(CRANK.x, CRANK.y);
-            ctx.strokeStyle = allGearsMounted() ? "#F7D36B" : "#7D6B4B";
-            ctx.lineWidth = 3;
+            ctx.translate(x, y);
+            ctx.rotate(rot * Math.PI / 180);
+            ctx.globalAlpha = alpha;
             ctx.beginPath();
-            ctx.arc(0, 0, CRANK.r, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.rotate(CRANK.angle);
-            ctx.strokeStyle = "#E8C574";
-            ctx.lineWidth = 8;
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(CRANK.r - 8, 0);
-            ctx.stroke();
-
-            ctx.fillStyle = "#641E28";
-            ctx.beginPath();
-            ctx.arc(CRANK.r - 8, 0, 12, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(0, 0, s.r, 0, Math.PI * 2);
+            ctx.clip();
+            if(imgReady){
+                const ix = (s.rx * BOARD.w) - s.r;
+                const iy = (s.ry * BOARD.h) - s.r;
+                ctx.drawImage(img, BOARD.x, BOARD.y, BOARD.w, BOARD.h, BOARD.x - x - s.r, BOARD.y - y - s.r, BOARD.w, BOARD.h);
+                void ix; void iy;
+            } else {
+                ctx.fillStyle = "#C688A4";
+                ctx.fillRect(-s.r,-s.r,s.r*2,s.r*2);
+            }
             ctx.restore();
 
-            if (soundDecay > 0) soundDecay--;
-            else if (B64_AUD && !audio.paused) audio.pause();
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = highlight ? "#FFE58F" : (s.soldered ? "#F2C65F" : "#C9A96A");
+            ctx.lineWidth = highlight ? 3.5 : 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, s.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
 
+        function render(){
+            t += 0.03;
+            ctx.clearRect(0,0,W,H);
+
+            const bg = ctx.createRadialGradient(W/2,H/2,40,W/2,H/2,W*0.65);
+            bg.addColorStop(0,"#1D352B"); bg.addColorStop(1,"#090F0C");
+            ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+
+            // Plantilla base atenuada
+            ctx.save();
+            ctx.globalAlpha = phase === 3 ? 0.96 : 0.24;
+            if(imgReady) ctx.drawImage(img, BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+            ctx.restore();
+
+            ctx.strokeStyle = "#C9A96A"; ctx.lineWidth = 3;
+            ctx.strokeRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+
+            for(const s of SHARDS){
+                const tx = BOARD.x + BOARD.w * s.rx, ty = BOARD.y + BOARD.h * s.ry;
+                if(phase === 1){
+                    ctx.strokeStyle = s.cut ? "#F7D36B" : "rgba(255,240,200,0.45)";
+                    ctx.setLineDash(s.cut ? [] : [6,6]);
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(tx, ty, s.r, 0, Math.PI*2); ctx.stroke();
+                    ctx.setLineDash([]);
+                } else if(phase === 2){
+                    if(s.placed) drawShard(s, tx, ty, 0, 1, false);
+                    else {
+                        ctx.strokeStyle = "rgba(247,211,107,0.35)";
+                        ctx.setLineDash([4,6]);
+                        ctx.beginPath(); ctx.arc(tx, ty, s.r, 0, Math.PI*2); ctx.stroke();
+                        ctx.setLineDash([]);
+                        drawShard(s, s.sx, s.sy, s.rot, 0.95, selectedId === s.id);
+                    }
+                } else {
+                    drawShard(s, tx, ty, 0, 1, s.soldered);
+                    if(!s.soldered){
+                        ctx.strokeStyle = `rgba(255,220,120,${(0.5+Math.sin(t*3)*0.35).toFixed(2)})`;
+                        ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.arc(tx, ty, s.r+4, 0, Math.PI*2); ctx.stroke();
+                    }
+                }
+            }
+
+            if(phase === 3 && SHARDS.every(s=>s.soldered)){
+                glow = Math.min(1, glow + 0.02);
+                const g = ctx.createRadialGradient(W/2,H/2,20,W/2,H/2,320);
+                g.addColorStop(0, `rgba(255,228,162,${(0.28*glow).toFixed(2)})`);
+                g.addColorStop(1, "rgba(255,200,120,0)");
+                ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+            }
+
+            for(let i=sparks.length-1;i>=0;i--){
+                const sp=sparks[i]; sp.x+=sp.vx; sp.y+=sp.vy; sp.a-=0.03;
+                if(sp.a<=0){sparks.splice(i,1);continue;}
+                ctx.fillStyle=`rgba(255,235,160,${sp.a.toFixed(2)})`;
+                ctx.beginPath(); ctx.arc(sp.x,sp.y,3,0,Math.PI*2); ctx.fill();
+            }
             requestAnimationFrame(render);
         }
 
-        userImg.onload = () => { hasUserImg = true; };
-        if (B64_IMG) userImg.src = `data:${MIME_IMG};base64,${B64_IMG}`;
-        updateHud();
-        render();
+        img.onload = ()=>{ imgReady = true; };
+        if(B64) img.src = `data:${MIME};base64,${B64}`;
+        updateHUD(); render();
         </script>
         </body>
         </html>
-        """.replace("__B64_IMG19__", b64_img19).replace("__MIME_IMG19__", mime_img19).replace("__B64_AUD19__", b64_aud19).replace("__MIME_AUD19__", mime_aud19)
+        """.replace("__B64_IMG18__", b64_img18).replace("__MIME_IMG18__", mime_img18)
 
-        st.components.v1.html(html_dia19, height=640, scrolling=False)
+        st.components.v1.html(html_dia18, height=650, scrolling=False)
 
 # =========================
-    # DÍA 20 - LINTERNAS FLOTANTES (personalizable + tu linterna guardada)
+    # DÍA 20 - RITUAL DE LINTERNAS (4 PASOS + CARTA GUARDADA)
     # =========================
     elif dia == 20:
 
         st.markdown("""
         <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 20: LINTERNAS EN EL CIELO
+            DÍA 20: NUESTRAS LINTERNAS EN EL CIELO
         </h2>
-        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
-            Personaliza tu propia linterna y suéltala al cielo nocturno. Al subir, se encontrará con una linterna muy especial que te estaba esperando.
+        <p style="text-align:center; color:#F1E8D5; line-height:1.65;">
+            Prepara tu linterna con calma, enciende su llama y déjala subir: allá arriba ya te espera la mía con todo lo que siento por ti.
         </p>
         """, unsafe_allow_html=True)
 
@@ -12063,245 +11676,126 @@ elif st.session_state.pantalla == "dia":
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
             * { box-sizing: border-box; }
-            body {
-                margin: 0;
-                background: transparent;
-                color: #F1E8D5;
-                font-family: Georgia, serif;
-                text-align: center;
-                user-select: none;
-            }
-            .wrap {
-                width: 100%;
-                max-width: 820px;
-                margin: 0 auto;
-                padding: 4px 6px 14px;
-            }
-            .frame {
-                border: 3px solid #C9A96A;
-                border-radius: 16px;
-                overflow: hidden;
-                background: #071019;
-                box-shadow: 0 12px 28px rgba(0,0,0,0.55);
-            }
-            #skyCanvas { display: block; width: 100%; height: auto; cursor: pointer; }
+            body { margin:0; background:transparent; color:#F1E8D5; font-family:Georgia,serif; text-align:center; user-select:none; }
+            .wrap { max-width:860px; margin:0 auto; padding:6px; }
+            .frame { border:3px solid #C9A96A; border-radius:16px; overflow:hidden; background:#050B14; box-shadow:0 14px 30px rgba(0,0,0,0.6); }
+            #lCanvas { display:block; width:100%; height:auto; cursor:pointer; }
             .panel {
-                margin-top: 8px;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 8px;
-                flex-wrap: wrap;
-                background: linear-gradient(155deg, #1E362B, #13251D);
-                border: 1.5px solid #C9A96A;
-                border-radius: 12px;
-                padding: 10px 12px;
+                margin-top:8px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;
+                background:linear-gradient(155deg,#1E362B,#13251D); border:1.5px solid #C9A96A; border-radius:12px; padding:10px 12px;
             }
             .panel input, .panel select {
-                background: #101E17;
-                color: #FFF6E0;
-                border: 1.5px solid #C9A96A;
-                border-radius: 8px;
-                padding: 7px 10px;
-                font-family: Georgia, serif;
-                font-size: 13px;
+                background:#101E17; color:#FFF6E0; border:1.5px solid #C9A96A; border-radius:8px; padding:7px 10px; font-family:Georgia,serif; font-size:13px;
             }
-            .panel input[type="text"] { width: 220px; }
-            .btn-launch {
-                background: #641E28;
-                color: #FFF6E0;
-                border: 1.5px solid #F7D36B;
-                border-radius: 10px;
-                padding: 8px 16px;
-                font-family: Georgia, serif;
-                font-size: 13px;
-                font-weight: bold;
-                cursor: pointer;
+            .btn {
+                background:#641E28; color:#FFF6E0; border:1.5px solid #F7D36B; border-radius:10px;
+                padding:8px 15px; font-family:Georgia,serif; font-size:13px; font-weight:bold; cursor:pointer;
             }
-            .btn-launch:hover { background: #842D38; }
-            .msg-bar {
-                margin-top: 8px;
-                background: #20392D;
-                border: 1.5px solid #C9A96A;
-                border-radius: 12px;
-                padding: 9px 14px;
-                font-size: 13.5px;
-                color: #FFF6E0;
+            .letter-box {
+                display:none; margin-top:10px; text-align:left; line-height:1.75;
+                background:linear-gradient(160deg,#FFFDF7,#F5E8CE); color:#20392D;
+                border:2px solid #C9A96A; border-radius:16px; padding:18px 22px; font-size:14.5px;
             }
+            .letter-box.show { display:block; }
+            .letter-box h3 { margin:0 0 8px; color:#641E28; text-align:center; }
         </style>
         </head>
         <body>
         <div class="wrap">
-            <div class="frame">
-                <canvas id="skyCanvas" width="800" height="450"></canvas>
-            </div>
+            <div class="frame"><canvas id="lCanvas" width="840" height="470"></canvas></div>
             <div class="panel">
-                <select id="selColor" aria-label="Color de la linterna">
+                <select id="colorSel">
                     <option value="#E5B85B">Dorado cálido</option>
-                    <option value="#D96B43">Ámbar</option>
+                    <option value="#E89DB1">Rosa cerezo</option>
                     <option value="#641E28">Borgoña</option>
                     <option value="#F4E8CE">Crema</option>
-                    <option value="#2A6F97">Azul invierno</option>
                 </select>
-                <select id="selEmblem" aria-label="Emblema">
-                    <option value="★">★ Estrella</option>
-                    <option value="🌸">🌸 Cerezo</option>
-                    <option value="❄">❄ Copo</option>
-                    <option value="♡">♡ Corazón</option>
-                </select>
-                <input id="inpMsg" type="text" maxlength="60" placeholder="Escribe tu deseo..." />
-                <button class="btn-launch" type="button" onclick="launchLanterns()">✨ Soltar linterna</button>
+                <input id="wishInp" type="text" maxlength="90" placeholder="Escribe tu deseo para este año..." style="width:260px;" />
+                <button class="btn" id="stepBtn" type="button" onclick="nextRitualStep()">1. Sellar deseo</button>
             </div>
-            <div class="msg-bar" id="msgBar">
-                Elige el color, el emblema y tu mensaje, luego pulsa «Soltar linterna». Toca cualquiera en el cielo para leerla.
+            <div class="letter-box" id="letterBox">
+                <h3>Mi linterna para ti</h3>
+                <p id="savedLetterText"></p>
             </div>
         </div>
         <script>
-        const TU_LINTERNA = {
-            color: "#1B5E43",
-            borde: "#E5B85B",
-            emblema: "🌸",
-            mensaje: "Amor, te amo"
-        };
+        const MI_CARTA = "Amor, te amo con toda mi alma. Eres la persona mas fuerte y valiente que conozco. Con un corazón muy valioso y real. Eres lo mejor que me ha pasado y se que este año que viene será muy bonito porque te tengo en mi vida y no pienso alejarme de ti en ningun momento. Te amo, nunca olvides eso. Cuentas conmigo en todo, cuando los días se sientan pesados, yo estaré para ti. Confío enormemente en ti y estoy orgullosa de lo que fuiste, eres y serás. Te amo.";
+        document.getElementById("savedLetterText").textContent = MI_CARTA;
 
-        const canvas = document.getElementById("skyCanvas");
-        const ctx = canvas.getContext("2d");
+        const canvas = document.getElementById("lCanvas"), ctx = canvas.getContext("2d");
         const W = canvas.width, H = canvas.height;
+        const stars = Array.from({length:110}, ()=>({x:Math.random()*W,y:Math.random()*(H*0.76),r:0.7+Math.random()*1.6,p:Math.random()*6.28}));
 
-        const stars = Array.from({ length: 75 }, () => ({
-            x: Math.random() * W,
-            y: Math.random() * (H * 0.72),
-            r: 0.7 + Math.random() * 1.5,
-            p: Math.random() * Math.PI * 2
-        }));
-
-        let lanterns = [];
+        let step = 0; // 0=preparar, 1=sellada, 2=encendiendo, 3=volando
+        let flameProgress = 0;
+        let userLantern = { color:"#E5B85B", wish:"", y:H-75, targetY:H*0.33, x:W*0.58 };
+        let myLantern   = { color:"#1B5E43", wish:MI_CARTA, y:H+60, targetY:H*0.31, x:W*0.42 };
         let t = 0;
 
-        function launchLanterns() {
-            const color = document.getElementById("selColor").value;
-            const emblema = document.getElementById("selEmblem").value;
-            const rawMsg = document.getElementById("inpMsg").value.trim();
-            const msg = rawMsg || "Feliz invierno contigo";
+        function nextRitualStep(){
+            const btn = document.getElementById("stepBtn");
+            userLantern.color = document.getElementById("colorSel").value;
+            userLantern.wish = document.getElementById("wishInp").value.trim() || "Seguir caminando juntos";
 
-            lanterns = [
-                {
-                    label: "Tu linterna",
-                    color: color,
-                    borde: "#F7D36B",
-                    emblema: emblema,
-                    mensaje: msg,
-                    x: W * 0.57,
-                    y: H + 30,
-                    targetY: H * 0.36,
-                    phase: 0.3,
-                    scale: 1
-                },
-                {
-                    label: "Linterna guardada",
-                    color: TU_LINTERNA.color,
-                    borde: TU_LINTERNA.borde,
-                    emblema: TU_LINTERNA.emblema,
-                    mensaje: TU_LINTERNA.mensaje,
-                    x: W * 0.43,
-                    y: H + 75,
-                    targetY: H * 0.33,
-                    phase: 1.8,
-                    scale: 1.04
-                }
-            ];
-
-            document.getElementById("msgBar").innerHTML =
-                `Ambas linternas subieron juntas ✨ — Haz clic en cualquiera en el cielo para leer su mensaje.`;
+            if(step === 0){
+                step = 1;
+                btn.textContent = "2. Encender llama";
+            } else if(step === 1){
+                step = 2;
+                btn.disabled = true;
+                btn.textContent = "Encendiendo con amor...";
+                const timer = setInterval(()=>{
+                    flameProgress += 0.04;
+                    if(flameProgress >= 1){
+                        flameProgress = 1;
+                        clearInterval(timer);
+                        step = 3;
+                        btn.disabled = false;
+                        btn.textContent = "Leer mi carta completa";
+                        document.getElementById("letterBox").classList.add("show");
+                    }
+                }, 60);
+            } else {
+                document.getElementById("letterBox").classList.toggle("show");
+            }
         }
 
-        function drawLantern(l) {
-            const lx = l.x + Math.sin(t * 1.4 + l.phase) * 9;
-            const ly = l.y;
-            const rw = 28 * l.scale, rh = 38 * l.scale;
-
-            const halo = ctx.createRadialGradient(lx, ly, 4, lx, ly, 72);
-            halo.addColorStop(0, "rgba(255, 224, 140, 0.48)");
-            halo.addColorStop(1, "rgba(255, 190, 90, 0)");
-            ctx.fillStyle = halo;
-            ctx.beginPath();
-            ctx.arc(lx, ly, 72, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.save();
-            ctx.translate(lx, ly);
-
-            ctx.fillStyle = l.color;
-            ctx.strokeStyle = l.borde;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.roundRect(-rw, -rh, rw * 2, rh * 2, 12);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = "#FFF6E0";
-            ctx.font = "22px serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(l.emblema, 0, -2);
-
-            ctx.fillStyle = "rgba(255, 232, 150, 0.85)";
-            ctx.beginPath();
-            ctx.arc(0, rh - 6, 4.5 + Math.sin(t * 6 + l.phase) * 1.2, 0, Math.PI * 2);
-            ctx.fill();
-
+        function drawLantern(l, litIntensity){
+            const sway = step >= 3 ? Math.sin(t*1.2 + l.x)*12 : 0;
+            const lx = l.x + sway, ly = l.y;
+            if(litIntensity > 0){
+                const halo = ctx.createRadialGradient(lx,ly,4,lx,ly,115*litIntensity);
+                halo.addColorStop(0,`rgba(255,224,135,${(0.55*litIntensity).toFixed(2)})`);
+                halo.addColorStop(1,"rgba(255,190,90,0)");
+                ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(lx,ly,115*litIntensity,0,Math.PI*2); ctx.fill();
+            }
+            ctx.save(); ctx.translate(lx,ly);
+            ctx.fillStyle=l.color; ctx.strokeStyle="#F7D36B"; ctx.lineWidth=2.4;
+            ctx.beginPath(); ctx.roundRect(-34,-48,68,96,15); ctx.fill(); ctx.stroke();
+            ctx.fillStyle="rgba(255,244,200,0.85)";
+            ctx.beginPath(); ctx.arc(0,42,6+litIntensity*4,0,Math.PI*2); ctx.fill();
             ctx.restore();
-            l._renderX = lx;
-            l._renderY = ly;
         }
 
-        canvas.addEventListener("pointerdown", (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const mx = (e.clientX - rect.left) * (W / rect.width);
-            const my = (e.clientY - rect.top) * (H / rect.height);
-            for (const l of lanterns) {
-                if (Math.hypot(mx - (l._renderX || l.x), my - (l._renderY || l.y)) < 44) {
-                    document.getElementById("msgBar").innerHTML =
-                        `<b>${l.label}:</b> “${l.mensaje}”`;
-                    break;
-                }
-            }
-        });
-
-        function render() {
+        function render(){
             t += 0.025;
-            const sky = ctx.createLinearGradient(0, 0, 0, H);
-            sky.addColorStop(0, "#050B14");
-            sky.addColorStop(0.68, "#0F2030");
-            sky.addColorStop(1, "#182C33");
-            ctx.fillStyle = sky;
-            ctx.fillRect(0, 0, W, H);
+            const sky = ctx.createLinearGradient(0,0,0,H);
+            sky.addColorStop(0,"#040912"); sky.addColorStop(0.68,"#0E1F30"); sky.addColorStop(1,"#1B2E36");
+            ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
 
-            for (const s of stars) {
-                const a = 0.4 + Math.sin(t * 2 + s.p) * 0.35;
-                ctx.fillStyle = `rgba(255, 244, 214, ${a.toFixed(2)})`;
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                ctx.fill();
+            for(const s of stars){
+                const a = 0.35 + Math.sin(t*2+s.p)*0.35;
+                ctx.fillStyle=`rgba(255,245,215,${a.toFixed(2)})`;
+                ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
             }
 
-            // Silueta de pinos al fondo
-            ctx.fillStyle = "#081412";
-            ctx.beginPath();
-            ctx.moveTo(0, H);
-            for (let x = 0; x <= W; x += 40) {
-                ctx.lineTo(x, H - 36 - (x % 80 === 0 ? 18 : 4));
+            if(step >= 3){
+                userLantern.y += (userLantern.targetY - userLantern.y) * 0.012;
+                myLantern.y   += (myLantern.targetY - myLantern.y) * 0.011;
             }
-            ctx.lineTo(W, H);
-            ctx.closePath();
-            ctx.fill();
 
-            for (const l of lanterns) {
-                if (l.y > l.targetY) {
-                    l.y += (l.targetY - l.y) * 0.018;
-                }
-                drawLantern(l);
-            }
+            drawLantern(userLantern, step >= 2 ? flameProgress : 0.15);
+            if(step >= 3) drawLantern(myLantern, 1);
 
             requestAnimationFrame(render);
         }
@@ -12311,7 +11805,159 @@ elif st.session_state.pantalla == "dia":
         </html>
         """
 
-        st.components.v1.html(html_dia20, height=580, scrolling=False)
+        st.components.v1.html(html_dia20, height=760, scrolling=False)
+
+# =========================
+    # DÍA 20 - RITUAL DE LINTERNAS (4 PASOS + CARTA GUARDADA)
+    # =========================
+    elif dia == 20:
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 20: NUESTRAS LINTERNAS EN EL CIELO
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.65;">
+            Prepara tu linterna con calma, enciende su llama y déjala subir: allá arriba ya te espera la mía con todo lo que siento por ti.
+        </p>
+        """, unsafe_allow_html=True)
+
+        html_dia20 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            * { box-sizing: border-box; }
+            body { margin:0; background:transparent; color:#F1E8D5; font-family:Georgia,serif; text-align:center; user-select:none; }
+            .wrap { max-width:860px; margin:0 auto; padding:6px; }
+            .frame { border:3px solid #C9A96A; border-radius:16px; overflow:hidden; background:#050B14; box-shadow:0 14px 30px rgba(0,0,0,0.6); }
+            #lCanvas { display:block; width:100%; height:auto; cursor:pointer; }
+            .panel {
+                margin-top:8px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;
+                background:linear-gradient(155deg,#1E362B,#13251D); border:1.5px solid #C9A96A; border-radius:12px; padding:10px 12px;
+            }
+            .panel input, .panel select {
+                background:#101E17; color:#FFF6E0; border:1.5px solid #C9A96A; border-radius:8px; padding:7px 10px; font-family:Georgia,serif; font-size:13px;
+            }
+            .btn {
+                background:#641E28; color:#FFF6E0; border:1.5px solid #F7D36B; border-radius:10px;
+                padding:8px 15px; font-family:Georgia,serif; font-size:13px; font-weight:bold; cursor:pointer;
+            }
+            .letter-box {
+                display:none; margin-top:10px; text-align:left; line-height:1.75;
+                background:linear-gradient(160deg,#FFFDF7,#F5E8CE); color:#20392D;
+                border:2px solid #C9A96A; border-radius:16px; padding:18px 22px; font-size:14.5px;
+            }
+            .letter-box.show { display:block; }
+            .letter-box h3 { margin:0 0 8px; color:#641E28; text-align:center; }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="frame"><canvas id="lCanvas" width="840" height="470"></canvas></div>
+            <div class="panel">
+                <select id="colorSel">
+                    <option value="#E5B85B">Dorado cálido</option>
+                    <option value="#E89DB1">Rosa cerezo</option>
+                    <option value="#641E28">Borgoña</option>
+                    <option value="#F4E8CE">Crema</option>
+                </select>
+                <input id="wishInp" type="text" maxlength="90" placeholder="Escribe tu deseo para este año..." style="width:260px;" />
+                <button class="btn" id="stepBtn" type="button" onclick="nextRitualStep()">1. Sellar deseo</button>
+            </div>
+            <div class="letter-box" id="letterBox">
+                <h3>Mi linterna para ti</h3>
+                <p id="savedLetterText"></p>
+            </div>
+        </div>
+        <script>
+        const MI_CARTA = "Amor, te amo con toda mi alma. Eres la persona mas fuerte y valiente que conozco. Con un corazón muy valioso y real. Eres lo mejor que me ha pasado y se que este año que viene será muy bonito porque te tengo en mi vida y no pienso alejarme de ti en ningun momento. Te amo, nunca olvides eso. Cuentas conmigo en todo, cuando los días se sientan pesados, yo estaré para ti. Confío enormemente en ti y estoy orgullosa de lo que fuiste, eres y serás. Te amo.";
+        document.getElementById("savedLetterText").textContent = MI_CARTA;
+
+        const canvas = document.getElementById("lCanvas"), ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const stars = Array.from({length:110}, ()=>({x:Math.random()*W,y:Math.random()*(H*0.76),r:0.7+Math.random()*1.6,p:Math.random()*6.28}));
+
+        let step = 0; // 0=preparar, 1=sellada, 2=encendiendo, 3=volando
+        let flameProgress = 0;
+        let userLantern = { color:"#E5B85B", wish:"", y:H-75, targetY:H*0.33, x:W*0.58 };
+        let myLantern   = { color:"#1B5E43", wish:MI_CARTA, y:H+60, targetY:H*0.31, x:W*0.42 };
+        let t = 0;
+
+        function nextRitualStep(){
+            const btn = document.getElementById("stepBtn");
+            userLantern.color = document.getElementById("colorSel").value;
+            userLantern.wish = document.getElementById("wishInp").value.trim() || "Seguir caminando juntos";
+
+            if(step === 0){
+                step = 1;
+                btn.textContent = "2. Encender llama";
+            } else if(step === 1){
+                step = 2;
+                btn.disabled = true;
+                btn.textContent = "Encendiendo con amor...";
+                const timer = setInterval(()=>{
+                    flameProgress += 0.04;
+                    if(flameProgress >= 1){
+                        flameProgress = 1;
+                        clearInterval(timer);
+                        step = 3;
+                        btn.disabled = false;
+                        btn.textContent = "Leer mi carta completa";
+                        document.getElementById("letterBox").classList.add("show");
+                    }
+                }, 60);
+            } else {
+                document.getElementById("letterBox").classList.toggle("show");
+            }
+        }
+
+        function drawLantern(l, litIntensity){
+            const sway = step >= 3 ? Math.sin(t*1.2 + l.x)*12 : 0;
+            const lx = l.x + sway, ly = l.y;
+            if(litIntensity > 0){
+                const halo = ctx.createRadialGradient(lx,ly,4,lx,ly,115*litIntensity);
+                halo.addColorStop(0,`rgba(255,224,135,${(0.55*litIntensity).toFixed(2)})`);
+                halo.addColorStop(1,"rgba(255,190,90,0)");
+                ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(lx,ly,115*litIntensity,0,Math.PI*2); ctx.fill();
+            }
+            ctx.save(); ctx.translate(lx,ly);
+            ctx.fillStyle=l.color; ctx.strokeStyle="#F7D36B"; ctx.lineWidth=2.4;
+            ctx.beginPath(); ctx.roundRect(-34,-48,68,96,15); ctx.fill(); ctx.stroke();
+            ctx.fillStyle="rgba(255,244,200,0.85)";
+            ctx.beginPath(); ctx.arc(0,42,6+litIntensity*4,0,Math.PI*2); ctx.fill();
+            ctx.restore();
+        }
+
+        function render(){
+            t += 0.025;
+            const sky = ctx.createLinearGradient(0,0,0,H);
+            sky.addColorStop(0,"#040912"); sky.addColorStop(0.68,"#0E1F30"); sky.addColorStop(1,"#1B2E36");
+            ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+
+            for(const s of stars){
+                const a = 0.35 + Math.sin(t*2+s.p)*0.35;
+                ctx.fillStyle=`rgba(255,245,215,${a.toFixed(2)})`;
+                ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+            }
+
+            if(step >= 3){
+                userLantern.y += (userLantern.targetY - userLantern.y) * 0.012;
+                myLantern.y   += (myLantern.targetY - myLantern.y) * 0.011;
+            }
+
+            drawLantern(userLantern, step >= 2 ? flameProgress : 0.15);
+            if(step >= 3) drawLantern(myLantern, 1);
+
+            requestAnimationFrame(render);
+        }
+        render();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia20, height=760, scrolling=False)
     
                
 # =========================
