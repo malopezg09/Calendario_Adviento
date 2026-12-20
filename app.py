@@ -11412,9 +11412,9 @@ if dia in (18, 19, 20):
         "dia": int(dia),
         "img18": {"b64": img18_b64, "mime": img18_mime},
         "tracks19": [
-            {"id": "harp",   "instrument": "Harp",   "title": "Headpats and Praise",     "b64": aud19_a_b64, "mime": aud19_a_mime},
-            {"id": "violin", "instrument": "Violin", "title": "Time Flows Ever Onward",  "b64": aud19_b_b64, "mime": aud19_b_mime},
-            {"id": "flute",  "instrument": "Flute",  "title": "Song for the Beyond",     "b64": aud19_c_b64, "mime": aud19_c_mime},
+            {"id": "harp",   "instrument": "Harp",   "title": "Headpats and Praise",           "b64": aud19_a_b64, "mime": aud19_a_mime},
+            {"id": "violin", "instrument": "Violin", "title": "Where the Blue-Moon Weed Grows", "b64": aud19_b_b64, "mime": aud19_b_mime},
+            {"id": "flute",  "instrument": "Flute",  "title": "The Precious Moments We Share",  "b64": aud19_c_b64, "mime": aud19_c_mime},
         ],
         "carta20": carta_dia_20,
         "sorpresa20": (
@@ -11431,10 +11431,10 @@ if dia in (18, 19, 20):
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <style>
   :root {
-    --panel: rgba(15, 23, 20, 0.95);
+    --panel: rgba(14, 22, 19, 0.96);
     --line: rgba(212, 184, 122, 0.36);
     --gold: #d4b87a;
-    --gold-soft: #f4e7c6;
+    --gold-soft: #f5e8c8;
     --ink: #f4efe6;
     --muted: #b8b2a6;
     --wine: #6f232e;
@@ -11445,7 +11445,7 @@ if dia in (18, 19, 20):
     font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 12px 14px 40px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 12px 14px 44px; }
   .head { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px; }
   .kicker {
     font-family: ui-sans-serif, system-ui, sans-serif;
@@ -11455,7 +11455,7 @@ if dia in (18, 19, 20):
   .sub { margin: 0; font-size: 17px; line-height: 1.55; color: var(--muted); }
   .surface {
     background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-    padding: 18px; box-shadow: 0 22px 55px rgba(0, 0, 0, 0.58);
+    padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
   }
   .bar {
     display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
@@ -11464,14 +11464,14 @@ if dia in (18, 19, 20):
   }
   .pills { display: flex; flex-wrap: wrap; gap: 7px; }
   .pill {
-    padding: 5px 10px; border: 1px solid rgba(212, 184, 122, 0.28); border-radius: 999px;
+    padding: 5px 11px; border: 1px solid rgba(212, 184, 122, 0.28); border-radius: 999px;
     color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px;
     background: transparent; cursor: pointer;
   }
   .pill.active { border-color: var(--gold); color: var(--gold-soft); background: rgba(212, 184, 122, 0.16); }
   .pill.done { border-color: rgba(154, 212, 178, 0.65); color: #d8efe2; }
   .grid {
-    display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(280px, 0.85fr);
+    display: grid; grid-template-columns: minmax(0, 1.44fr) minmax(285px, 0.85fr);
     gap: 18px; align-items: start;
   }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
@@ -11481,7 +11481,7 @@ if dia in (18, 19, 20):
   }
   canvas { display: block; width: 100%; height: auto; touch-action: none; }
   .side {
-    background: rgba(8, 13, 10, 0.82); border: 1px solid rgba(212, 184, 122, 0.24);
+    background: rgba(8, 13, 10, 0.84); border: 1px solid rgba(212, 184, 122, 0.24);
     border-radius: 6px; padding: 15px; display: flex; flex-direction: column; gap: 12px;
   }
   .side label {
@@ -11506,26 +11506,31 @@ if dia in (18, 19, 20):
     padding: 9px 11px; border: 1px solid rgba(212, 184, 122, 0.24); border-radius: 5px;
     display: flex; flex-direction: column; gap: 6px;
   }
-  .track-card.on { border-color: var(--gold); background: rgba(212, 184, 122, 0.12); }
+  .track-card.on { border-color: var(--gold); background: rgba(212, 184, 122, 0.14); }
   .track-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .track-name { font-size: 16px; color: var(--gold-soft); }
-  .track-meta { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
+  .track-name { font-size: 15.5px; color: var(--gold-soft); line-height: 1.25; }
+  .track-meta { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
+  .gallery {
+    margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+  }
+  .gal-item {
+    border: 1px solid rgba(212, 184, 122, 0.24); border-radius: 6px; padding: 8px;
+    background: rgba(6, 11, 16, 0.72); text-align: center;
+  }
+  .gal-item.done { border-color: var(--gold); background: rgba(212, 184, 122, 0.1); }
+  .gal-item canvas { width: 100%; height: 92px; display: block; }
+  .gal-cap { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 10px; letter-spacing: 0.1em; color: var(--gold-soft); margin-top: 4px; }
   .vault-card {
     margin-top: 16px;
     background: linear-gradient(165deg, #f7f1e3, #e6d5b4);
     color: #1b2b23; border: 1px solid var(--gold); border-radius: 8px;
     padding: 22px 24px; line-height: 1.85; font-size: 18px;
   }
-  .vault-card.locked {
-    background: rgba(12, 18, 15, 0.88);
-    color: var(--muted);
-    text-align: center;
-  }
+  .vault-card.locked { background: rgba(12, 18, 15, 0.88); color: var(--muted); text-align: center; }
   .vault-card h3 { margin: 0 0 10px; color: #641e28; font-size: 24px; font-weight: 600; }
   .surprise-box {
     margin-top: 14px; padding: 16px 18px; border-radius: 6px;
-    background: rgba(111, 35, 46, 0.14); border: 1px solid #641e28;
-    color: #2b1419; font-style: italic;
+    background: rgba(111, 35, 46, 0.14); border: 1px solid #641e28; color: #2b1419; font-style: italic;
   }
 </style>
 </head>
@@ -11535,7 +11540,7 @@ if dia in (18, 19, 20):
 const DATA = __PAYLOAD_JSON__;
 
 function setFrameHeight() {
-  const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) + 32;
+  const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) + 36;
   window.parent.postMessage({ type: "streamlit:setFrameHeight", height: h }, "*");
 }
 function loadImg(asset) {
@@ -11729,24 +11734,24 @@ function mountDay18(root) {
 }
 
 // ----------------------------------------------------------------------------
-// DÍA 19: HARP, VIOLIN & FLUTE (SILUETAS REALES + SWIPE + PLAY/PAUSE + INGLÉS)
+// DÍA 19: HARP, VIOLIN & FLUTE (TOCAR DETIENE AL SOLTAR + PLAY/PAUSE LIBRE)
 // ----------------------------------------------------------------------------
 function mountDay19(root) {
   root.innerHTML = `
     <div class="head">
       <div class="kicker">Cierre · Día 19</div>
       <h1 class="title">Elven Sanctuary · Harp, Violin & Flute</h1>
-      <p class="sub">Amor, desliza tu dedo o cursor sobre las cuerdas y el aire de cada instrumento para despertar la música, o usa Play/Pause en cada pista.</p>
+      <p class="sub">Mantén el dedo o cursor sobre cada instrumento para que suene; al soltar se detiene. Después puedes fijarlo con Play / Pause.</p>
     </div>
     <div class="surface">
       <div class="bar">
-        <div class="pills"><span class="pill active">Swipe + Play/Pause</span></div>
-        <span id="st19">0 / 3 playing</span>
+        <div class="pills"><span class="pill active">Touch-to-Play + Play/Pause</span></div>
+        <span id="st19">0 / 3 sounding</span>
       </div>
       <div class="grid">
-        <div class="box"><canvas id="c19" width="760" height="450"></canvas></div>
+        <div class="box"><canvas id="c19" width="780" height="470"></canvas></div>
         <div class="side">
-          <div><label>Master Volume</label><input id="vol19" type="range" min="0" max="1" step="0.02" value="0.8" /></div>
+          <div><label>Master Volume</label><input id="vol19" type="range" min="0" max="1" step="0.02" value="0.82" /></div>
           <div id="trackCards"></div>
           <button class="btn" id="pauseAll19">Pause All</button>
         </div>
@@ -11758,38 +11763,8 @@ function mountDay19(root) {
     const a = new Audio();
     a.loop = true;
     if (tr.b64) a.src = `data:${tr.mime};base64,${tr.b64}`;
-    return { ...tr, audio: a, playing: false, energy: 0 };
+    return { ...tr, audio: a, touching: false, latched: false, gain: 0, vib: 0 };
   });
-
-  let audioCtx = null;
-  const notes = [523.25, 659.25, 783.99];
-  function pluckTone(idx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.type = idx === 0 ? "sine" : (idx === 1 ? "triangle" : "sine");
-    osc.frequency.setValueAtTime(notes[idx], now);
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.exponentialRampToValueAtTime(0.075 * Number(document.getElementById("vol19").value), now + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0005, now + 0.85);
-    osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.9);
-  }
-
-  function setTrackState(idx, shouldPlay) {
-    const p = players[idx];
-    p.playing = shouldPlay;
-    p.energy = shouldPlay ? 1 : 0.15;
-    if (shouldPlay) {
-      if (p.b64) p.audio.play().catch(() => {});
-      pluckTone(idx);
-    } else if (p.b64) {
-      p.audio.pause();
-    }
-    syncCards();
-  }
 
   const cardsWrap = document.getElementById("trackCards");
   players.forEach((p, idx) => {
@@ -11800,89 +11775,117 @@ function mountDay19(root) {
       <div class="track-top">
         <div>
           <div class="track-name">${p.title}</div>
-          <div class="track-meta">${p.instrument}${p.b64 ? "" : " · synth fallback"}</div>
+          <div class="track-meta">${p.instrument}${p.b64 ? "" : " · audio file missing"}</div>
         </div>
         <button class="btn" type="button">Play</button>
       </div>
     `;
-    card.querySelector("button").addEventListener("click", () => setTrackState(idx, !p.playing));
+    card.querySelector("button").addEventListener("click", () => {
+      p.latched = !p.latched;
+      if (p.latched && p.b64) p.audio.play().catch(() => {});
+      else if (!p.latched && !p.touching && p.b64) p.audio.pause();
+      syncCards();
+    });
     cardsWrap.appendChild(card);
   });
 
   function syncCards() {
-    const n = players.filter(p => p.playing).length;
-    document.getElementById("st19").textContent = `${n} / 3 playing`;
+    const activeCount = players.filter(p => p.touching || p.latched).length;
+    document.getElementById("st19").textContent = `${activeCount} / 3 sounding`;
     players.forEach((p, idx) => {
       const c = document.getElementById(`tc_${idx}`);
-      c.className = "track-card" + (p.playing ? " on" : "");
-      c.querySelector("button").textContent = p.playing ? "Pause" : "Play";
+      c.className = "track-card" + ((p.touching || p.latched) ? " on" : "");
+      c.querySelector("button").textContent = p.latched ? "Pause" : "Play";
     });
   }
 
   document.getElementById("pauseAll19").addEventListener("click", () => {
-    players.forEach((_, idx) => setTrackState(idx, false));
+    players.forEach(p => { p.latched = false; p.touching = false; if (p.b64) p.audio.pause(); });
+    syncCards();
   });
 
   const canvas = document.getElementById("c19"), ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
   const ZONES = [
-    { x: 135, y: 225, w: 190, h: 310, idx: 0 },
-    { x: 380, y: 225, w: 190, h: 310, idx: 1 },
-    { x: 625, y: 225, w: 190, h: 310, idx: 2 },
+    { x: 145, y: 235, rx: 115, ry: 175, idx: 0 },
+    { x: 390, y: 235, rx: 115, ry: 175, idx: 1 },
+    { x: 635, y: 235, rx: 115, ry: 175, idx: 2 },
   ];
-  let sweeping = false, lastHit = -1, t = 0;
+  let pointerDown = false, t = 0;
 
-  function checkSwipe(e) {
+  function updateTouching(e) {
     const r = canvas.getBoundingClientRect();
     const mx = (e.clientX - r.left) * (W / r.width), my = (e.clientY - r.top) * (H / r.height);
-    for (const z of ZONES) {
-      if (Math.abs(mx - z.x) < z.w * 0.45 && Math.abs(my - z.y) < z.h * 0.45) {
-        if (lastHit !== z.idx || e.type === "pointerdown") {
-          lastHit = z.idx;
-          setTrackState(z.idx, true);
-          players[z.idx].energy = 1.35;
+    players.forEach(p => { p.touching = false; });
+    if (pointerDown) {
+      for (const z of ZONES) {
+        if (Math.abs(mx - z.x) <= z.rx && Math.abs(my - z.y) <= z.ry) {
+          const pl = players[z.idx];
+          pl.touching = true;
+          pl.vib = 1.35;
+          if (pl.b64 && pl.audio.paused) pl.audio.play().catch(() => {});
         }
-        return;
       }
     }
+    syncCards();
   }
-  canvas.addEventListener("pointerdown", (e) => { sweeping = true; checkSwipe(e); });
-  canvas.addEventListener("pointermove", (e) => { if (sweeping) checkSwipe(e); });
-  window.addEventListener("pointerup", () => { sweeping = false; lastHit = -1; });
 
-  function drawHarp(x, y, active, e) {
+  canvas.addEventListener("pointerdown", (e) => { pointerDown = true; canvas.setPointerCapture(e.pointerId); updateTouching(e); });
+  canvas.addEventListener("pointermove", (e) => { if (pointerDown) updateTouching(e); });
+  const endTouch = () => {
+    pointerDown = false;
+    players.forEach(p => { p.touching = false; if (!p.latched && p.b64) p.audio.pause(); });
+    syncCards();
+  };
+  canvas.addEventListener("pointerup", endTouch);
+  canvas.addEventListener("pointercancel", endTouch);
+
+  function drawHarp(x, y, active, vib) {
     ctx.save(); ctx.translate(x, y);
-    ctx.strokeStyle = active ? "#f4e2ad" : "#b7995b"; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(-48, 125); ctx.lineTo(-48, -118); ctx.quadraticCurveTo(38, -132, 56, 125); ctx.closePath(); ctx.stroke();
-    for (let i = 0; i < 8; i++) {
-      const sx = -36 + i * 11;
-      const vib = active ? Math.sin(t * 16 + i) * 5 * e : 0;
-      ctx.strokeStyle = active ? "#fff2cc" : "rgba(212,184,122,0.45)"; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(sx, -108 + i * 5); ctx.quadraticCurveTo(sx + vib, 10, sx, 122); ctx.stroke();
+    const pillar = ctx.createLinearGradient(-55, -140, 60, 145);
+    pillar.addColorStop(0, "#f2dca2"); pillar.addColorStop(0.5, "#b58d46"); pillar.addColorStop(1, "#5c4218");
+    ctx.strokeStyle = pillar; ctx.lineWidth = 7; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(-52, 138); ctx.lineTo(-52, -125);
+    ctx.bezierCurveTo(10, -162, 58, -110, 64, 138);
+    ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = "rgba(181,141,70,0.12)"; ctx.fill();
+    for (let i = 0; i < 9; i++) {
+      const sx = -38 + i * 11.5;
+      const sway = active ? Math.sin(t * 20 + i) * 5.5 * vib : 0;
+      ctx.strokeStyle = active ? "#fff4d4" : "rgba(225,198,136,0.52)";
+      ctx.lineWidth = i < 3 ? 2.1 : 1.25;
+      ctx.beginPath(); ctx.moveTo(sx, -116 + i * 6); ctx.quadraticCurveTo(sx + sway, 12, sx, 135); ctx.stroke();
     }
     ctx.restore();
   }
-  function drawViolin(x, y, active, e) {
+  function drawViolin(x, y, active, vib) {
     ctx.save(); ctx.translate(x, y);
-    ctx.fillStyle = active ? "#6f232e" : "#3a1e22"; ctx.strokeStyle = active ? "#f4e2ad" : "#b7995b"; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.ellipse(0, 48, 42, 62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(0, -16, 32, 42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#d4b87a"; ctx.fillRect(-6, -125, 12, 82);
-    const bowY = active ? Math.sin(t * 6) * 28 * e : 0;
-    ctx.strokeStyle = "#f7eed7"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(-64, 15 + bowY); ctx.lineTo(64, 15 + bowY); ctx.stroke();
+    const wood = ctx.createRadialGradient(-10, 25, 8, 0, 35, 95);
+    wood.addColorStop(0, active ? "#a8444e" : "#6b2b33"); wood.addColorStop(1, "#2a1216");
+    ctx.fillStyle = wood; ctx.strokeStyle = "#e6c785"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(0, 52, 46, 68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -18, 35, 45, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#1d1410"; ctx.fillRect(-6, -138, 12, 92);
+    ctx.fillStyle = "#e6c785"; ctx.beginPath(); ctx.arc(0, -145, 9, 0, Math.PI * 2); ctx.fill();
+    const bowY = active ? Math.sin(t * 7) * 32 * vib : 0;
+    ctx.strokeStyle = "#f7eed7"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-72, 18 + bowY); ctx.lineTo(72, 18 + bowY); ctx.stroke();
     ctx.restore();
   }
-  function drawFlute(x, y, active, e) {
+  function drawFlute(x, y, active, vib) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.42);
-    ctx.fillStyle = active ? "#e8d6a6" : "#8e7d5d";
-    ctx.fillRect(-135, -7, 270, 14);
+    const metal = ctx.createLinearGradient(-140, -10, 140, 10);
+    metal.addColorStop(0, "#9b8c6b"); metal.addColorStop(0.5, "#f4e6c2"); metal.addColorStop(1, "#7c6d4e");
+    ctx.fillStyle = metal; ctx.fillRect(-142, -7.5, 284, 15);
+    ctx.fillStyle = "#d4b87a";
+    for (let k = -95; k <= 105; k += 22) { ctx.beginPath(); ctx.arc(k, -9, 4.2, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
     if (active) {
       for (let k = 0; k < 4; k++) {
-        const rad = 18 + ((t * 24 + k * 14) % 58) * e;
-        ctx.strokeStyle = `rgba(244,226,173,${Math.max(0, 0.55 - rad / 95).toFixed(2)})`;
-        ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x + 65, y - 28, rad, 0, Math.PI * 2); ctx.stroke();
+        const rad = 16 + ((t * 26 + k * 14) % 62) * vib;
+        ctx.strokeStyle = `rgba(245,230,185,${Math.max(0, 0.55 - rad / 100).toFixed(2)})`;
+        ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x + 70, y - 32, rad, 0, Math.PI * 2); ctx.stroke();
       }
     }
   }
@@ -11891,13 +11894,20 @@ function mountDay19(root) {
     t += 0.04;
     const vol = Number(document.getElementById("vol19").value);
     players.forEach(p => {
-      p.energy += ((p.playing ? 1 : 0) - p.energy) * 0.06;
-      if (p.b64) p.audio.volume = Math.max(0, Math.min(1, vol * Math.min(1, p.energy)));
+      const want = (p.touching || p.latched) ? 1 : 0;
+      p.gain += (want - p.gain) * 0.14;
+      p.vib *= 0.94;
+      if (p.b64) {
+        p.audio.volume = Math.max(0, Math.min(1, vol * p.gain));
+        if (want === 0 && p.gain < 0.03 && !p.audio.paused) p.audio.pause();
+      }
     });
-    ctx.fillStyle = "#070b09"; ctx.fillRect(0, 0, W, H);
-    drawHarp(135, 215, players[0].playing, players[0].energy);
-    drawViolin(380, 225, players[1].playing, players[1].energy);
-    drawFlute(625, 225, players[2].playing, players[2].energy);
+    const bg = ctx.createRadialGradient(W/2, H/2, 40, W/2, H/2, 460);
+    bg.addColorStop(0, "#14221c"); bg.addColorStop(1, "#060a08");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    drawHarp(145, 225, players[0].touching || players[0].latched, Math.max(0.4, players[0].vib));
+    drawViolin(390, 232, players[1].touching || players[1].latched, Math.max(0.4, players[1].vib));
+    drawFlute(635, 232, players[2].touching || players[2].latched, Math.max(0.4, players[2].vib));
     const labels = ["Harp", "Violin", "Flute"];
     ZONES.forEach((z, i) => {
       ctx.fillStyle = "#efe1be"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
@@ -11909,23 +11919,23 @@ function mountDay19(root) {
 }
 
 // ----------------------------------------------------------------------------
-// DÍA 20: 6 CONSTELACIONES CON DIFICULTAD + CARTA OCULTA + SORPRESA FINAL
+// DÍA 20: 6 CONSTELACIONES (VÍNCULO CORREGIDO) + GALERÍA + CARTA Y SORPRESA
 // ----------------------------------------------------------------------------
 function mountDay20(root) {
   const CONSTS = [
-    { name: "✦ Corazón",     pts: [[0.5,0.78],[0.25,0.50],[0.32,0.28],[0.5,0.42],[0.68,0.28],[0.75,0.50]] },
-    { name: "✶ Estrella",    pts: [[0.5,0.16],[0.78,0.34],[0.78,0.68],[0.5,0.86],[0.22,0.68],[0.22,0.34]] },
-    { name: "♕ Corona",      pts: [[0.18,0.74],[0.24,0.34],[0.40,0.56],[0.50,0.22],[0.60,0.56],[0.76,0.34],[0.82,0.74]] },
-    { name: "❀ Cerezo",      pts: [[0.5,0.20],[0.78,0.42],[0.66,0.78],[0.34,0.78],[0.22,0.42]] },
-    { name: "∞ Vínculo",     pts: [[0.20,0.50],[0.35,0.28],[0.50,0.50],[0.65,0.72],[0.80,0.50],[0.65,0.28],[0.50,0.50],[0.35,0.72]] },
-    { name: "☾ Luna",        pts: [[0.68,0.20],[0.42,0.26],[0.28,0.50],[0.42,0.74],[0.68,0.80],[0.52,0.50]] },
+    { name: "✦ Corazón",  pts: [[0.50,0.80],[0.24,0.52],[0.32,0.28],[0.50,0.42],[0.68,0.28],[0.76,0.52]] },
+    { name: "✶ Estrella", pts: [[0.50,0.16],[0.78,0.34],[0.78,0.68],[0.50,0.86],[0.22,0.68],[0.22,0.34]] },
+    { name: "♕ Corona",   pts: [[0.18,0.74],[0.24,0.34],[0.40,0.56],[0.50,0.22],[0.60,0.56],[0.76,0.34],[0.82,0.74]] },
+    { name: "❀ Cerezo",   pts: [[0.50,0.20],[0.78,0.42],[0.66,0.78],[0.34,0.78],[0.22,0.42]] },
+    { name: "∞ Vínculo",  pts: [[0.18,0.52],[0.34,0.28],[0.52,0.52],[0.70,0.74],[0.84,0.50],[0.68,0.28],[0.46,0.54],[0.30,0.74]] },
+    { name: "☾ Luna",     pts: [[0.70,0.20],[0.42,0.26],[0.26,0.50],[0.42,0.74],[0.70,0.80],[0.50,0.50]] },
   ];
 
   root.innerHTML = `
     <div class="head">
       <div class="kicker">Cierre · Día 20</div>
       <h1 class="title">Seis constelaciones para tu carta</h1>
-      <p class="sub">Conecta las 6 constelaciones en orden exacto (si fallas el siguiente nodo, el tramo se reinicia). Al terminar se abre mi carta y la sorpresa.</p>
+      <p class="sub">Conecta las 6 constelaciones en orden exacto. Al terminar verás su galería completa, mi carta y la sorpresa final.</p>
     </div>
     <div class="surface">
       <div class="bar">
@@ -11942,10 +11952,11 @@ function mountDay20(root) {
         </div>
         <div class="side">
           <div><label>Progreso total</label><div class="meter"><i id="m20"></i></div></div>
-          <div class="hint" id="rule20">Dificultad: secuencia estricta. Un clic fuera del siguiente nodo reinicia esta constelación.</div>
+          <div class="hint" id="rule20">Dificultad: secuencia estricta. Si tocas otro nodo antes de tiempo, el tramo vuelve al 1.</div>
           <button class="btn primary" id="openVault" disabled>Abrir carta y sorpresa</button>
         </div>
       </div>
+      <div class="gallery" id="gallery20"></div>
       <div class="vault-card locked" id="vault20">
         <h3>Carta sellada</h3>
         <p style="margin:0;">Completa las 6 constelaciones para desbloquear tu carta y la sorpresa final.</p>
@@ -11957,12 +11968,45 @@ function mountDay20(root) {
   const done = Array(CONSTS.length).fill(false);
 
   const tabs = document.getElementById("cTabs");
+  const gal = document.getElementById("gallery20");
+  const miniCanvases = [];
+
   CONSTS.forEach((c, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "pill"; b.textContent = c.name;
     b.addEventListener("click", () => { activeC = i; step = done[i] ? CONSTS[i].pts.length : 0; sync20(); });
     tabs.appendChild(b);
+
+    const item = document.createElement("div");
+    item.className = "gal-item";
+    item.id = `gal_${i}`;
+    const mc = document.createElement("canvas");
+    mc.width = 160; mc.height = 92;
+    const cap = document.createElement("div");
+    cap.className = "gal-cap"; cap.textContent = `${c.name} · pendiente`;
+    item.appendChild(mc); item.appendChild(cap);
+    gal.appendChild(item);
+    miniCanvases.push({ mc, cap, item });
   });
+
+  function drawMini(idx) {
+    const { mc, cap, item } = miniCanvases[idx];
+    const mctx = mc.getContext("2d");
+    mctx.clearRect(0, 0, mc.width, mc.height);
+    const pts = CONSTS[idx].pts;
+    if (!done[idx]) { item.className = "gal-item"; cap.textContent = `${CONSTS[idx].name} · pendiente`; return; }
+    item.className = "gal-item done";
+    cap.textContent = `${CONSTS[idx].name} · lista`;
+    mctx.strokeStyle = "#f4e2ad"; mctx.lineWidth = 1.8; mctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = p[0] * mc.width, y = p[1] * mc.height;
+      if (i === 0) mctx.moveTo(x, y); else mctx.lineTo(x, y);
+    });
+    mctx.closePath(); mctx.stroke();
+    pts.forEach(p => {
+      mctx.fillStyle = "#fff3cf"; mctx.beginPath(); mctx.arc(p[0]*mc.width, p[1]*mc.height, 3, 0, Math.PI*2); mctx.fill();
+    });
+  }
 
   function sync20() {
     const completed = done.filter(Boolean).length;
@@ -11971,10 +12015,11 @@ function mountDay20(root) {
     [...tabs.children].forEach((b, i) => {
       b.className = "pill " + (done[i] ? "done" : i === activeC ? "active" : "");
     });
+    CONSTS.forEach((_, i) => drawMini(i));
     const openBtn = document.getElementById("openVault");
     openBtn.disabled = completed < CONSTS.length;
     if (completed === CONSTS.length) {
-      document.getElementById("note20").textContent = "Las 6 constelaciones brillan. Ya puedes abrir tu carta y sorpresa.";
+      document.getElementById("note20").textContent = "Las 6 constelaciones brillan en tu galería. Ya puedes abrir tu carta y sorpresa.";
     }
   }
 
@@ -11987,12 +12032,13 @@ function mountDay20(root) {
     const r = canvas.getBoundingClientRect();
     const mx = (e.clientX - r.left) * (W / r.width), my = (e.clientY - r.top) * (H / r.height);
     const pts = CONSTS[activeC].pts;
-    let clickedIdx = -1;
+    let bestIdx = -1, bestDist = 30;
     pts.forEach((p, i) => {
-      if (Math.hypot(mx - p[0]*W, my - p[1]*H) <= 28) clickedIdx = i;
+      const d = Math.hypot(mx - p[0]*W, my - p[1]*H);
+      if (d <= bestDist) { bestDist = d; bestIdx = i; }
     });
-    if (clickedIdx === -1) return;
-    if (clickedIdx === step) {
+    if (bestIdx === -1) return;
+    if (bestIdx === step) {
       step++;
       document.getElementById("note20").textContent = `Nodo ${step} / ${pts.length} conectado.`;
       if (step === pts.length) {
@@ -12066,7 +12112,7 @@ else if (DATA.dia === 20) mountDay20(mount);
 </html>
 """.replace("__PAYLOAD_JSON__", json.dumps(payload, ensure_ascii=False))
 
-    st.components.v1.html(html_final, height=1060, scrolling=True)
+    st.components.v1.html(html_final, height=1180, scrolling=True)
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
 # =========================
