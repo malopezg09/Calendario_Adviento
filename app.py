@@ -11352,8 +11352,8 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia17, height=740, scrolling=False)
 
 # =========================
-   # =========================
-    # DÍA 18 - TALLER DE VITRAL (3 FASES: CORTE, ENCAJE Y SOLDADURA)
+    # =========================
+    # DÍA 18 - VITRAL REAL PIEZA POR PIEZA (imagen_18.jpg)
     # =========================
     elif dia == 18:
 
@@ -11365,7 +11365,7 @@ elif st.session_state.pantalla == "dia":
             DÍA 18: EL VITRAL DE CEREZO
         </h2>
         <p style="text-align:center; color:#F1E8D5; line-height:1.65;">
-            Mi amor, hoy armamos este vitral con calma, pieza por pieza, para que la luz te regale una flor tan bonita como tú.
+            Mi vida, hoy armamos tu vitral como lo hace un artesano: cada cristal ya cortado según su forma real, color por color, hasta que vuelva a brillar para ti.
         </p>
         """, unsafe_allow_html=True)
 
@@ -11387,6 +11387,382 @@ elif st.session_state.pantalla == "dia":
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
             * { box-sizing: border-box; }
+            body {
+                margin: 0; background: transparent; color: #F1E8D5;
+                font-family: Georgia, serif; text-align: center; user-select: none;
+            }
+            .wrap { max-width: 900px; margin: 0 auto; padding: 6px 8px 28px; }
+            .hud {
+                display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+                background: linear-gradient(145deg, #20392D, #142A21);
+                border: 2px solid #C9A96A; border-radius: 12px; padding: 9px 14px; margin-bottom: 8px;
+                font-size: 13px; color: #E8D5AE;
+            }
+            .badge {
+                background: #641E28; color: #FFF6E0; border: 1px solid #C9A96A;
+                border-radius: 999px; padding: 3px 11px; font-size: 11.5px; font-weight: bold;
+            }
+            .frame {
+                border: 3px solid #C9A96A; border-radius: 16px; overflow: hidden;
+                background: #0B120E; box-shadow: 0 14px 30px rgba(0,0,0,0.55);
+            }
+            #vCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
+            .bar { margin-top: 8px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+            .btn {
+                background: #20392D; color: #F1E8D5; border: 1.5px solid #C9A96A;
+                border-radius: 10px; padding: 8px 14px; font-family: Georgia, serif;
+                font-size: 12.5px; font-weight: bold; cursor: pointer;
+            }
+            .btn:hover { background: #2F5342; }
+            .love-note {
+                display: none; margin-top: 12px;
+                background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
+                color: #20392D; border: 2px solid #C9A96A; border-radius: 15px;
+                padding: 18px 22px; text-align: left; line-height: 1.7;
+            }
+            .love-note.show { display: block; }
+            .love-note h3 { margin: 0 0 8px; color: #641E28; text-align: center; }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="hud">
+                <span class="badge" id="badge">VITRAL ARTESANAL</span>
+                <span id="hudCount">Cristales colocados: <b>0 / 0</b></span>
+                <span id="hudColor">Tono actual: <b>—</b></span>
+            </div>
+            <div class="frame"><canvas id="vCanvas" width="880" height="540"></canvas></div>
+            <div class="bar">
+                <button class="btn" type="button" onclick="highlightNext()">✨ Iluminar siguiente cristal</button>
+                <button class="btn" type="button" onclick="resetVitral()">↻ Reiniciar taller</button>
+            </div>
+            <div class="love-note" id="loveNote">
+                <h3>Nuestro vitral ya brilla, mi amor</h3>
+                <p>
+                    Armarlo contigo, cristal por cristal, me recordó lo mucho que vale la pena construir algo bonito con paciencia.
+                    Gracias por ser luz en mis días, por tu fuerza y por quedarte. Te amo con todo mi corazón.
+                </p>
+            </div>
+        </div>
+        <script>
+        const B64 = "__B64_IMG18__", MIME = "__MIME_IMG18__";
+        const canvas = document.getElementById("vCanvas"), ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+
+        // Área del vitral centrada respetando proporción vertical de imagen_18.jpg
+        const BOARD = { x: 295, y: 18, w: 290, h: 420 };
+        const GW = 145, GH = 210; // rejilla interna de segmentación (rápida y precisa)
+
+        let img = new Image(), imgReady = false;
+        let pieces = [];
+        let dragging = null, dragDX = 0, dragDY = 0;
+        let hintId = -1, t = 0;
+
+        function classifyTone(r, g, b) {
+            if (r > 205 && g > 155 && b > 170) return { name: "Rosa cerezo", order: 1 };
+            if (g > r && g > b) return { name: "Hoja esmeralda", order: 2 };
+            if (r > 130 && b > 155 && g < 165) return { name: "Lila suave", order: 3 };
+            if (b > r + 15 && b > g) return { name: "Cielo azul", order: 4 };
+            return { name: "Rama y ámbar", order: 5 };
+        }
+
+        function buildPiecesFromImage() {
+            const off = document.createElement("canvas");
+            off.width = GW; off.height = GH;
+            const octx = off.getContext("2d");
+            octx.drawImage(img, 0, 0, GW, GH);
+            const data = octx.getImageData(0, 0, GW, GH).data;
+
+            // Máscara de bordes dorados / plomo oscuro
+            const isBorder = new Uint8Array(GW * GH);
+            for (let i = 0; i < GW * GH; i++) {
+                const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                const goldish = (r > 135 && g > 105 && b < 95 && Math.abs(r - g) < 65);
+                if (lum < 72 || goldish) isBorder[i] = 1;
+            }
+
+            // Flood-fill para extraer cada fragmento real del vitral
+            const visited = new Uint8Array(GW * GH);
+            const rawRegions = [];
+
+            for (let y = 2; y < GH - 2; y++) {
+                for (let x = 2; x < GW - 2; x++) {
+                    const start = y * GW + x;
+                    if (visited[start] || isBorder[start]) continue;
+
+                    const queue = [start];
+                    visited[start] = 1;
+                    const pixels = [];
+                    let minX = x, maxX = x, minY = y, maxY = y;
+                    let sumR = 0, sumG = 0, sumB = 0;
+
+                    for (let q = 0; q < queue.length; q++) {
+                        const idx = queue[q];
+                        const px = idx % GW, py = (idx - px) / GW;
+                        pixels.push(idx);
+                        if (px < minX) minX = px; if (px > maxX) maxX = px;
+                        if (py < minY) minY = py; if (py > maxY) maxY = py;
+                        sumR += data[idx * 4]; sumG += data[idx * 4 + 1]; sumB += data[idx * 4 + 2];
+
+                        const nbs = [idx - 1, idx + 1, idx - GW, idx + GW];
+                        for (const nb of nbs) {
+                            if (nb >= 0 && nb < GW * GH && !visited[nb] && !isBorder[nb]) {
+                                visited[nb] = 1;
+                                queue.push(nb);
+                            }
+                        }
+                    }
+
+                    if (pixels.length >= 28) {
+                        const n = pixels.length;
+                        const tone = classifyTone(sumR / n, sumG / n, sumB / n);
+                        rawRegions.push({ pixels, minX, maxX, minY, maxY, tone });
+                    }
+                }
+            }
+
+            // Ordenar por tono (color por color) y limitar a un set jugable limpio si hay muchísimos
+            rawRegions.sort((a, b) => a.tone.order - b.tone.order || a.minY - b.minY);
+            const chosen = rawRegions.slice(0, 24);
+
+            pieces = chosen.map((reg, idx) => {
+                const pw = (reg.maxX - reg.minX + 1) * (BOARD.w / GW);
+                const ph = (reg.maxY - reg.minY + 1) * (BOARD.h / GH);
+                const tx = BOARD.x + reg.minX * (BOARD.w / GW);
+                const ty = BOARD.y + reg.minY * (BOARD.h / GH);
+
+                const pCanvas = document.createElement("canvas");
+                pCanvas.width = Math.max(4, Math.ceil(pw));
+                pCanvas.height = Math.max(4, Math.ceil(ph));
+                const pctx = pCanvas.getContext("2d");
+
+                const pImg = pctx.createImageData(pCanvas.width, pCanvas.height);
+                const scaleX = GW / BOARD.w, scaleY = GH / BOARD.h;
+
+                // Dibujar imagen escalada y recortar con máscara exacta del flood-fill
+                const maskCanvas = document.createElement("canvas");
+                maskCanvas.width = pCanvas.width;
+                maskCanvas.height = pCanvas.height;
+                const mctx = maskCanvas.getContext("2d");
+                const mImg = mctx.createImageData(pCanvas.width, pCanvas.height);
+
+                for (const pxIdx of reg.pixels) {
+                    const gx = pxIdx % GW, gy = (pxIdx - gx) / GW;
+                    const lx0 = Math.floor((gx - reg.minX) * (BOARD.w / GW));
+                    const ly0 = Math.floor((gy - reg.minY) * (BOARD.h / GH));
+                    const cw = Math.ceil(BOARD.w / GW), ch = Math.ceil(BOARD.h / GH);
+                    for (let oy = 0; oy < ch; oy++) {
+                        for (let ox = 0; ox < cw; ox++) {
+                            const x = lx0 + ox, y = ly0 + oy;
+                            if (x >= 0 && x < pCanvas.width && y >= 0 && y < pCanvas.height) {
+                                const mi = (y * pCanvas.width + x) * 4;
+                                mImg.data[mi] = 255; mImg.data[mi + 1] = 255; mImg.data[mi + 2] = 255; mImg.data[mi + 3] = 255;
+                            }
+                        }
+                    }
+                }
+                void pImg;
+                mctx.putImageData(mImg, 0, 0);
+
+                pctx.drawImage(
+                    img,
+                    reg.minX * (img.width / GW),
+                    reg.minY * (img.height / GH),
+                    (reg.maxX - reg.minX + 1) * (img.width / GW),
+                    (reg.maxY - reg.minY + 1) * (img.height / GH),
+                    0, 0, pCanvas.width, pCanvas.height
+                );
+                pctx.globalCompositeOperation = "destination-in";
+                pctx.drawImage(maskCanvas, 0, 0);
+                pctx.globalCompositeOperation = "source-over";
+
+                const onLeft = idx % 2 === 0;
+                const slot = Math.floor(idx / 2);
+                const sx = onLeft ? 28 + (slot % 3) * 76 : BOARD.x + BOARD.w + 26 + (slot % 3) * 76;
+                const sy = 36 + Math.floor(slot / 3) * 96;
+
+                return {
+                    id: idx,
+                    name: reg.tone.name,
+                    order: reg.tone.order,
+                    tx, ty, w: pCanvas.width, h: pCanvas.height,
+                    x: sx, y: sy,
+                    canvas: pCanvas,
+                    placed: false
+                };
+            });
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            const total = pieces.length;
+            const placed = pieces.filter(p => p.placed).length;
+            document.getElementById("hudCount").innerHTML = `Cristales colocados: <b>${placed} / ${total}</b>`;
+            const next = pieces.find(p => !p.placed);
+            document.getElementById("hudColor").innerHTML = next ? `Tono actual: <b>${next.name}</b>` : `Tono actual: <b>¡Completo!</b>`;
+            if (total > 0 && placed === total) {
+                document.getElementById("loveNote").classList.add("show");
+                notifyParentHeight();
+            }
+        }
+
+        function highlightNext() {
+            const next = pieces.find(p => !p.placed);
+            if (next) hintId = next.id;
+        }
+
+        function resetVitral() {
+            document.getElementById("loveNote").classList.remove("show");
+            if (imgReady) buildPiecesFromImage();
+        }
+
+        function notifyParentHeight() {
+            const h = document.documentElement.scrollHeight + 24;
+            window.parent.postMessage({ type: "streamlit:setFrameHeight", height: h }, "*");
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: (e.clientX - rect.left) * (W / rect.width), y: (e.clientY - rect.top) * (H / rect.height) };
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+            const p = getPos(e);
+            for (let i = pieces.length - 1; i >= 0; i--) {
+                const pc = pieces[i];
+                if (pc.placed) continue;
+                if (p.x >= pc.x && p.x <= pc.x + pc.w && p.y >= pc.y && p.y <= pc.y + pc.h) {
+                    dragging = pc;
+                    dragDX = p.x - pc.x; dragDY = p.y - pc.y;
+                    pieces.splice(i, 1); pieces.push(pc);
+                    canvas.setPointerCapture(e.pointerId);
+                    break;
+                }
+            }
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const p = getPos(e);
+            dragging.x = p.x - dragDX; dragging.y = p.y - dragDY;
+        });
+
+        canvas.addEventListener("pointerup", () => {
+            if (!dragging) return;
+            if (Math.hypot(dragging.x - dragging.tx, dragging.y - dragging.ty) < 28) {
+                dragging.x = dragging.tx; dragging.y = dragging.ty; dragging.placed = true;
+                if (hintId === dragging.id) hintId = -1;
+                updateHUD();
+            }
+            dragging = null;
+        });
+
+        function render() {
+            t += 0.04;
+            ctx.clearRect(0, 0, W, H);
+
+            const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.65);
+            bg.addColorStop(0, "#1D352B"); bg.addColorStop(1, "#090F0C");
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+            // Guías del marco
+            ctx.fillStyle = "rgba(12, 20, 16, 0.85)";
+            ctx.fillRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+            if (imgReady) {
+                ctx.save(); ctx.globalAlpha = 0.16;
+                ctx.drawImage(img, BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+                ctx.restore();
+            }
+            ctx.strokeStyle = "#C9A96A"; ctx.lineWidth = 3;
+            ctx.strokeRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+
+            // Bandejas laterales
+            ctx.fillStyle = "rgba(20, 36, 28, 0.55)";
+            ctx.fillRect(14, 18, 265, BOARD.h);
+            ctx.fillRect(BOARD.x + BOARD.w + 16, 18, 265, BOARD.h);
+
+            // Piezas colocadas primero, luego sueltas
+            for (const pc of pieces) {
+                if (!pc.placed) continue;
+                ctx.drawImage(pc.canvas, pc.x, pc.y);
+            }
+            for (const pc of pieces) {
+                if (pc.placed) continue;
+                if (pc.id === hintId) {
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(255, 226, 130, ${(0.55 + Math.sin(t * 4) * 0.35).toFixed(2)})`;
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(pc.tx - 2, pc.ty - 2, pc.w + 4, pc.h + 4);
+                    ctx.restore();
+                }
+                ctx.drawImage(pc.canvas, pc.x, pc.y);
+                ctx.strokeStyle = "rgba(232, 213, 174, 0.45)";
+                ctx.lineWidth = 1;
+                ctx.strokeRect(pc.x, pc.y, pc.w, pc.h);
+            }
+
+            requestAnimationFrame(render);
+        }
+
+        img.onload = () => { imgReady = true; buildPiecesFromImage(); };
+        if (B64) img.src = `data:${MIME};base64,${B64}`;
+        render();
+        </script>
+        </body>
+        </html>
+        """.replace("__B64_IMG18__", b64_img18).replace("__MIME_IMG18__", mime_img18)
+
+        st.components.v1.html(html_dia18, height=920, scrolling=True)
+
+# =========================
+    # =========================
+    # DÍA 19 - CAJA MUSICAL (EJES, ENGRANAJES Y MANIVELA CON INERCIA)
+    # =========================
+    elif dia == 19:
+
+        import base64
+        from pathlib import Path
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 19: LA CAJA MUSICAL
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.65;">
+            Amor, hoy armamos juntos la caja musical: lleva cada engranaje de la bandeja a su eje dorado y luego gira la manivela para escuchar <i>Headpats and Praise</i>.
+        </p>
+        """, unsafe_allow_html=True)
+
+        b64_img19, mime_img19 = "", "image/jpeg"
+        for cand in [
+            Path("imagen_19.jpg"), Path("imagen_19.webp"), Path("imagen_19.png"), Path("imagen_19"),
+            Path("static/imagen_19.jpg"), Path("assets/imagen_19.jpg"),
+        ]:
+            if cand.exists() and cand.is_file():
+                b64_img19 = base64.b64encode(cand.read_bytes()).decode("utf-8")
+                ext = cand.suffix.lower()
+                mime_img19 = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
+                break
+
+        b64_aud19, mime_aud19 = "", "audio/mpeg"
+        for cand in [
+            Path("musica_19.mp3"), Path("musica_19.wav"), Path("musica_19.ogg"), Path("musica_19.m4a"), Path("musica_19"),
+            Path("static/musica_19.mp3"), Path("assets/musica_19.mp3"),
+        ]:
+            if cand.exists() and cand.is_file():
+                b64_aud19 = base64.b64encode(cand.read_bytes()).decode("utf-8")
+                ext = cand.suffix.lower()
+                mime_aud19 = "audio/wav" if ext == ".wav" else ("audio/ogg" if ext == ".ogg" else ("audio/mp4" if ext == ".m4a" else "audio/mpeg"))
+                break
+
+        html_dia19 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            * { box-sizing: border-box; }
             body { margin:0; background:transparent; color:#F1E8D5; font-family:Georgia,serif; text-align:center; user-select:none; }
             .wrap { max-width:860px; margin:0 auto; padding:6px; }
             .hud {
@@ -11395,15 +11771,8 @@ elif st.session_state.pantalla == "dia":
                 border-radius:12px; padding:9px 14px; margin-bottom:8px; font-size:13px; color:#E8D5AE;
             }
             .badge { background:#641E28; color:#FFF6E0; border:1px solid #C9A96A; border-radius:999px; padding:3px 11px; font-size:11.5px; font-weight:bold; }
-            .frame { border:3px solid #C9A96A; border-radius:16px; overflow:hidden; background:#0B120E; box-shadow:0 14px 30px rgba(0,0,0,0.55); }
-            #vCanvas { display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; }
-            .bar { margin-top:8px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
-            .btn {
-                background:#20392D; color:#F1E8D5; border:1.5px solid #C9A96A; border-radius:10px;
-                padding:8px 14px; font-family:Georgia,serif; font-size:12.5px; font-weight:bold; cursor:pointer;
-            }
-            .btn:hover:not(:disabled) { background:#2F5342; }
-            .btn:disabled { opacity:0.45; cursor:not-allowed; }
+            .frame { border:3px solid #C9A96A; border-radius:16px; overflow:hidden; background:#140E0A; box-shadow:0 14px 30px rgba(0,0,0,0.55); }
+            #mCanvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }
             .love-note {
                 display:none; margin-top:10px; background:linear-gradient(155deg,#FFFDF7,#F5E8CE);
                 color:#20392D; border:2px solid #C9A96A; border-radius:15px; padding:16px;
@@ -11415,397 +11784,197 @@ elif st.session_state.pantalla == "dia":
         <body>
         <div class="wrap">
             <div class="hud">
-                <span class="badge" id="phaseBadge">FASE 1/3 · CORTE DE CRISTAL</span>
-                <span id="hudProg">Progreso: <b>0 / 6</b></span>
-                <span id="hudTip">Traza o haz clic en cada cristal para cortarlo con cariño</span>
+                <span class="badge">DÍA 19 · CAJA MUSICAL</span>
+                <span id="hudGears">Engranajes en eje: <b>0 / 3</b></span>
+                <span id="hudVel">Cuerda: <b>0%</b></span>
             </div>
-            <div class="frame"><canvas id="vCanvas" width="840" height="500"></canvas></div>
-            <div class="bar">
-                <button class="btn" id="btnRotate" type="button" onclick="rotateSelected()" disabled>↻ Rotar cristal (R)</button>
-                <button class="btn" id="btnNext" type="button" onclick="advancePhase()" disabled>Siguiente paso →</button>
-            </div>
+            <div class="frame"><canvas id="mCanvas" width="840" height="500"></canvas></div>
+            <audio id="audio19" loop></audio>
             <div class="love-note" id="loveNote">
-                <h3>Nuestro vitral ya brilla, amor</h3>
-                <p>Cada fragmento encajó como encajaste tú en mi vida. Gracias por dejarme cuidar cada detalle.</p>
+                <h3>♪ Headpats and Praise ♪</h3>
+                <p>Qué bonito suena cuando lo armamos juntos. Ojalá esta melodía te abrace cada vez que te sientas cansado.</p>
             </div>
         </div>
         <script>
-        const B64 = "__B64_IMG18__", MIME = "__MIME_IMG18__";
-        const canvas = document.getElementById("vCanvas"), ctx = canvas.getContext("2d");
+        const B64_IMG="__B64_IMG19__", MIME_IMG="__MIME_IMG19__", B64_AUD="__B64_AUD19__", MIME_AUD="__MIME_AUD19__";
+        const canvas = document.getElementById("mCanvas"), ctx = canvas.getContext("2d");
         const W = canvas.width, H = canvas.height;
-        const BOARD = { x: 255, y: 24, w: 330, h: 452 };
-
-        const SHARDS = [
-            { id:0, name:"Flor superior",   rx:0.52, ry:0.22, r:56, cut:false, placed:false, rot:90,  sx:70,  sy:95,  soldered:false },
-            { id:1, name:"Pétalo lila",     rx:0.24, ry:0.24, r:52, cut:false, placed:false, rot:180, sx:70,  sy:245, soldered:false },
-            { id:2, name:"Flor izquierda",  rx:0.35, ry:0.39, r:58, cut:false, placed:false, rot:270, sx:70,  sy:395, soldered:false },
-            { id:3, name:"Rama central",    rx:0.65, ry:0.56, r:56, cut:false, placed:false, rot:90,  sx:770, sy:95,  soldered:false },
-            { id:4, name:"Flor inferior",   rx:0.48, ry:0.83, r:56, cut:false, placed:false, rot:180, sx:770, sy:245, soldered:false },
-            { id:5, name:"Brotes dorados",  rx:0.78, ry:0.28, r:48, cut:false, placed:false, rot:270, sx:770, sy:395, soldered:false }
-        ];
+        const audio = document.getElementById("audio19");
+        if(B64_AUD) audio.src = `data:${MIME_AUD};base64,${B64_AUD}`;
 
         let img = new Image(), imgReady = false;
-        let phase = 1; // 1=cut, 2=place, 3=solder/glow
-        let dragging = null, selectedId = null, glow = 0, t = 0;
+
+        // 3 ejes en el interior de la caja y 3 engranajes en la bandeja inferior
+        const SLOTS = [
+            { x:260, y:245, r:40, teeth:12, dir:1 },
+            { x:345, y:245, r:32, teeth:10, dir:-1 },
+            { x:425, y:245, r:38, teeth:12, dir:1 }
+        ];
+        const GEARS = [
+            { id:0, x:180, y:425, r:40, teeth:12, mounted:-1, angle:0 },
+            { id:1, x:320, y:425, r:32, teeth:10, mounted:-1, angle:0 },
+            { id:2, x:460, y:425, r:38, teeth:12, mounted:-1, angle:0 }
+        ];
+        const CRANK = { x:695, y:320, r:66, angle:0, dragging:false, lastAngle:0 };
+
+        let draggingGear = null, vel = 0, drumAngle = 0, charge = 0, noteIdx = 0, audioCtx = null;
+        const NOTES = [698.46, 880.00, 1046.50, 1174.66, 1046.50, 880.00, 783.99, 1318.51];
+
+        function playSynth(freq){
+            if(B64_AUD && audio.src){ if(audio.paused) audio.play().catch(()=>{}); return; }
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if(!AC) return;
+            if(!audioCtx) audioCtx = new AC();
+            if(audioCtx.state === "suspended") audioCtx.resume();
+            const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.type = "sine"; osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.11, now+0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0007, now+0.65);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now+0.7);
+        }
+
+        function allMounted(){ return GEARS.every(g => g.mounted !== -1); }
+
+        function updateHUD(){
+            const m = GEARS.filter(g=>g.mounted!==-1).length;
+            document.getElementById("hudGears").innerHTML = `Engranajes en eje: <b>${m} / 3</b>`;
+            document.getElementById("hudVel").innerHTML = `Cuerda: <b>${Math.min(100, Math.round(charge))}%</b>`;
+        }
 
         function getPos(e){
             const rect = canvas.getBoundingClientRect();
             return { x:(e.clientX-rect.left)*(W/rect.width), y:(e.clientY-rect.top)*(H/rect.height) };
         }
 
-        function updateHUD(){
-            const badge = document.getElementById("phaseBadge");
-            const prog = document.getElementById("hudProg");
-            const tip = document.getElementById("hudTip");
-            const btnRot = document.getElementById("btnRotate");
-            const btnNext = document.getElementById("btnNext");
-
-            if(phase === 1){
-                const c = SHARDS.filter(s=>s.cut).length;
-                badge.textContent = "FASE 1/3 · CORTE DE CRISTAL";
-                prog.innerHTML = `Cortados: <b>${c} / 6</b>`;
-                tip.textContent = "Toca cada cristal del vitral para cortarlo con precisión";
-                btnRot.disabled = true;
-                btnNext.disabled = c < 6;
-            } else if(phase === 2){
-                const p = SHARDS.filter(s=>s.placed).length;
-                badge.textContent = "FASE 2/3 · ENCAJE";
-                prog.innerHTML = `Encajados: <b>${p} / 6</b>`;
-                tip.textContent = "Arrastra a su hueco y rota (0°) para que encaje";
-                btnRot.disabled = selectedId === null;
-                btnNext.disabled = p < 6;
-            } else {
-                const so = SHARDS.filter(s=>s.soldered).length;
-                badge.textContent = "FASE 3/3 · SOLDADURA Y LUZ";
-                prog.innerHTML = `Sellados: <b>${so} / 6</b>`;
-                tip.textContent = "Pasa o haz clic sobre las uniones doradas para encender la luz";
-                btnRot.disabled = true;
-                btnNext.disabled = true;
-            }
-        }
-
-        function rotateSelected(){
-            if(phase !== 2 || selectedId === null) return;
-            const s = SHARDS[selectedId];
-            if(s.placed) return;
-            s.rot = (s.rot + 90) % 360;
-            snapIfReady(s);
-            updateHUD();
-        }
-
-        function advancePhase(){
-            if(phase === 1 && SHARDS.every(s=>s.cut)){ phase = 2; updateHUD(); }
-            else if(phase === 2 && SHARDS.every(s=>s.placed)){ phase = 3; updateHUD(); }
-        }
-
-        function snapIfReady(s){
-            const tx = BOARD.x + BOARD.w * s.rx;
-            const ty = BOARD.y + BOARD.h * s.ry;
-            if(Math.hypot(s.sx - tx, s.sy - ty) < 42 && s.rot % 360 === 0){
-                s.sx = tx; s.sy = ty; s.placed = true;
-            }
-        }
-
         canvas.addEventListener("pointerdown", (e)=>{
             const p = getPos(e);
-            if(phase === 1){
-                for(const s of SHARDS){
-                    const tx = BOARD.x + BOARD.w * s.rx, ty = BOARD.y + BOARD.h * s.ry;
-                    if(!s.cut && Math.hypot(p.x - tx, p.y - ty) <= s.r + 12){
-                        s.cut = true;
-                        for(let k=0;k<8;k++) sparks.push({x:tx,y:ty,vx:(Math.random()-0.5)*3,vy:(Math.random()-0.5)*3,a:1});
-                        updateHUD(); return;
-                    }
+            for(let i=GEARS.length-1;i>=0;i--){
+                const g = GEARS[i];
+                if(Math.hypot(p.x-g.x, p.y-g.y) <= g.r+12){
+                    draggingGear = g; g.mounted = -1;
+                    canvas.setPointerCapture(e.pointerId); updateHUD(); return;
                 }
-            } else if(phase === 2){
-                for(let i=SHARDS.length-1;i>=0;i--){
-                    const s = SHARDS[i];
-                    if(s.placed) continue;
-                    if(Math.hypot(p.x - s.sx, p.y - s.sy) <= s.r + 16){
-                        dragging = s; selectedId = s.id;
-                        canvas.setPointerCapture(e.pointerId);
-                        updateHUD(); return;
-                    }
-                }
-            } else if(phase === 3){
-                for(const s of SHARDS){
-                    const tx = BOARD.x + BOARD.w * s.rx, ty = BOARD.y + BOARD.h * s.ry;
-                    if(!s.soldered && Math.hypot(p.x - tx, p.y - ty) <= s.r + 14){
-                        s.soldered = true;
-                        for(let k=0;k<14;k++) sparks.push({x:tx,y:ty,vx:(Math.random()-0.5)*4,vy:(Math.random()-0.5)*4,a:1});
-                        updateHUD();
-                        if(SHARDS.every(x=>x.soldered)) document.getElementById("loveNote").classList.add("show");
-                        return;
-                    }
-                }
+            }
+            if(allMounted() && Math.hypot(p.x-CRANK.x, p.y-CRANK.y) <= CRANK.r+28){
+                CRANK.dragging = true;
+                CRANK.lastAngle = Math.atan2(p.y-CRANK.y, p.x-CRANK.x);
+                canvas.setPointerCapture(e.pointerId);
             }
         });
 
         canvas.addEventListener("pointermove", (e)=>{
-            if(!dragging || phase !== 2) return;
             const p = getPos(e);
-            dragging.sx = p.x; dragging.sy = p.y;
-            snapIfReady(dragging);
-            updateHUD();
+            if(draggingGear){ draggingGear.x = p.x; draggingGear.y = p.y; return; }
+            if(CRANK.dragging){
+                const ang = Math.atan2(p.y-CRANK.y, p.x-CRANK.x);
+                let d = ang - CRANK.lastAngle;
+                if(d>Math.PI) d-=Math.PI*2; if(d<-Math.PI) d+=Math.PI*2;
+                CRANK.lastAngle = ang;
+                vel = d * 1.45;
+                CRANK.angle += d;
+                charge = Math.min(100, charge + Math.abs(d)*4.5);
+                if(charge >= 100) document.getElementById("loveNote").classList.add("show");
+                updateHUD();
+            }
         });
 
-        canvas.addEventListener("pointerup", ()=>{ dragging = null; });
-
-        window.addEventListener("keydown", (e)=>{ if(e.key.toLowerCase()==="r") rotateSelected(); });
-
-        let sparks = [];
-
-        function drawShard(s, x, y, rot, alpha=1, highlight=false){
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(rot * Math.PI / 180);
-            ctx.globalAlpha = alpha;
-            ctx.beginPath();
-            ctx.arc(0, 0, s.r, 0, Math.PI * 2);
-            ctx.clip();
-            if(imgReady){
-                const ix = (s.rx * BOARD.w) - s.r;
-                const iy = (s.ry * BOARD.h) - s.r;
-                ctx.drawImage(img, BOARD.x, BOARD.y, BOARD.w, BOARD.h, BOARD.x - x - s.r, BOARD.y - y - s.r, BOARD.w, BOARD.h);
-                void ix; void iy;
-            } else {
-                ctx.fillStyle = "#C688A4";
-                ctx.fillRect(-s.r,-s.r,s.r*2,s.r*2);
+        canvas.addEventListener("pointerup", ()=>{
+            if(draggingGear){
+                for(let i=0;i<SLOTS.length;i++){
+                    const s = SLOTS[i];
+                    if(Math.hypot(draggingGear.x-s.x, draggingGear.y-s.y) < 42 && !GEARS.some(o=>o.mounted===i)){
+                        draggingGear.x = s.x; draggingGear.y = s.y; draggingGear.mounted = i; break;
+                    }
+                }
+                draggingGear = null; updateHUD();
             }
-            ctx.restore();
+            CRANK.dragging = false;
+        });
 
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.strokeStyle = highlight ? "#FFE58F" : (s.soldered ? "#F2C65F" : "#C9A96A");
-            ctx.lineWidth = highlight ? 3.5 : 2.2;
+        function drawGear(x,y,r,teeth,angle,active){
+            ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
+            ctx.fillStyle = active ? "#D8AE58" : "#4A3726";
+            ctx.strokeStyle = active ? "#FFF0C4" : "#9E804B";
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(0, 0, s.r, 0, Math.PI * 2);
-            ctx.stroke();
+            for(let i=0;i<teeth;i++){
+                const a0=(i/teeth)*Math.PI*2, a1=a0+(Math.PI/teeth)*0.55, a2=a0+(Math.PI/teeth);
+                const rOut=r+7, rIn=r-3;
+                if(i===0) ctx.moveTo(Math.cos(a0)*rIn, Math.sin(a0)*rIn);
+                ctx.lineTo(Math.cos(a0)*rOut, Math.sin(a0)*rOut);
+                ctx.lineTo(Math.cos(a1)*rOut, Math.sin(a1)*rOut);
+                ctx.lineTo(Math.cos(a1)*rIn, Math.sin(a1)*rIn);
+                ctx.lineTo(Math.cos(a2)*rIn, Math.sin(a2)*rIn);
+            }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle="#24160E"; ctx.beginPath(); ctx.arc(0,0,r*0.33,0,Math.PI*2); ctx.fill();
             ctx.restore();
         }
 
         function render(){
-            t += 0.03;
             ctx.clearRect(0,0,W,H);
+            if(imgReady) ctx.drawImage(img, 0, 0, W, H);
+            else {
+                const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#2B1C12"); g.addColorStop(1,"#13221A");
+                ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+            }
 
-            const bg = ctx.createRadialGradient(W/2,H/2,40,W/2,H/2,W*0.65);
-            bg.addColorStop(0,"#1D352B"); bg.addColorStop(1,"#090F0C");
-            ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+            // Caja abierta con cilindro de latón superior
+            ctx.fillStyle="rgba(20,13,9,0.78)"; ctx.fillRect(120,46,440,285);
+            ctx.strokeStyle="#C9A96A"; ctx.lineWidth=3; ctx.strokeRect(120,46,440,285);
 
-            // Plantilla base atenuada
-            ctx.save();
-            ctx.globalAlpha = phase === 3 ? 0.96 : 0.24;
-            if(imgReady) ctx.drawImage(img, BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+            const cyl=ctx.createLinearGradient(0,75,0,175);
+            cyl.addColorStop(0,"#7A5A1E"); cyl.addColorStop(0.5,"#F3D58D"); cyl.addColorStop(1,"#5C4214");
+            ctx.fillStyle=cyl; ctx.fillRect(160,78,360,92);
+
+            // Ejes huecos
+            SLOTS.forEach(s=>{
+                ctx.strokeStyle="rgba(247,211,107,0.55)"; ctx.setLineDash([5,5]);
+                ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+            });
+
+            // Física de inercia
+            if(allMounted()){
+                drumAngle += vel;
+                GEARS.forEach(g=>{ if(g.mounted!==-1) g.angle += vel * SLOTS[g.mounted].dir; });
+                if(Math.abs(vel) > 0.025 && Math.abs(drumAngle) % 0.85 < Math.abs(vel)*1.1){
+                    playSynth(NOTES[noteIdx % NOTES.length]); noteIdx++;
+                }
+                if(B64_AUD && Math.abs(vel) < 0.015 && !audio.paused) audio.pause();
+            }
+            vel *= 0.965;
+
+            // Bandeja de engranajes
+            ctx.fillStyle="rgba(18,30,24,0.88)"; ctx.fillRect(90,368,480,112);
+            ctx.strokeStyle="#C9A96A"; ctx.lineWidth=2; ctx.strokeRect(90,368,480,112);
+
+            GEARS.forEach(g=>drawGear(g.x,g.y,g.r,g.teeth,g.angle,g.mounted!==-1));
+
+            // Manivela con inercia
+            ctx.save(); ctx.translate(CRANK.x, CRANK.y);
+            ctx.strokeStyle = allMounted() ? "#F7D36B" : "#7B6A4C"; ctx.lineWidth=3;
+            ctx.beginPath(); ctx.arc(0,0,CRANK.r,0,Math.PI*2); ctx.stroke();
+            ctx.rotate(CRANK.angle);
+            ctx.strokeStyle="#EBC878"; ctx.lineWidth=9;
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(CRANK.r-10,0); ctx.stroke();
+            ctx.fillStyle="#641E28"; ctx.beginPath(); ctx.arc(CRANK.r-10,0,14,0,Math.PI*2); ctx.fill();
             ctx.restore();
 
-            ctx.strokeStyle = "#C9A96A"; ctx.lineWidth = 3;
-            ctx.strokeRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
-
-            for(const s of SHARDS){
-                const tx = BOARD.x + BOARD.w * s.rx, ty = BOARD.y + BOARD.h * s.ry;
-                if(phase === 1){
-                    ctx.strokeStyle = s.cut ? "#F7D36B" : "rgba(255,240,200,0.45)";
-                    ctx.setLineDash(s.cut ? [] : [6,6]);
-                    ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.arc(tx, ty, s.r, 0, Math.PI*2); ctx.stroke();
-                    ctx.setLineDash([]);
-                } else if(phase === 2){
-                    if(s.placed) drawShard(s, tx, ty, 0, 1, false);
-                    else {
-                        ctx.strokeStyle = "rgba(247,211,107,0.35)";
-                        ctx.setLineDash([4,6]);
-                        ctx.beginPath(); ctx.arc(tx, ty, s.r, 0, Math.PI*2); ctx.stroke();
-                        ctx.setLineDash([]);
-                        drawShard(s, s.sx, s.sy, s.rot, 0.95, selectedId === s.id);
-                    }
-                } else {
-                    drawShard(s, tx, ty, 0, 1, s.soldered);
-                    if(!s.soldered){
-                        ctx.strokeStyle = `rgba(255,220,120,${(0.5+Math.sin(t*3)*0.35).toFixed(2)})`;
-                        ctx.lineWidth = 3;
-                        ctx.beginPath(); ctx.arc(tx, ty, s.r+4, 0, Math.PI*2); ctx.stroke();
-                    }
-                }
-            }
-
-            if(phase === 3 && SHARDS.every(s=>s.soldered)){
-                glow = Math.min(1, glow + 0.02);
-                const g = ctx.createRadialGradient(W/2,H/2,20,W/2,H/2,320);
-                g.addColorStop(0, `rgba(255,228,162,${(0.28*glow).toFixed(2)})`);
-                g.addColorStop(1, "rgba(255,200,120,0)");
-                ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-            }
-
-            for(let i=sparks.length-1;i>=0;i--){
-                const sp=sparks[i]; sp.x+=sp.vx; sp.y+=sp.vy; sp.a-=0.03;
-                if(sp.a<=0){sparks.splice(i,1);continue;}
-                ctx.fillStyle=`rgba(255,235,160,${sp.a.toFixed(2)})`;
-                ctx.beginPath(); ctx.arc(sp.x,sp.y,3,0,Math.PI*2); ctx.fill();
-            }
             requestAnimationFrame(render);
         }
 
-        img.onload = ()=>{ imgReady = true; };
-        if(B64) img.src = `data:${MIME};base64,${B64}`;
+        img.onload=()=>{ imgReady=true; };
+        if(B64_IMG) img.src=`data:${MIME_IMG};base64,${B64_IMG}`;
         updateHUD(); render();
         </script>
         </body>
         </html>
-        """.replace("__B64_IMG18__", b64_img18).replace("__MIME_IMG18__", mime_img18)
+        """.replace("__B64_IMG19__", b64_img19).replace("__MIME_IMG19__", mime_img19).replace("__B64_AUD19__", b64_aud19).replace("__MIME_AUD19__", mime_aud19)
 
-        st.components.v1.html(html_dia18, height=650, scrolling=False)
-
-# =========================
-    # DÍA 20 - RITUAL DE LINTERNAS (4 PASOS + CARTA GUARDADA)
-    # =========================
-    elif dia == 20:
-
-        st.markdown("""
-        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
-            DÍA 20: NUESTRAS LINTERNAS EN EL CIELO
-        </h2>
-        <p style="text-align:center; color:#F1E8D5; line-height:1.65;">
-            Prepara tu linterna con calma, enciende su llama y déjala subir: allá arriba ya te espera la mía con todo lo que siento por ti.
-        </p>
-        """, unsafe_allow_html=True)
-
-        html_dia20 = r"""
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-            * { box-sizing: border-box; }
-            body { margin:0; background:transparent; color:#F1E8D5; font-family:Georgia,serif; text-align:center; user-select:none; }
-            .wrap { max-width:860px; margin:0 auto; padding:6px; }
-            .frame { border:3px solid #C9A96A; border-radius:16px; overflow:hidden; background:#050B14; box-shadow:0 14px 30px rgba(0,0,0,0.6); }
-            #lCanvas { display:block; width:100%; height:auto; cursor:pointer; }
-            .panel {
-                margin-top:8px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;
-                background:linear-gradient(155deg,#1E362B,#13251D); border:1.5px solid #C9A96A; border-radius:12px; padding:10px 12px;
-            }
-            .panel input, .panel select {
-                background:#101E17; color:#FFF6E0; border:1.5px solid #C9A96A; border-radius:8px; padding:7px 10px; font-family:Georgia,serif; font-size:13px;
-            }
-            .btn {
-                background:#641E28; color:#FFF6E0; border:1.5px solid #F7D36B; border-radius:10px;
-                padding:8px 15px; font-family:Georgia,serif; font-size:13px; font-weight:bold; cursor:pointer;
-            }
-            .letter-box {
-                display:none; margin-top:10px; text-align:left; line-height:1.75;
-                background:linear-gradient(160deg,#FFFDF7,#F5E8CE); color:#20392D;
-                border:2px solid #C9A96A; border-radius:16px; padding:18px 22px; font-size:14.5px;
-            }
-            .letter-box.show { display:block; }
-            .letter-box h3 { margin:0 0 8px; color:#641E28; text-align:center; }
-        </style>
-        </head>
-        <body>
-        <div class="wrap">
-            <div class="frame"><canvas id="lCanvas" width="840" height="470"></canvas></div>
-            <div class="panel">
-                <select id="colorSel">
-                    <option value="#E5B85B">Dorado cálido</option>
-                    <option value="#E89DB1">Rosa cerezo</option>
-                    <option value="#641E28">Borgoña</option>
-                    <option value="#F4E8CE">Crema</option>
-                </select>
-                <input id="wishInp" type="text" maxlength="90" placeholder="Escribe tu deseo para este año..." style="width:260px;" />
-                <button class="btn" id="stepBtn" type="button" onclick="nextRitualStep()">1. Sellar deseo</button>
-            </div>
-            <div class="letter-box" id="letterBox">
-                <h3>Mi linterna para ti</h3>
-                <p id="savedLetterText"></p>
-            </div>
-        </div>
-        <script>
-        const MI_CARTA = "Amor, te amo con toda mi alma. Eres la persona mas fuerte y valiente que conozco. Con un corazón muy valioso y real. Eres lo mejor que me ha pasado y se que este año que viene será muy bonito porque te tengo en mi vida y no pienso alejarme de ti en ningun momento. Te amo, nunca olvides eso. Cuentas conmigo en todo, cuando los días se sientan pesados, yo estaré para ti. Confío enormemente en ti y estoy orgullosa de lo que fuiste, eres y serás. Te amo.";
-        document.getElementById("savedLetterText").textContent = MI_CARTA;
-
-        const canvas = document.getElementById("lCanvas"), ctx = canvas.getContext("2d");
-        const W = canvas.width, H = canvas.height;
-        const stars = Array.from({length:110}, ()=>({x:Math.random()*W,y:Math.random()*(H*0.76),r:0.7+Math.random()*1.6,p:Math.random()*6.28}));
-
-        let step = 0; // 0=preparar, 1=sellada, 2=encendiendo, 3=volando
-        let flameProgress = 0;
-        let userLantern = { color:"#E5B85B", wish:"", y:H-75, targetY:H*0.33, x:W*0.58 };
-        let myLantern   = { color:"#1B5E43", wish:MI_CARTA, y:H+60, targetY:H*0.31, x:W*0.42 };
-        let t = 0;
-
-        function nextRitualStep(){
-            const btn = document.getElementById("stepBtn");
-            userLantern.color = document.getElementById("colorSel").value;
-            userLantern.wish = document.getElementById("wishInp").value.trim() || "Seguir caminando juntos";
-
-            if(step === 0){
-                step = 1;
-                btn.textContent = "2. Encender llama";
-            } else if(step === 1){
-                step = 2;
-                btn.disabled = true;
-                btn.textContent = "Encendiendo con amor...";
-                const timer = setInterval(()=>{
-                    flameProgress += 0.04;
-                    if(flameProgress >= 1){
-                        flameProgress = 1;
-                        clearInterval(timer);
-                        step = 3;
-                        btn.disabled = false;
-                        btn.textContent = "Leer mi carta completa";
-                        document.getElementById("letterBox").classList.add("show");
-                    }
-                }, 60);
-            } else {
-                document.getElementById("letterBox").classList.toggle("show");
-            }
-        }
-
-        function drawLantern(l, litIntensity){
-            const sway = step >= 3 ? Math.sin(t*1.2 + l.x)*12 : 0;
-            const lx = l.x + sway, ly = l.y;
-            if(litIntensity > 0){
-                const halo = ctx.createRadialGradient(lx,ly,4,lx,ly,115*litIntensity);
-                halo.addColorStop(0,`rgba(255,224,135,${(0.55*litIntensity).toFixed(2)})`);
-                halo.addColorStop(1,"rgba(255,190,90,0)");
-                ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(lx,ly,115*litIntensity,0,Math.PI*2); ctx.fill();
-            }
-            ctx.save(); ctx.translate(lx,ly);
-            ctx.fillStyle=l.color; ctx.strokeStyle="#F7D36B"; ctx.lineWidth=2.4;
-            ctx.beginPath(); ctx.roundRect(-34,-48,68,96,15); ctx.fill(); ctx.stroke();
-            ctx.fillStyle="rgba(255,244,200,0.85)";
-            ctx.beginPath(); ctx.arc(0,42,6+litIntensity*4,0,Math.PI*2); ctx.fill();
-            ctx.restore();
-        }
-
-        function render(){
-            t += 0.025;
-            const sky = ctx.createLinearGradient(0,0,0,H);
-            sky.addColorStop(0,"#040912"); sky.addColorStop(0.68,"#0E1F30"); sky.addColorStop(1,"#1B2E36");
-            ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-
-            for(const s of stars){
-                const a = 0.35 + Math.sin(t*2+s.p)*0.35;
-                ctx.fillStyle=`rgba(255,245,215,${a.toFixed(2)})`;
-                ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
-            }
-
-            if(step >= 3){
-                userLantern.y += (userLantern.targetY - userLantern.y) * 0.012;
-                myLantern.y   += (myLantern.targetY - myLantern.y) * 0.011;
-            }
-
-            drawLantern(userLantern, step >= 2 ? flameProgress : 0.15);
-            if(step >= 3) drawLantern(myLantern, 1);
-
-            requestAnimationFrame(render);
-        }
-        render();
-        </script>
-        </body>
-        </html>
-        """
-
-        st.components.v1.html(html_dia20, height=760, scrolling=False)
+        st.components.v1.html(html_dia19, height=650, scrolling=False)
+    
 
 # =========================
     # DÍA 20 - RITUAL DE LINTERNAS (4 PASOS + CARTA GUARDADA)
