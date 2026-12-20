@@ -11350,6 +11350,839 @@ elif st.session_state.pantalla == "dia":
         """.replace("__B64_IMAGEN_17__", b64_imagen_17).replace("__MIME_IMAGEN_17__", mime_imagen_17)
 
         st.components.v1.html(html_dia17, height=740, scrolling=False)
+
+# =========================
+    # DÍA 18 - RESTAURACIÓN DEL VITRAL (imagen_18)
+    # =========================
+    elif dia == 18:
+
+        import base64
+        from pathlib import Path
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 18: EL VITRAL DE CEREZO
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Restaura los paneles de vidrio emplomado de la flor de cerezo. Haz clic en dos fragmentos para intercambiarlos hasta que la luz del invierno atraviese el vitral completo.
+        </p>
+        """, unsafe_allow_html=True)
+
+        b64_imagen_18 = ""
+        mime_imagen_18 = "image/webp"
+        for cand in [
+            Path("imagen_18.webp"), Path("imagen_18.png"), Path("imagen_18.jpg"), Path("imagen_18.jpeg"), Path("imagen_18"),
+            Path("static/imagen_18.webp"), Path("static/imagen_18.png"), Path("static/imagen_18.jpg"),
+            Path("assets/imagen_18.webp"), Path("assets/imagen_18.png"), Path("assets/imagen_18.jpg"),
+        ]:
+            if cand.exists() and cand.is_file():
+                b64_imagen_18 = base64.b64encode(cand.read_bytes()).decode("utf-8")
+                ext = cand.suffix.lower()
+                mime_imagen_18 = "image/png" if ext == ".png" else ("image/jpeg" if ext in (".jpg", ".jpeg") else "image/webp")
+                break
+
+        html_dia18 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            * { box-sizing: border-box; }
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+            }
+            .wrap {
+                width: 100%;
+                max-width: 820px;
+                margin: 0 auto;
+                padding: 4px 6px 14px;
+            }
+            .hud {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                background: linear-gradient(145deg, #20392D, #142A21);
+                border: 2px solid #C9A96A;
+                border-radius: 12px;
+                padding: 8px 14px;
+                margin-bottom: 8px;
+                font-size: 13px;
+                color: #E8D5AE;
+            }
+            .badge {
+                background: #641E28;
+                color: #F5E8D3;
+                border: 1px solid #C9A96A;
+                border-radius: 999px;
+                padding: 3px 11px;
+                font-size: 11.5px;
+                font-weight: bold;
+            }
+            .frame {
+                border: 3px solid #C9A96A;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #101A15;
+                box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+            }
+            #vitralCanvas {
+                display: block;
+                width: 100%;
+                height: auto;
+                cursor: pointer;
+            }
+            .controls {
+                margin-top: 8px;
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .btn {
+                background: #20392D;
+                color: #F1E8D5;
+                border: 1.5px solid #C9A96A;
+                border-radius: 10px;
+                padding: 7px 14px;
+                font-family: Georgia, serif;
+                font-size: 12.5px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+            .btn:hover { background: #2F5342; }
+            .btn-gold {
+                background: #641E28;
+                color: #FFF6E0;
+            }
+            .btn-gold:hover { background: #842D38; }
+            .win-card {
+                display: none;
+                margin-top: 10px;
+                background: linear-gradient(155deg, #FFFDF7, #F5E8CE);
+                color: #20392D;
+                border: 2px solid #C9A96A;
+                border-radius: 15px;
+                padding: 15px;
+                box-shadow: 0 10px 24px rgba(0,0,0,0.38);
+            }
+            .win-card.show { display: block; }
+            .win-card h3 { margin: 2px 0 6px; color: #641E28; font-size: 19px; }
+            .win-card p { margin: 0; font-size: 14px; line-height: 1.5; }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="hud">
+                <span class="badge">DÍA 18 · VITRAL DE CEREZO</span>
+                <span id="hudAciertos">Paneles en su lugar: <b>0 / 12</b></span>
+                <span id="hudMovs">Movimientos: <b>0</b></span>
+            </div>
+            <div class="frame">
+                <canvas id="vitralCanvas" width="800" height="450"></canvas>
+            </div>
+            <div class="controls">
+                <button class="btn" type="button" onclick="shufflePieces()">↻ Mezclar paneles</button>
+                <button class="btn btn-gold" type="button" onclick="toggleHint()">👁️ Ver guía</button>
+            </div>
+            <div class="win-card" id="winCard">
+                <h3>¡El vitral de cerezo volvió a cobrar vida!</h3>
+                <p>Cada fragmento de vidrio encajó en el plomo y la luz dorada del invierno atraviesa ahora toda la flor.</p>
+            </div>
+        </div>
+        <script>
+        const B64 = "__B64_IMAGEN_18__";
+        const MIME = "__MIME_IMAGEN_18__";
+        const canvas = document.getElementById("vitralCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const COLS = 4, ROWS = 3;
+        const TOTAL = COLS * ROWS;
+
+        let img = new Image();
+        let imgLoaded = false;
+        let order = [];
+        let selected = -1;
+        let moves = 0;
+        let solved = false;
+        let showHint = false;
+        let pulse = 0;
+
+        function initOrder() {
+            order = Array.from({ length: TOTAL }, (_, i) => i);
+            shufflePieces();
+        }
+
+        function shufflePieces() {
+            selected = -1;
+            moves = 0;
+            solved = false;
+            document.getElementById("winCard").classList.remove("show");
+            for (let i = order.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+            if (isSolved()) [order[0], order[1]] = [order[1], order[0]];
+            updateHud();
+        }
+
+        function isSolved() {
+            return order.every((v, i) => v === i);
+        }
+
+        function toggleHint() {
+            showHint = !showHint;
+        }
+
+        function updateHud() {
+            const ok = order.filter((v, i) => v === i).length;
+            document.getElementById("hudAciertos").innerHTML = `Paneles en su lugar: <b>${ok} / ${TOTAL}</b>`;
+            document.getElementById("hudMovs").innerHTML = `Movimientos: <b>${moves}</b>`;
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+            if (solved) return;
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (W / rect.width);
+            const my = (e.clientY - rect.top) * (H / rect.height);
+            const c = Math.floor(mx / (W / COLS));
+            const r = Math.floor(my / (H / ROWS));
+            const idx = r * COLS + c;
+            if (idx < 0 || idx >= TOTAL) return;
+
+            if (selected === -1) {
+                selected = idx;
+            } else if (selected === idx) {
+                selected = -1;
+            } else {
+                [order[selected], order[idx]] = [order[idx], order[selected]];
+                selected = -1;
+                moves++;
+                if (isSolved()) {
+                    solved = true;
+                    document.getElementById("winCard").classList.add("show");
+                }
+                updateHud();
+            }
+        });
+
+        function render() {
+            pulse += 0.04;
+            ctx.clearRect(0, 0, W, H);
+            const pw = W / COLS, ph = H / ROWS;
+
+            if (!imgLoaded) {
+                ctx.fillStyle = "#182D24";
+                ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = "#E8D5AE";
+                ctx.font = "20px Georgia, serif";
+                ctx.textAlign = "center";
+                ctx.fillText("Guarda el vitral como imagen_18", W / 2, H / 2);
+                requestAnimationFrame(render);
+                return;
+            }
+
+            if (showHint && !solved) {
+                ctx.drawImage(img, 0, 0, W, H);
+                ctx.fillStyle = "rgba(10,18,14,0.35)";
+                ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = "#FFF6E0";
+                ctx.font = "bold 16px Georgia, serif";
+                ctx.textAlign = "center";
+                ctx.fillText("Guía activa — Pulsa 'Ver guía' para continuar", W / 2, 26);
+                requestAnimationFrame(render);
+                return;
+            }
+
+            const sw = img.width / COLS, sh = img.height / ROWS;
+            for (let i = 0; i < TOTAL; i++) {
+                const piece = order[i];
+                const sc = piece % COLS, sr = Math.floor(piece / COLS);
+                const dc = i % COLS, dr = Math.floor(i / COLS);
+                const dx = dc * pw, dy = dr * ph;
+
+                ctx.drawImage(img, sc * sw, sr * sh, sw, sh, dx, dy, pw, ph);
+
+                if (!solved) {
+                    const correct = (piece === i);
+                    ctx.lineWidth = selected === i ? 4 : 2.5;
+                    ctx.strokeStyle = selected === i
+                        ? "#F7D36B"
+                        : (correct ? "rgba(232,213,174,0.45)" : "rgba(22,18,14,0.85)");
+                    ctx.strokeRect(dx + 1, dy + 1, pw - 2, ph - 2);
+                }
+            }
+
+            if (solved) {
+                const glow = ctx.createRadialGradient(W * 0.5, H * 0.48, 20, W * 0.5, H * 0.48, W * 0.65);
+                glow.addColorStop(0, `rgba(255, 226, 170, ${(0.22 + Math.sin(pulse) * 0.06).toFixed(2)})`);
+                glow.addColorStop(1, "rgba(255, 200, 120, 0)");
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            requestAnimationFrame(render);
+        }
+
+        img.onload = () => { imgLoaded = true; };
+        img.src = B64 ? `data:${MIME};base64,${B64}` : "imagen_18.webp";
+        initOrder();
+        render();
+        </script>
+        </body>
+        </html>
+        """.replace("__B64_IMAGEN_18__", b64_imagen_18).replace("__MIME_IMAGEN_18__", mime_imagen_18)
+
+        st.components.v1.html(html_dia18, height=620, scrolling=False)
+
+# =========================
+    # DÍA 20 - LINTERNAS FLOTANTES (personalizable + tu linterna guardada)
+    # =========================
+    elif dia == 20:
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 20: LINTERNAS EN EL CIELO
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Personaliza tu propia linterna y suéltala al cielo nocturno. Al subir, se encontrará con una linterna muy especial que te estaba esperando.
+        </p>
+        """, unsafe_allow_html=True)
+
+        html_dia20 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            * { box-sizing: border-box; }
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+            }
+            .wrap {
+                width: 100%;
+                max-width: 820px;
+                margin: 0 auto;
+                padding: 4px 6px 14px;
+            }
+            .frame {
+                border: 3px solid #C9A96A;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #071019;
+                box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+            }
+            #skyCanvas { display: block; width: 100%; height: auto; cursor: pointer; }
+            .panel {
+                margin-top: 8px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+                background: linear-gradient(155deg, #1E362B, #13251D);
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 10px 12px;
+            }
+            .panel input, .panel select {
+                background: #101E17;
+                color: #FFF6E0;
+                border: 1.5px solid #C9A96A;
+                border-radius: 8px;
+                padding: 7px 10px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+            }
+            .panel input[type="text"] { width: 220px; }
+            .btn-launch {
+                background: #641E28;
+                color: #FFF6E0;
+                border: 1.5px solid #F7D36B;
+                border-radius: 10px;
+                padding: 8px 16px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+            .btn-launch:hover { background: #842D38; }
+            .msg-bar {
+                margin-top: 8px;
+                background: #20392D;
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 9px 14px;
+                font-size: 13.5px;
+                color: #FFF6E0;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="frame">
+                <canvas id="skyCanvas" width="800" height="450"></canvas>
+            </div>
+            <div class="panel">
+                <select id="selColor" aria-label="Color de la linterna">
+                    <option value="#E5B85B">Dorado cálido</option>
+                    <option value="#D96B43">Ámbar</option>
+                    <option value="#641E28">Borgoña</option>
+                    <option value="#F4E8CE">Crema</option>
+                    <option value="#2A6F97">Azul invierno</option>
+                </select>
+                <select id="selEmblem" aria-label="Emblema">
+                    <option value="★">★ Estrella</option>
+                    <option value="🌸">🌸 Cerezo</option>
+                    <option value="❄">❄ Copo</option>
+                    <option value="♡">♡ Corazón</option>
+                </select>
+                <input id="inpMsg" type="text" maxlength="60" placeholder="Escribe tu deseo..." />
+                <button class="btn-launch" type="button" onclick="launchLanterns()">✨ Soltar linterna</button>
+            </div>
+            <div class="msg-bar" id="msgBar">
+                Elige el color, el emblema y tu mensaje, luego pulsa «Soltar linterna». Toca cualquiera en el cielo para leerla.
+            </div>
+        </div>
+        <script>
+        const TU_LINTERNA = {
+            color: "#1B5E43",
+            borde: "#E5B85B",
+            emblema: "🌸",
+            mensaje: "Amor, te amo"
+        };
+
+        const canvas = document.getElementById("skyCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+
+        const stars = Array.from({ length: 75 }, () => ({
+            x: Math.random() * W,
+            y: Math.random() * (H * 0.72),
+            r: 0.7 + Math.random() * 1.5,
+            p: Math.random() * Math.PI * 2
+        }));
+
+        let lanterns = [];
+        let t = 0;
+
+        function launchLanterns() {
+            const color = document.getElementById("selColor").value;
+            const emblema = document.getElementById("selEmblem").value;
+            const rawMsg = document.getElementById("inpMsg").value.trim();
+            const msg = rawMsg || "Feliz invierno contigo";
+
+            lanterns = [
+                {
+                    label: "Tu linterna",
+                    color: color,
+                    borde: "#F7D36B",
+                    emblema: emblema,
+                    mensaje: msg,
+                    x: W * 0.57,
+                    y: H + 30,
+                    targetY: H * 0.36,
+                    phase: 0.3,
+                    scale: 1
+                },
+                {
+                    label: "Linterna guardada",
+                    color: TU_LINTERNA.color,
+                    borde: TU_LINTERNA.borde,
+                    emblema: TU_LINTERNA.emblema,
+                    mensaje: TU_LINTERNA.mensaje,
+                    x: W * 0.43,
+                    y: H + 75,
+                    targetY: H * 0.33,
+                    phase: 1.8,
+                    scale: 1.04
+                }
+            ];
+
+            document.getElementById("msgBar").innerHTML =
+                `Ambas linternas subieron juntas ✨ — Haz clic en cualquiera en el cielo para leer su mensaje.`;
+        }
+
+        function drawLantern(l) {
+            const lx = l.x + Math.sin(t * 1.4 + l.phase) * 9;
+            const ly = l.y;
+            const rw = 28 * l.scale, rh = 38 * l.scale;
+
+            const halo = ctx.createRadialGradient(lx, ly, 4, lx, ly, 72);
+            halo.addColorStop(0, "rgba(255, 224, 140, 0.48)");
+            halo.addColorStop(1, "rgba(255, 190, 90, 0)");
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(lx, ly, 72, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(lx, ly);
+
+            ctx.fillStyle = l.color;
+            ctx.strokeStyle = l.borde;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(-rw, -rh, rw * 2, rh * 2, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#FFF6E0";
+            ctx.font = "22px serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(l.emblema, 0, -2);
+
+            ctx.fillStyle = "rgba(255, 232, 150, 0.85)";
+            ctx.beginPath();
+            ctx.arc(0, rh - 6, 4.5 + Math.sin(t * 6 + l.phase) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+            l._renderX = lx;
+            l._renderY = ly;
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (W / rect.width);
+            const my = (e.clientY - rect.top) * (H / rect.height);
+            for (const l of lanterns) {
+                if (Math.hypot(mx - (l._renderX || l.x), my - (l._renderY || l.y)) < 44) {
+                    document.getElementById("msgBar").innerHTML =
+                        `<b>${l.label}:</b> “${l.mensaje}”`;
+                    break;
+                }
+            }
+        });
+
+        function render() {
+            t += 0.025;
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, "#050B14");
+            sky.addColorStop(0.68, "#0F2030");
+            sky.addColorStop(1, "#182C33");
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+
+            for (const s of stars) {
+                const a = 0.4 + Math.sin(t * 2 + s.p) * 0.35;
+                ctx.fillStyle = `rgba(255, 244, 214, ${a.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Silueta de pinos al fondo
+            ctx.fillStyle = "#081412";
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+            for (let x = 0; x <= W; x += 40) {
+                ctx.lineTo(x, H - 36 - (x % 80 === 0 ? 18 : 4));
+            }
+            ctx.lineTo(W, H);
+            ctx.closePath();
+            ctx.fill();
+
+            for (const l of lanterns) {
+                if (l.y > l.targetY) {
+                    l.y += (l.targetY - l.y) * 0.018;
+                }
+                drawLantern(l);
+            }
+
+            requestAnimationFrame(render);
+        }
+        render();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia20, height=580, scrolling=False)
+
+# =========================
+    # DÍA 20 - LINTERNAS FLOTANTES (personalizable + tu linterna guardada)
+    # =========================
+    elif dia == 20:
+
+        st.markdown("""
+        <h2 style="text-align:center; color:#E8D5AE; font-family:Georgia,serif; letter-spacing:2px;">
+            DÍA 20: LINTERNAS EN EL CIELO
+        </h2>
+        <p style="text-align:center; color:#F1E8D5; line-height:1.6;">
+            Personaliza tu propia linterna y suéltala al cielo nocturno. Al subir, se encontrará con una linterna muy especial que te estaba esperando.
+        </p>
+        """, unsafe_allow_html=True)
+
+        html_dia20 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            * { box-sizing: border-box; }
+            body {
+                margin: 0;
+                background: transparent;
+                color: #F1E8D5;
+                font-family: Georgia, serif;
+                text-align: center;
+                user-select: none;
+            }
+            .wrap {
+                width: 100%;
+                max-width: 820px;
+                margin: 0 auto;
+                padding: 4px 6px 14px;
+            }
+            .frame {
+                border: 3px solid #C9A96A;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #071019;
+                box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+            }
+            #skyCanvas { display: block; width: 100%; height: auto; cursor: pointer; }
+            .panel {
+                margin-top: 8px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+                background: linear-gradient(155deg, #1E362B, #13251D);
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 10px 12px;
+            }
+            .panel input, .panel select {
+                background: #101E17;
+                color: #FFF6E0;
+                border: 1.5px solid #C9A96A;
+                border-radius: 8px;
+                padding: 7px 10px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+            }
+            .panel input[type="text"] { width: 220px; }
+            .btn-launch {
+                background: #641E28;
+                color: #FFF6E0;
+                border: 1.5px solid #F7D36B;
+                border-radius: 10px;
+                padding: 8px 16px;
+                font-family: Georgia, serif;
+                font-size: 13px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+            .btn-launch:hover { background: #842D38; }
+            .msg-bar {
+                margin-top: 8px;
+                background: #20392D;
+                border: 1.5px solid #C9A96A;
+                border-radius: 12px;
+                padding: 9px 14px;
+                font-size: 13.5px;
+                color: #FFF6E0;
+            }
+        </style>
+        </head>
+        <body>
+        <div class="wrap">
+            <div class="frame">
+                <canvas id="skyCanvas" width="800" height="450"></canvas>
+            </div>
+            <div class="panel">
+                <select id="selColor" aria-label="Color de la linterna">
+                    <option value="#E5B85B">Dorado cálido</option>
+                    <option value="#D96B43">Ámbar</option>
+                    <option value="#641E28">Borgoña</option>
+                    <option value="#F4E8CE">Crema</option>
+                    <option value="#2A6F97">Azul invierno</option>
+                </select>
+                <select id="selEmblem" aria-label="Emblema">
+                    <option value="★">★ Estrella</option>
+                    <option value="🌸">🌸 Cerezo</option>
+                    <option value="❄">❄ Copo</option>
+                    <option value="♡">♡ Corazón</option>
+                </select>
+                <input id="inpMsg" type="text" maxlength="60" placeholder="Escribe tu deseo..." />
+                <button class="btn-launch" type="button" onclick="launchLanterns()">✨ Soltar linterna</button>
+            </div>
+            <div class="msg-bar" id="msgBar">
+                Elige el color, el emblema y tu mensaje, luego pulsa «Soltar linterna». Toca cualquiera en el cielo para leerla.
+            </div>
+        </div>
+        <script>
+        const TU_LINTERNA = {
+            color: "#1B5E43",
+            borde: "#E5B85B",
+            emblema: "🌸",
+            mensaje: "Amor, te amo"
+        };
+
+        const canvas = document.getElementById("skyCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+
+        const stars = Array.from({ length: 75 }, () => ({
+            x: Math.random() * W,
+            y: Math.random() * (H * 0.72),
+            r: 0.7 + Math.random() * 1.5,
+            p: Math.random() * Math.PI * 2
+        }));
+
+        let lanterns = [];
+        let t = 0;
+
+        function launchLanterns() {
+            const color = document.getElementById("selColor").value;
+            const emblema = document.getElementById("selEmblem").value;
+            const rawMsg = document.getElementById("inpMsg").value.trim();
+            const msg = rawMsg || "Feliz invierno contigo";
+
+            lanterns = [
+                {
+                    label: "Tu linterna",
+                    color: color,
+                    borde: "#F7D36B",
+                    emblema: emblema,
+                    mensaje: msg,
+                    x: W * 0.57,
+                    y: H + 30,
+                    targetY: H * 0.36,
+                    phase: 0.3,
+                    scale: 1
+                },
+                {
+                    label: "Linterna guardada",
+                    color: TU_LINTERNA.color,
+                    borde: TU_LINTERNA.borde,
+                    emblema: TU_LINTERNA.emblema,
+                    mensaje: TU_LINTERNA.mensaje,
+                    x: W * 0.43,
+                    y: H + 75,
+                    targetY: H * 0.33,
+                    phase: 1.8,
+                    scale: 1.04
+                }
+            ];
+
+            document.getElementById("msgBar").innerHTML =
+                `Ambas linternas subieron juntas ✨ — Haz clic en cualquiera en el cielo para leer su mensaje.`;
+        }
+
+        function drawLantern(l) {
+            const lx = l.x + Math.sin(t * 1.4 + l.phase) * 9;
+            const ly = l.y;
+            const rw = 28 * l.scale, rh = 38 * l.scale;
+
+            const halo = ctx.createRadialGradient(lx, ly, 4, lx, ly, 72);
+            halo.addColorStop(0, "rgba(255, 224, 140, 0.48)");
+            halo.addColorStop(1, "rgba(255, 190, 90, 0)");
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(lx, ly, 72, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(lx, ly);
+
+            ctx.fillStyle = l.color;
+            ctx.strokeStyle = l.borde;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(-rw, -rh, rw * 2, rh * 2, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#FFF6E0";
+            ctx.font = "22px serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(l.emblema, 0, -2);
+
+            ctx.fillStyle = "rgba(255, 232, 150, 0.85)";
+            ctx.beginPath();
+            ctx.arc(0, rh - 6, 4.5 + Math.sin(t * 6 + l.phase) * 1.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+            l._renderX = lx;
+            l._renderY = ly;
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (W / rect.width);
+            const my = (e.clientY - rect.top) * (H / rect.height);
+            for (const l of lanterns) {
+                if (Math.hypot(mx - (l._renderX || l.x), my - (l._renderY || l.y)) < 44) {
+                    document.getElementById("msgBar").innerHTML =
+                        `<b>${l.label}:</b> “${l.mensaje}”`;
+                    break;
+                }
+            }
+        });
+
+        function render() {
+            t += 0.025;
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, "#050B14");
+            sky.addColorStop(0.68, "#0F2030");
+            sky.addColorStop(1, "#182C33");
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+
+            for (const s of stars) {
+                const a = 0.4 + Math.sin(t * 2 + s.p) * 0.35;
+                ctx.fillStyle = `rgba(255, 244, 214, ${a.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Silueta de pinos al fondo
+            ctx.fillStyle = "#081412";
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+            for (let x = 0; x <= W; x += 40) {
+                ctx.lineTo(x, H - 36 - (x % 80 === 0 ? 18 : 4));
+            }
+            ctx.lineTo(W, H);
+            ctx.closePath();
+            ctx.fill();
+
+            for (const l of lanterns) {
+                if (l.y > l.targetY) {
+                    l.y += (l.targetY - l.y) * 0.018;
+                }
+                drawLantern(l);
+            }
+
+            requestAnimationFrame(render);
+        }
+        render();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia20, height=580, scrolling=False)
+    
                
 # =========================
 # ESPACIO Y BOTÓN PARA REGRESAR
