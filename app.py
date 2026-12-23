@@ -12945,7 +12945,7 @@ elif st.session_state.pantalla == "dia":
     st.components.v1.html(html_game, height=740, scrolling=False)
 
 #_________________________________________
-     elif dia == 22:
+    elif dia == 22:
 
         st.markdown("## 🎼 THE LITTLE MUSIC ROOM")
         st.markdown(
