@@ -12118,7 +12118,7 @@ elif st.session_state.pantalla == "dia":
 
 #______________________________
     elif dia == 21:
-    import streamlit.components.v1 as components
+        import streamlit.components.v1 as components
 
     html_game = r"""<!DOCTYPE html>
 <html lang="es">
