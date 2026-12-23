@@ -12116,6 +12116,675 @@ elif st.session_state.pantalla == "dia":
 
         st.components.v1.html(html_final, height=1180, scrolling=True)
 
+#______________________________
+    elif dia == 21:
+    import streamlit.components.v1 as components
+
+    html_game = r"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>THE LOST FOREST — Día 21</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #07110e;
+    overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    color: #e9f5ee;
+  }
+  #game-shell {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 35%, #122a22 0%, #07110e 78%);
+  }
+  canvas#game {
+    width: 100%;
+    height: 100%;
+    max-width: 1280px;
+    max-height: 720px;
+    aspect-ratio: 16 / 9;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border-radius: 10px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(126, 224, 184, 0.16);
+    background: #091713;
+  }
+  .hud {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1240px, calc(100vw - 24px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(8, 20, 16, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(154, 232, 198, 0.22);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    pointer-events: auto;
+  }
+  .hud-title { color: #f6cf79; font-weight: 700; text-transform: uppercase; }
+  .hud-meter {
+    width: 96px; height: 7px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .hud-meter > i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, #43d9ad, #f6cf79);
+    transition: width 0.15s linear;
+  }
+  .hud-btn {
+    background: rgba(18, 43, 35, 0.85);
+    color: #e9f5ee;
+    border: 1px solid rgba(154, 232, 198, 0.35);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .hud-btn:hover { background: rgba(34, 77, 63, 0.95); }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: radial-gradient(circle at 50% 45%, rgba(9, 24, 19, 0.62), rgba(4, 10, 8, 0.9));
+    z-index: 10;
+    text-align: center;
+    padding: 24px;
+  }
+  .overlay.active { display: flex; }
+  .overlay h1 {
+    font-size: clamp(28px, 5vw, 56px);
+    letter-spacing: 0.14em;
+    color: #f8d583;
+    text-shadow: 0 4px 0 #3a230b, 0 0 28px rgba(248, 213, 131, 0.35);
+  }
+  .overlay p {
+    max-width: 560px;
+    font-size: clamp(13px, 1.8vw, 16px);
+    line-height: 1.6;
+    color: #cde8dc;
+  }
+  .cta-btn {
+    background: linear-gradient(180deg, #f39c38, #c9681b);
+    color: #fff8eb;
+    border: 2px solid #ffd88a;
+    border-radius: 10px;
+    padding: 13px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(201, 104, 27, 0.45);
+  }
+  .cta-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .cta-btn.secondary {
+    background: rgba(16, 38, 31, 0.9);
+    border-color: rgba(154, 232, 198, 0.5);
+    box-shadow: none;
+  }
+  .touch-controls {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    display: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 8;
+    pointer-events: none;
+  }
+  @media (pointer: coarse), (max-width: 820px) {
+    .touch-controls { display: flex; }
+  }
+  .touch-cluster { display: flex; gap: 12px; pointer-events: auto; }
+  .t-btn {
+    width: 62px; height: 62px;
+    border-radius: 16px;
+    background: rgba(10, 26, 21, 0.65);
+    border: 1.5px solid rgba(166, 238, 206, 0.42);
+    color: #e9f5ee;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    touch-action: none;
+  }
+  .t-btn.pressed {
+    background: rgba(243, 156, 56, 0.78);
+    border-color: #ffe09e;
+    transform: scale(0.95);
+  }
+</style>
+</head>
+<body>
+<div id="game-shell">
+  <div class="hud">
+    <div class="hud-group">
+      <span class="hud-title" id="hud-level">NIVEL 1 — THE ENCHANTED WOODS</span>
+      <span>|</span>
+      <span id="hud-crystals">CRISTALES 0/0</span>
+      <span>|</span>
+      <span id="hud-lives">VIDAS ●●●</span>
+      <div class="hud-meter"><i id="hud-progress"></i></div>
+    </div>
+    <div class="hud-group">
+      <button class="hud-btn" id="btn-mute" type="button">AUDIO: ON</button>
+      <button class="hud-btn" id="btn-pause" type="button">PAUSA (P)</button>
+    </div>
+  </div>
+
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <div class="overlay active" id="screen-start">
+    <h1>THE LOST FOREST</h1>
+    <p>Guía al zorrito a través de tres bosques encantados, reúne los cristales mágicos, esquiva a los guardianes y reencuéntrate con el búho.</p>
+    <button class="cta-btn" id="btn-start" type="button">START GAME</button>
+  </div>
+
+  <div class="overlay" id="screen-pause">
+    <h1>PAUSA</h1>
+    <p>El bosque aguarda en silencio.</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <button class="cta-btn" id="btn-resume" type="button">CONTINUAR</button>
+      <button class="cta-btn secondary" id="btn-restart-pause" type="button">REINICIAR</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="screen-gameover">
+    <h1>GAME OVER</h1>
+    <p>Las sombras del bosque apagaron la última chispa. Vuelve al punto de control o reinicia la travesía.</p>
+    <button class="cta-btn" id="btn-retry" type="button">VOLVER A INTENTAR</button>
+  </div>
+
+  <div class="overlay" id="screen-victory">
+    <h1>SANTUARIO DEL BÚHO</h1>
+    <p id="victory-msg">¡Lo lograste! Después de recorrer todo el bosque, encontraste el camino de regreso.</p>
+    <button class="cta-btn" id="btn-calendar" type="button">VOLVER AL CALENDARIO</button>
+  </div>
+
+  <div class="touch-controls">
+    <div class="touch-cluster">
+      <button class="t-btn" data-key="left" type="button">◀</button>
+      <button class="t-btn" data-key="right" type="button">▶</button>
+    </div>
+    <div class="touch-cluster">
+      <button class="t-btn" data-key="run" type="button">RUN</button>
+      <button class="t-btn" data-key="jump" type="button">▲</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  const W = canvas.width, H = canvas.height, TILE = 48;
+  const hudLevel = document.getElementById("hud-level");
+  const hudCrystals = document.getElementById("hud-crystals");
+  const hudLives = document.getElementById("hud-lives");
+  const hudProgress = document.getElementById("hud-progress");
+  const btnMute = document.getElementById("btn-mute");
+  const btnPause = document.getElementById("btn-pause");
+  const screens = {
+    start: document.getElementById("screen-start"),
+    pause: document.getElementById("screen-pause"),
+    gameover: document.getElementById("screen-gameover"),
+    victory: document.getElementById("screen-victory"),
+  };
+
+  const AudioEngine = (() => {
+    let ac = null, muted = false, ambientStarted = false;
+    function ensure() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ac = new AC();
+      }
+      if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+      if (ac && !ambientStarted) startAmbient();
+    }
+    function startAmbient() {
+      ambientStarted = true;
+      const bufSize = ac.sampleRate * 2;
+      const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (last + 0.02 * white) / 1.02;
+        last = data[i];
+      }
+      const noise = ac.createBufferSource();
+      noise.buffer = buf; noise.loop = true;
+      const filter = ac.createBiquadFilter();
+      filter.type = "bandpass"; filter.frequency.value = 340; filter.Q.value = 1.6;
+      const gain = ac.createGain(); gain.gain.value = 0.035;
+      noise.connect(filter).connect(gain).connect(ac.destination); noise.start();
+
+      const notes = [261.63, 329.63, 392.0, 493.88, 587.33];
+      let step = 0;
+      setInterval(() => {
+        if (!ac || muted || state.mode !== "playing") return;
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = notes[step % notes.length] * (state.levelIdx === 2 ? 0.75 : 1);
+        g.gain.setValueAtTime(0.0001, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.022, ac.currentTime + 0.25);
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 2.1);
+        osc.connect(g).connect(ac.destination); osc.start(); osc.stop(ac.currentTime + 2.2);
+        step++;
+      }, 2400);
+    }
+    function tone(freq, dur, type = "sine", vol = 0.08, slide = 0) {
+      if (!ac || muted) return;
+      const t = ac.currentTime, osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g).connect(ac.destination); osc.start(t); osc.stop(t + dur + 0.02);
+    }
+    return {
+      ensure,
+      toggleMute() { ensure(); muted = !muted; btnMute.textContent = muted ? "AUDIO: OFF" : "AUDIO: ON"; },
+      jump() { tone(310, 0.14, "triangle", 0.08, 220); },
+      land() { tone(120, 0.08, "sine", 0.06, -45); },
+      step() { tone(175 + Math.random() * 40, 0.045, "triangle", 0.025, -30); },
+      crystal() { tone(660, 0.12, "sine", 0.08, 120); setTimeout(() => tone(990, 0.18, "triangle", 0.07, 180), 70); },
+      door() { tone(220, 0.25, "sawtooth", 0.05, 110); setTimeout(() => tone(330, 0.35, "triangle", 0.07, 220), 120); },
+      hurt() { tone(190, 0.24, "sawtooth", 0.09, -120); },
+      victory() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => tone(f, 0.32, "triangle", 0.08, 20), i * 130)); }
+    };
+  })();
+
+  function makePixelSprite(grid, palette, scale = 3) {
+    const h = grid.length, w = grid[0].length;
+    const c = document.createElement("canvas");
+    c.width = w * scale; c.height = h * scale;
+    const g = c.getContext("2d");
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const ch = grid[y][x];
+        if (ch === "." || !palette[ch]) continue;
+        g.fillStyle = palette[ch];
+        g.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+    return c;
+  }
+
+  const foxPalette = { o: "#e87a24", d: "#9e3f10", h: "#ffaa4c", c: "#fff1d6", w: "#ffffff", e: "#191518", n: "#2b1b14" };
+  const foxFrames = {
+    idle: makePixelSprite([
+      "..o..........o..", ".oho........oho.", ".oodoooooooooo..", ".oooooooooooooo.",
+      ".oooeoooooeoooo.", ".ooooooooooocco.", "..ooccccccccno..", "...ooooooooo....",
+      "..oddooooooddo..", ".oo..ooooo..oo..", ".....oo.oo...ww.", "....dd...dd..woo", "............oooo",
+    ], foxPalette, 4),
+    walk: makePixelSprite([
+      "..o..........o..", ".oho........oho.", ".oodoooooooooo..", ".oooooooooooooo.",
+      ".oooeoooooeoooo.", ".ooooooooooocco.", "..ooccccccccno..", "...ooooooooo....",
+      "..oddooooooddo..", ".oo..ooooo..oo..", "....oo...oo..ww.", "...dd.....dd.woo", "............oooo",
+    ], foxPalette, 4),
+    jump: makePixelSprite([
+      "..o..........o..", ".oho........oho.", ".oodoooooooooo..", ".oooooooooooooo.",
+      ".oooeoooooeoooo.", ".ooooooooooocco.", "..ooccccccccno..", "...ooooooooo....",
+      "..oddooooooddo..", ".oo..ooooo..oo..", "....oo...oo..ww.", ".............woo", "............oooo",
+    ], foxPalette, 4),
+  };
+
+  const owlSprite = makePixelSprite([
+    "...bb......bb...", "..bwwb....bwwb..", "..bwwbbbbbbwwb..", ".bbbbyyyyybbbbb.",
+    ".bbbyeyyyeybbbb.", ".bbbbyyyyybbbbb.", ".bbbbccffccbbbb.", "..bbbbccccbbbb..",
+    "...bbbbbbbbbb...", "....bb....bb....",
+  ], { b: "#5b4636", w: "#efe6d5", y: "#f4be4f", e: "#141210", c: "#bfa58a" }, 5);
+
+  const LEVELS = [
+    {
+      name: "NIVEL 1 — THE ENCHANTED WOODS", skyTop: "#0a221c", skyMid: "#154235", skyBot: "#24604c",
+      rayColor: "rgba(255, 232, 163, 0.08)", width: 3100, spawn: { x: 110, y: 460 }, checkpoint: { x: 1520, y: 460 },
+      door: { x: 2920, y: 420, need: 3 },
+      platforms: [
+        { x: 0, y: 560, w: 860, h: 160, kind: "moss" }, { x: 520, y: 455, w: 150, h: 26, kind: "bridge" },
+        { x: 960, y: 560, w: 680, h: 160, kind: "moss" }, { x: 1140, y: 430, w: 180, h: 26, kind: "wood" },
+        { x: 1740, y: 540, w: 560, h: 180, kind: "moss" }, { x: 1930, y: 410, w: 170, h: 26, kind: "bridge" },
+        { x: 2390, y: 560, w: 710, h: 160, kind: "moss" },
+      ],
+      moving: [],
+      crystals: [{ x: 420, y: 510 }, { x: 590, y: 405 }, { x: 1230, y: 380 }, { x: 2010, y: 360 }, { x: 2640, y: 505 }],
+      enemies: [
+        { x: 700, y: 522, minX: 560, maxX: 820, speed: 68, kind: "beetle" },
+        { x: 1410, y: 522, minX: 1240, maxX: 1590, speed: 82, kind: "wisp" },
+        { x: 2520, y: 522, minX: 2420, maxX: 2790, speed: 92, kind: "beetle" },
+      ],
+    },
+    {
+      name: "NIVEL 2 — THE ANCIENT RUINS", skyTop: "#0b1a26", skyMid: "#173747", skyBot: "#275b63",
+      rayColor: "rgba(155, 240, 224, 0.08)", width: 3350, spawn: { x: 110, y: 460 }, checkpoint: { x: 1680, y: 440 },
+      door: { x: 3160, y: 400, need: 4 },
+      platforms: [
+        { x: 0, y: 560, w: 620, h: 160, kind: "ruin" }, { x: 740, y: 510, w: 320, h: 210, kind: "ruin" },
+        { x: 1580, y: 540, w: 540, h: 180, kind: "ruin" }, { x: 1760, y: 390, w: 180, h: 26, kind: "bridge" },
+        { x: 2520, y: 520, w: 830, h: 200, kind: "ruin" },
+      ],
+      moving: [
+        { x: 1160, y: 490, w: 150, h: 24, axis: "x", range: 220, speed: 1.5, phase: 0, dx: 0, dy: 0 },
+        { x: 2210, y: 490, w: 140, h: 24, axis: "y", range: 110, speed: 1.8, phase: 1.2, dx: 0, dy: 0 },
+      ],
+      crystals: [{ x: 460, y: 505 }, { x: 890, y: 455 }, { x: 1240, y: 425 }, { x: 1850, y: 335 }, { x: 2270, y: 345 }, { x: 2890, y: 465 }],
+      enemies: [
+        { x: 840, y: 472, minX: 760, maxX: 1020, speed: 105, kind: "wisp" },
+        { x: 1880, y: 502, minX: 1640, maxX: 2060, speed: 115, kind: "beetle" },
+        { x: 2740, y: 482, minX: 2560, maxX: 3020, speed: 125, kind: "wisp" },
+      ],
+    },
+    {
+      name: "NIVEL 3 — THE HEART OF THE FOREST", skyTop: "#130e24", skyMid: "#271b42", skyBot: "#452c5c",
+      rayColor: "rgba(255, 206, 130, 0.09)", width: 3550, spawn: { x: 110, y: 460 }, checkpoint: { x: 1820, y: 460 },
+      door: { x: 3260, y: 400, need: 5 },
+      platforms: [
+        { x: 0, y: 560, w: 580, h: 160, kind: "heart" }, { x: 720, y: 480, w: 340, h: 240, kind: "heart" },
+        { x: 1220, y: 420, w: 280, h: 300, kind: "heart" }, { x: 1720, y: 560, w: 620, h: 160, kind: "heart" },
+        { x: 2520, y: 500, w: 1030, h: 220, kind: "heart" },
+      ],
+      moving: [
+        { x: 1530, y: 470, w: 135, h: 24, axis: "y", range: 95, speed: 2.1, phase: 0, dx: 0, dy: 0 },
+        { x: 2370, y: 510, w: 135, h: 24, axis: "x", range: 90, speed: 2.2, phase: 0.7, dx: 0, dy: 0 },
+      ],
+      crystals: [{ x: 380, y: 505 }, { x: 890, y: 425 }, { x: 1360, y: 365 }, { x: 2010, y: 505 }, { x: 2740, y: 445 }, { x: 3040, y: 445 }],
+      enemies: [
+        { x: 860, y: 442, minX: 740, maxX: 1020, speed: 120, kind: "beetle" },
+        { x: 1960, y: 522, minX: 1760, maxX: 2280, speed: 135, kind: "wisp" },
+        { x: 2920, y: 462, minX: 2640, maxX: 3160, speed: 150, kind: "guardian" },
+      ],
+    },
+  ];
+
+  const state = {
+    mode: "start", levelIdx: 0, time: 0, camX: 0, lives: 3, checkpointActive: false, doorUnlocked: false,
+    collected: new Set(), particles: [],
+    fireflies: Array.from({ length: 48 }, () => ({ x: Math.random() * 3600, y: 80 + Math.random() * 480, r: 1.5 + Math.random() * 2.5, phase: Math.random() * Math.PI * 2, spd: 0.4 + Math.random() * 0.6 })),
+    leaves: Array.from({ length: 34 }, () => ({ x: Math.random() * 3600, y: Math.random() * 720, vx: -18 - Math.random() * 22, vy: 20 + Math.random() * 24, phase: Math.random() * 6 })),
+    player: { x: 110, y: 460, w: 40, h: 46, vx: 0, vy: 0, facing: 1, onGround: false, coyote: 0, jumpBuffer: 0, invuln: 0, stepTimer: 0 },
+    enemies: [], moving: [],
+  };
+
+  function loadLevel(idx, keepLives = true) {
+    const lvl = LEVELS[idx];
+    state.levelIdx = idx;
+    if (!keepLives) state.lives = 3;
+    state.checkpointActive = false; state.doorUnlocked = false; state.collected = new Set(); state.particles = [];
+    state.moving = lvl.moving.map(m => ({ ...m, baseX: m.x, baseY: m.y }));
+    state.enemies = lvl.enemies.map(e => ({ ...e, dir: 1, phase: Math.random() * 6 }));
+    state.player.x = lvl.spawn.x; state.player.y = lvl.spawn.y; state.player.vx = 0; state.player.vy = 0; state.player.invuln = 0;
+    state.camX = 0;
+    updateHud();
+  }
+  function setMode(m) { state.mode = m; Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === m)); }
+  function updateHud() {
+    const lvl = LEVELS[state.levelIdx];
+    hudLevel.textContent = lvl.name;
+    hudCrystals.textContent = `CRISTALES ${state.collected.size}/${lvl.door.need}`;
+    hudLives.textContent = `VIDAS ${"●".repeat(state.lives)}${"○".repeat(Math.max(0, 3 - state.lives))}`;
+    hudProgress.style.width = `${Math.max(0, Math.min(100, (state.player.x / (lvl.door.x - 80)) * 100))}%`;
+  }
+
+  const keys = { left: false, right: false, run: false, jump: false };
+  window.addEventListener("keydown", (e) => {
+    AudioEngine.ensure();
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", " "].includes(e.key)) e.preventDefault();
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = true;
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = true;
+    if (e.key === "Shift") keys.run = true;
+    if (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") { if (!keys.jump) state.player.jumpBuffer = 0.14; keys.jump = true; }
+    if (e.key.toLowerCase() === "p" && (state.mode === "playing" || state.mode === "paused")) setMode(state.mode === "playing" ? "paused" : "playing");
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = false;
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = false;
+    if (e.key === "Shift") keys.run = false;
+    if (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") { keys.jump = false; if (state.player.vy < -180) state.player.vy *= 0.55; }
+  });
+  document.querySelectorAll(".t-btn").forEach(btn => {
+    const k = btn.dataset.key;
+    const down = (ev) => { ev.preventDefault(); AudioEngine.ensure(); btn.classList.add("pressed"); if (k === "jump" && !keys.jump) state.player.jumpBuffer = 0.14; keys[k] = true; };
+    const up = (ev) => { ev.preventDefault(); btn.classList.remove("pressed"); keys[k] = false; if (k === "jump" && state.player.vy < -180) state.player.vy *= 0.55; };
+    btn.addEventListener("pointerdown", down); btn.addEventListener("pointerup", up); btn.addEventListener("pointercancel", up); btn.addEventListener("pointerleave", up);
+  });
+
+  document.getElementById("btn-start").onclick = () => { AudioEngine.ensure(); loadLevel(0, false); setMode("playing"); };
+  btnMute.onclick = () => AudioEngine.toggleMute();
+  btnPause.onclick = () => { if (state.mode === "playing") setMode("paused"); };
+  document.getElementById("btn-resume").onclick = () => setMode("playing");
+  document.getElementById("btn-restart-pause").onclick = () => { loadLevel(0, false); setMode("playing"); };
+  document.getElementById("btn-retry").onclick = () => {
+    const lvl = LEVELS[state.levelIdx];
+    state.lives = 3; state.player.x = state.checkpointActive ? lvl.checkpoint.x : lvl.spawn.x;
+    state.player.y = state.checkpointActive ? lvl.checkpoint.y : lvl.spawn.y;
+    state.player.vx = 0; state.player.vy = 0; updateHud(); setMode("playing");
+  };
+  document.getElementById("btn-calendar").onclick = () => {
+    if (window.parent && window.parent !== window) window.parent.postMessage({ type: "LOST_FOREST_RETURN_CALENDAR" }, "*");
+  };
+
+  function spawnBurst(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 150;
+      state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.45 + Math.random() * 0.4, maxLife: 0.85, color, size: 3 + Math.random() * 4 });
+    }
+  }
+  function damagePlayer() {
+    const p = state.player;
+    if (p.invuln > 0) return;
+    state.lives -= 1; p.invuln = 1.25; p.vy = -340;
+    AudioEngine.hurt(); spawnBurst(p.x + p.w / 2, p.y + p.h / 2, "#ff6b6b", 18); updateHud();
+    if (state.lives <= 0) setMode("gameover");
+  }
+  function rectsOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+
+  function update(dt) {
+    state.time += dt;
+    const lvl = LEVELS[state.levelIdx], p = state.player;
+    for (const f of state.fireflies) { f.x += Math.sin(state.time * f.spd + f.phase) * 10 * dt; f.y += Math.cos(state.time * f.spd * 0.8 + f.phase) * 8 * dt; }
+    for (const lf of state.leaves) {
+      lf.x += (lf.vx + Math.sin(state.time + lf.phase) * 16) * dt; lf.y += lf.vy * dt;
+      if (lf.y > H + 20) { lf.y = -20; lf.x = Math.random() * lvl.width; }
+      if (lf.x < 0) lf.x = lvl.width;
+    }
+    if (state.mode !== "playing") return;
+
+    for (const m of state.moving) {
+      const prevX = m.x, prevY = m.y, offset = Math.sin(state.time * m.speed + m.phase) * m.range;
+      if (m.axis === "x") m.x = m.baseX + offset; else m.y = m.baseY + offset;
+      m.dx = m.x - prevX; m.dy = m.y - prevY;
+    }
+
+    const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), maxSpd = keys.run ? 390 : 255;
+    if (dir !== 0) {
+      p.facing = dir;
+      const accel = p.onGround ? 1900 : 1250;
+      p.vx += dir * accel * dt;
+      if (Math.abs(p.vx) > maxSpd) p.vx += (dir * maxSpd - p.vx) * Math.min(1, dt * 12);
+    } else {
+      const friction = p.onGround ? 1750 : 420;
+      p.vx = Math.abs(p.vx) <= friction * dt ? 0 : p.vx - Math.sign(p.vx) * friction * dt;
+    }
+
+    p.coyote = p.onGround ? 0.11 : Math.max(0, p.coyote - dt);
+    p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+    if (p.jumpBuffer > 0 && p.coyote > 0) { p.vy = -590; p.onGround = false; p.coyote = 0; p.jumpBuffer = 0; AudioEngine.jump(); spawnBurst(p.x + p.w / 2, p.y + p.h, "#a9f5d0", 8); }
+    p.vy = Math.min(820, p.vy + 1460 * dt);
+
+    p.x = Math.max(0, Math.min(lvl.width - p.w, p.x + p.vx * dt));
+    const solids = [...lvl.platforms, ...state.moving];
+    for (const s of solids) if (rectsOverlap(p, s)) { p.x = p.vx > 0 ? s.x - p.w : s.x + s.w; p.vx = 0; }
+
+    const wasGrounded = p.onGround; p.onGround = false; p.y += p.vy * dt;
+    for (const s of solids) if (rectsOverlap(p, s)) {
+      if (p.vy > 0) { p.y = s.y - p.h; if (!wasGrounded && p.vy > 220) AudioEngine.land(); p.vy = 0; p.onGround = true; if (s.dx) p.x += s.dx; }
+      else if (p.vy < 0) { p.y = s.y + s.h; p.vy = 0; }
+    }
+
+    if (p.y > H + 120) { damagePlayer(); p.x = state.checkpointActive ? lvl.checkpoint.x : lvl.spawn.x; p.y = lvl.spawn.y - 40; p.vy = 0; }
+    if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+    if (p.onGround && Math.abs(p.vx) > 45) { p.stepTimer -= dt * (keys.run ? 1.55 : 1); if (p.stepTimer <= 0) { AudioEngine.step(); p.stepTimer = 0.28; } }
+    if (Math.hypot(p.x - lvl.checkpoint.x, p.y - lvl.checkpoint.y) < 68 && !state.checkpointActive) { state.checkpointActive = true; spawnBurst(lvl.checkpoint.x, lvl.checkpoint.y, "#7ef2c2", 16); }
+
+    lvl.crystals.forEach((c, i) => {
+      if (!state.collected.has(i) && Math.hypot(p.x + p.w / 2 - c.x, p.y + p.h / 2 - c.y) < 38) {
+        state.collected.add(i); AudioEngine.crystal(); spawnBurst(c.x, c.y, "#6ef7dc", 16);
+        if (state.collected.size >= lvl.door.need && !state.doorUnlocked) { state.doorUnlocked = true; AudioEngine.door(); spawnBurst(lvl.door.x + 24, lvl.door.y + 40, "#ffd88a", 26); }
+        updateHud();
+      }
+    });
+
+    for (const e of state.enemies) {
+      e.x += e.dir * e.speed * dt;
+      if (e.x < e.minX) { e.x = e.minX; e.dir = 1; }
+      if (e.x > e.maxX) { e.x = e.maxX; e.dir = -1; }
+      const box = { x: e.x - 18, y: e.y - 16, w: 36, h: 32 };
+      if (rectsOverlap(p, box)) {
+        if (p.vy > 0 && p.y + p.h - p.vy * dt <= e.y - 4) { p.vy = -420; e.x = -9999; spawnBurst(box.x + 18, box.y + 16, "#f8d583", 14); }
+        else damagePlayer();
+      }
+    }
+
+    const doorBox = { x: lvl.door.x - 10, y: lvl.door.y - 20, w: 68, h: 110 };
+    if (state.doorUnlocked && rectsOverlap(p, doorBox)) {
+      if (state.levelIdx < LEVELS.length - 1) loadLevel(state.levelIdx + 1, true);
+      else { AudioEngine.victory(); setMode("victory"); }
+    }
+
+    state.particles = state.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 260 * dt; pt.life -= dt; return pt.life > 0; });
+    const targetCam = Math.max(0, Math.min(lvl.width - W, p.x - W * 0.36));
+    state.camX += (targetCam - state.camX) * Math.min(1, dt * 6.5);
+    updateHud();
+  }
+
+  function drawParallax(lvl) {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, lvl.skyTop); grad.addColorStop(0.55, lvl.skyMid); grad.addColorStop(1, lvl.skyBot);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(8, 22, 20, 0.45)";
+    for (let i = -1; i < 8; i++) {
+      const px = i * 260 - (state.camX * 0.14) % 260;
+      ctx.beginPath(); ctx.moveTo(px, H); ctx.lineTo(px + 130, 230); ctx.lineTo(px + 260, H); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(10, 34, 28, 0.65)";
+    for (let i = -1; i < 12; i++) {
+      const tx = i * 150 - (state.camX * 0.32) % 150;
+      ctx.fillRect(tx + 58, 260, 34, 460); ctx.beginPath(); ctx.arc(tx + 75, 270, 68, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.save(); ctx.fillStyle = lvl.rayColor;
+    for (let i = 0; i < 5; i++) {
+      const rx = ((i * 310 - state.camX * 0.22) % (W + 400)) - 150;
+      ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx + 95, 0); ctx.lineTo(rx + 290, H); ctx.lineTo(rx + 150, H); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    const lvl = LEVELS[state.levelIdx];
+    drawParallax(lvl);
+    ctx.save(); ctx.translate(-state.camX, 0);
+
+    for (const s of [...lvl.platforms, ...state.moving]) {
+      const bodyColor = s.kind === "ruin" ? "#3b4d52" : s.kind === "heart" ? "#352647" : "#4a321f";
+      const topColor = s.kind === "ruin" ? "#4ca393" : s.kind === "heart" ? "#8c57b5" : "#2f8f5b";
+      ctx.fillStyle = bodyColor; ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.fillStyle = topColor; ctx.fillRect(s.x, s.y, s.w, 14);
+      for (let x = s.x; x < s.x + s.w; x += TILE) { ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.fillRect(x + TILE - 2, s.y + 14, 2, s.h - 14); }
+    }
+
+    const cp = lvl.checkpoint;
+    ctx.fillStyle = "#5c4028"; ctx.fillRect(cp.x - 4, cp.y - 54, 8, 54);
+    ctx.fillStyle = state.checkpointActive ? "#6ef7dc" : "#7a8b84"; ctx.fillRect(cp.x + 4, cp.y - 50, 26, 18);
+
+    lvl.crystals.forEach((c, i) => {
+      if (state.collected.has(i)) return;
+      const bob = Math.sin(state.time * 3.2 + i) * 6;
+      ctx.save(); ctx.translate(c.x, c.y + bob);
+      ctx.fillStyle = "rgba(110, 247, 220, 0.25)"; ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#5ef2d6"; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(11, 0); ctx.lineTo(0, 16); ctx.lineTo(-11, 0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+
+    const d = lvl.door;
+    ctx.fillStyle = state.doorUnlocked ? "#f6cf79" : "#3a3532"; ctx.fillRect(d.x, d.y, 48, 86);
+    ctx.strokeStyle = "#1b1612"; ctx.lineWidth = 3; ctx.strokeRect(d.x, d.y, 48, 86);
+
+    for (const e of state.enemies) {
+      if (e.x < -1000) continue;
+      const bob = Math.sin(state.time * 6 + e.phase) * 3;
+      ctx.fillStyle = e.kind === "guardian" ? "#b84dff" : e.kind === "wisp" ? "#48d1cc" : "#8b3a2b";
+      ctx.beginPath(); ctx.arc(e.x, e.y + bob, e.kind === "guardian" ? 22 : 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff3b0"; ctx.fillRect(e.x - 7, e.y - 4 + bob, 4, 4); ctx.fillRect(e.x + 3, e.y - 4 + bob, 4, 4);
+    }
+
+    const p = state.player;
+    ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(p.x + p.w / 2, p.y + p.h + 2, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+    const frame = !p.onGround ? foxFrames.jump : (Math.abs(p.vx) > 25 && Math.floor(state.time * 10) % 2 ? foxFrames.walk : foxFrames.idle);
+    if (!(p.invuln > 0 && Math.floor(state.time * 18) % 2 === 0)) {
+      ctx.save(); ctx.translate(p.x + p.w / 2, p.y + p.h / 2); ctx.scale(p.facing, 1);
+      ctx.drawImage(frame, -frame.width / 2, -frame.height / 2); ctx.restore();
+    }
+
+    if (state.levelIdx === LEVELS.length - 1 || state.mode === "victory") {
+      ctx.drawImage(owlSprite, lvl.door.x + 76, lvl.door.y + 10 + Math.sin(state.time * 2.5) * 4);
+    }
+
+    for (const f of state.fireflies) {
+      const alpha = 0.35 + 0.55 * Math.sin(state.time * 3 + f.phase);
+      ctx.fillStyle = `rgba(255, 240, 150, ${alpha.toFixed(2)})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(142, 198, 120, 0.72)";
+    for (const lf of state.leaves) ctx.fillRect(lf.x, lf.y, 6, 3);
+    for (const pt of state.particles) { ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size); }
+    ctx.globalAlpha = 1; ctx.restore();
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.033, (now - last) / 1000); last = now;
+    update(dt); draw(); requestAnimationFrame(loop);
+  }
+  loadLevel(0, false); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+"""
+    components.html(html_game, height=740, scrolling=False)
+
     # =========================
     # BOTÓN COMÚN PARA REGRESAR AL CALENDARIO
     # =========================
