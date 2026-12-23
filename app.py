@@ -13303,7 +13303,7 @@ elif st.session_state.pantalla == "dia":
             modal.querySelector('#box').onclick=musicBox;
           }
           function musicBox(){
-            showModal('A LITTLE MUSIC BOX','<div style="font-size:54px">🎁</div><p>Hay melodías que se quedan con nosotros porque nos recuerdan momentos especiales.</p><p style="color:#f0d59b;font-size:17px">Esta pequeña composición es un regalo para ti.</p><p class="small">Puedes reemplazar este texto por tu dedicatoria personal.</p><button id="replay">VOLVER A ESCUCHAR</button><button id="finish">TERMINAR</button>');
+            showModal('A LITTLE MUSIC BOX','<div style="font-size:54px">🎁</div><p>Hay melodías que se quedan con nosotros porque nos recuerdan momentos especiales.</p><p style="color:#f0d59b;font-size:17px">Esta pequeña composición es un regalo para ti.</p><p class="small">Espero hayas disfrutado este día, mi amor. Te amo muchísimo. Tu voz es mi melodía favorita.</p><button id="replay">VOLVER A ESCUCHAR</button><button id="finish">TERMINAR</button>');
             modal.querySelector('#replay').onclick=concert;
             modal.querySelector('#finish').onclick=closeModal;
           }
