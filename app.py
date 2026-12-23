@@ -13356,7 +13356,6 @@ elif st.session_state.pantalla == "dia":
 # DÍA 23 - THE THINGS I WANT YOU TO REMEMBER
 # =========================
 elif dia == 23:
-    import streamlit as st
     import streamlit.components.v1 as components
 
     st.markdown("""
