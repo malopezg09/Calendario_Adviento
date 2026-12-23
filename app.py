@@ -12307,7 +12307,7 @@ elif st.session_state.pantalla == "dia":
 
   <div class="overlay active" id="screen-start">
     <h1>THE LOST FOREST</h1>
-    <p>Guía al zorrito a través de tres bosques encantados, reúne los cristales mágicos, esquiva a los guardianes y reencuéntrate con el búho.</p>
+    <p>Explora tres mundos, reúne todos los cristales para desbloquear el logro de explorador perfecto y derrota al guardián final para encontrar al búho.</p>
     <button class="cta-btn" id="btn-start" type="button">START GAME</button>
   </div>
 
@@ -12328,7 +12328,7 @@ elif st.session_state.pantalla == "dia":
 
   <div class="overlay" id="screen-victory">
     <h1>SANTUARIO DEL BÚHO</h1>
-    <p id="victory-msg">¡Lo lograste! Después de recorrer todo el bosque, encontraste el camino de regreso.</p>
+    <p id="victory-msg">¡Lo lograste! Derrotaste al guardián del santuario y encontraste al búho. ¡Si reuniste todos los cristales, también conquistaste el logro de explorador perfecto!</p>
     <button class="cta-btn" id="btn-calendar" type="button">VOLVER AL CALENDARIO</button>
   </div>
 
@@ -12486,11 +12486,38 @@ elif st.session_state.pantalla == "dia":
     fall: makeFoxFrame("fall",0)
   };
 
-  const owlSprite = makePixelSprite([
-    "...bb......bb...", "..bwwb....bwwb..", "..bwwbbbbbbwwb..", ".bbbbyyyyybbbbb.",
-    ".bbbyeyyyeybbbb.", ".bbbbyyyyybbbbb.", ".bbbbccffccbbbb.", "..bbbbccccbbbb..",
-    "...bbbbbbbbbb...", "....bb....bb....",
-  ], { b: "#5b4636", w: "#efe6d5", y: "#f4be4f", e: "#141210", c: "#bfa58a" }, 5);
+  // Búho rediseñado: silueta redonda, penachos, ojos grandes y pecho con plumas.
+  function makeOwlSprite() {
+    const c = document.createElement("canvas"); c.width = 128; c.height = 144;
+    const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+    const ellipse = (x,y,rx,ry,color) => { g.fillStyle=color; g.beginPath(); g.ellipse(x,y,rx,ry,0,0,Math.PI*2); g.fill(); };
+    const poly = (pts,color) => { g.fillStyle=color; g.beginPath(); g.moveTo(pts[0][0],pts[0][1]); pts.slice(1).forEach(q=>g.lineTo(q[0],q[1])); g.closePath(); g.fill(); };
+    // Alas y cuerpo
+    ellipse(64,83,43,52,"#49372f"); ellipse(64,86,34,45,"#80604a");
+    ellipse(28,88,15,32,"#5a4235"); ellipse(100,88,15,32,"#5a4235");
+    // Penachos característicos
+    poly([[28,43],[20,9],[48,29]],"#49372f"); poly([[100,43],[108,9],[80,29]],"#49372f");
+    poly([[29,35],[26,19],[41,31]],"#c49a70"); poly([[99,35],[102,19],[87,31]],"#c49a70");
+    // Cara y discos faciales
+    ellipse(64,52,43,39,"#604735"); ellipse(43,54,23,25,"#f2e6cf"); ellipse(85,54,23,25,"#f2e6cf");
+    // Ojos grandes, iris ámbar y brillo
+    ellipse(44,54,12,14,"#d49a3e"); ellipse(84,54,12,14,"#d49a3e");
+    ellipse(45,55,6,9,"#171513"); ellipse(83,55,6,9,"#171513");
+    ellipse(47,51,2.8,3.5,"#ffffff"); ellipse(85,51,2.8,3.5,"#ffffff");
+    // Pico y cejitas
+    poly([[57,66],[71,66],[64,78]],"#e5a43c");
+    g.strokeStyle="#38271f"; g.lineWidth=4; g.beginPath(); g.moveTo(31,37);g.quadraticCurveTo(43,30,54,39);g.moveTo(74,39);g.quadraticCurveTo(86,30,97,37);g.stroke();
+    // Pecho claro y pequeñas plumas
+    ellipse(64,103,25,29,"#eadcc2");
+    for(let r=0;r<3;r++) for(let k=0;k<3;k++) { const x=52+k*12+(r%2)*5, y=88+r*12; poly([[x,y],[x+4,y+5],[x,y+10],[x-4,y+5]],"#c6ad8e"); }
+    // Patitas
+    g.strokeStyle="#d88b32"; g.lineWidth=5; g.lineCap="round";
+    [52,76].forEach(x=>{g.beginPath();g.moveTo(x,127);g.lineTo(x-4,136);g.moveTo(x,127);g.lineTo(x+4,136);g.stroke();});
+    // Brillitos
+    ellipse(16,65,2,2,"#f8d889"); ellipse(112,70,2,2,"#f8d889");
+    return c;
+  }
+  const owlSprite = makeOwlSprite();
 
   const LEVELS = [
     {
@@ -12559,14 +12586,15 @@ elif st.session_state.pantalla == "dia":
     fireflies: Array.from({ length: 48 }, () => ({ x: Math.random() * 3600, y: 80 + Math.random() * 480, r: 1.5 + Math.random() * 2.5, phase: Math.random() * Math.PI * 2, spd: 0.4 + Math.random() * 0.6 })),
     leaves: Array.from({ length: 34 }, () => ({ x: Math.random() * 3600, y: Math.random() * 720, vx: -18 - Math.random() * 22, vy: 20 + Math.random() * 24, phase: Math.random() * 6 })),
     player: { x: 110, y: 460, w: 48, h: 58, vx: 0, vy: 0, facing: 1, onGround: false, riding: null, coyote: 0, jumpBuffer: 0, invuln: 0, stepTimer: 0 },
-    enemies: [], moving: [],
+    enemies: [], moving: [], boss: null, bossDefeated: false,
+    perfectLevels: new Set(), toast: "", toastTimer: 0,
   };
 
   function loadLevel(idx, keepLives = true) {
     const lvl = LEVELS[idx];
     state.levelIdx = idx;
     if (!keepLives) state.lives = 3;
-    state.checkpointActive = false; state.doorUnlocked = false; state.collected = new Set(); state.particles = [];
+    state.checkpointActive = false; state.doorUnlocked = false; state.collected = new Set(); state.particles = []; state.boss = null; state.bossDefeated = false;
     state.moving = lvl.moving.map(m => ({ ...m, baseX: m.x, baseY: m.y }));
     state.enemies = lvl.enemies.map(e => ({ ...e, dir: 1, phase: Math.random() * 6 }));
     state.player.x = lvl.spawn.x; state.player.y = lvl.spawn.y; state.player.vx = 0; state.player.vy = 0; state.player.onGround = false; state.player.riding = null; state.player.invuln = 0;
@@ -12577,7 +12605,7 @@ elif st.session_state.pantalla == "dia":
   function updateHud() {
     const lvl = LEVELS[state.levelIdx];
     hudLevel.textContent = lvl.name;
-    hudCrystals.textContent = `CRISTALES ${state.collected.size}/${lvl.door.need}`;
+    hudCrystals.textContent = `CRISTALES ${state.collected.size}/${lvl.crystals.length}`;
     hudLives.textContent = `VIDAS ${"●".repeat(state.lives)}${"○".repeat(Math.max(0, 3 - state.lives))}`;
     hudProgress.style.width = `${Math.max(0, Math.min(100, (state.player.x / (lvl.door.x - 80)) * 100))}%`;
   }
@@ -12714,6 +12742,10 @@ elif st.session_state.pantalla == "dia":
       if (!state.collected.has(i) && Math.hypot(p.x + p.w / 2 - c.x, p.y + p.h / 2 - c.y) < 38) {
         state.collected.add(i); AudioEngine.crystal(); spawnBurst(c.x, c.y, "#6ef7dc", 16);
         if (state.collected.size >= lvl.door.need && !state.doorUnlocked) { state.doorUnlocked = true; AudioEngine.door(); spawnBurst(lvl.door.x + 24, lvl.door.y + 40, "#ffd88a", 26); }
+        if (state.collected.size === lvl.crystals.length && !state.perfectLevels.has(state.levelIdx)) {
+          state.perfectLevels.add(state.levelIdx); state.toast = "¡LOGRO! EXPLORADOR PERFECTO · TODOS LOS CRISTALES"; state.toastTimer = 4.2;
+          spawnBurst(c.x, c.y, "#ffd88a", 30);
+        }
         updateHud();
       }
     });
@@ -12732,8 +12764,35 @@ elif st.session_state.pantalla == "dia":
     const doorBox = { x: lvl.door.x - 10, y: lvl.door.y - 20, w: 68, h: 110 };
     if (state.doorUnlocked && rectsOverlap(p, doorBox)) {
       if (state.levelIdx < LEVELS.length - 1) loadLevel(state.levelIdx + 1, true);
-      else { AudioEngine.victory(); setMode("victory"); }
+      else if (!state.boss && !state.bossDefeated) {
+        // Al llegar al santuario aparece el guardián final: hay que saltar sobre él tres veces.
+        state.boss = { x: lvl.door.x + 145, y: 445, baseY: 445, w: 104, h: 104, hp: 3, phase: 0, hitFlash: 0 };
+        state.toast = "¡EL GUARDIÁN DEL SANTUARIO! SALTA SOBRE ÉL 3 VECES"; state.toastTimer = 5;
+        spawnBurst(state.boss.x + 52, state.boss.y + 52, "#c78bff", 32);
+      }
     }
+
+    if (state.boss && !state.bossDefeated) {
+      const b = state.boss; b.phase += dt * 2.2; b.y = b.baseY + Math.sin(b.phase) * 17;
+      b.hitFlash = Math.max(0, b.hitFlash - dt);
+      const bossBox = { x: b.x, y: b.y, w: b.w, h: b.h };
+      if (rectsOverlap(p, bossBox)) {
+        const previousBottom = prevY + p.h;
+        if (p.vy > 80 && previousBottom <= b.y + 22) {
+          b.hp -= 1; b.hitFlash = 0.28; p.vy = -520; p.y = b.y - p.h;
+          spawnBurst(b.x + b.w/2, b.y + 20, "#f6cf79", 24); AudioEngine.crystal();
+          state.toast = b.hp > 0 ? `¡BUEN SALTO! AL GUARDIÁN LE QUEDAN ${b.hp} PUNTOS` : "¡GUARDIÁN DERROTADO!";
+          state.toastTimer = 2.4;
+          if (b.hp <= 0) {
+            state.bossDefeated = true; state.boss = null; AudioEngine.victory();
+            state.toast = "¡SANTUARIO LIBERADO! ENCONTRASTE AL BÚHO"; state.toastTimer = 4;
+            spawnBurst(lvl.door.x + 300, lvl.door.y + 40, "#ffe39b", 60);
+            setTimeout(() => { if (state.mode === "playing") setMode("victory"); }, 2200);
+          }
+        } else damagePlayer();
+      }
+    }
+    state.toastTimer = Math.max(0, state.toastTimer - dt);
 
     state.particles = state.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 260 * dt; pt.life -= dt; return pt.life > 0; });
     const targetCam = Math.max(0, Math.min(lvl.width - W, p.x - W * 0.36));
@@ -12813,8 +12872,34 @@ elif st.session_state.pantalla == "dia":
       ctx.drawImage(frame, -frame.width * 0.43, -frame.height * 0.49, 78, 72); ctx.restore();
     }
 
-    if (state.levelIdx === LEVELS.length - 1 || state.mode === "victory") {
-      ctx.drawImage(owlSprite, lvl.door.x + 76, lvl.door.y + 10 + Math.sin(state.time * 2.5) * 4);
+    if (state.levelIdx === LEVELS.length - 1) {
+      const owlVisible = state.bossDefeated || state.mode === "victory";
+      if (owlVisible) {
+        const bob = Math.sin(state.time * 2.5) * 5;
+        ctx.fillStyle = "rgba(255, 218, 135, 0.20)"; ctx.beginPath(); ctx.ellipse(lvl.door.x + 310, lvl.door.y + 116 + bob, 82, 20, 0, 0, Math.PI*2); ctx.fill();
+        ctx.drawImage(owlSprite, lvl.door.x + 248, lvl.door.y - 54 + bob, 124, 140);
+      }
+    }
+    if (state.boss) {
+      const b = state.boss; const bob = Math.sin(b.phase) * 4;
+      ctx.save(); ctx.translate(b.x, b.y + bob);
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(52,108,54,10,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = b.hitFlash > 0 ? "#fff0bd" : "#39284f"; ctx.beginPath(); ctx.ellipse(52,52,48,51,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#744b91"; ctx.beginPath(); ctx.moveTo(12,26);ctx.lineTo(22,-5);ctx.lineTo(39,22);ctx.closePath();ctx.fill(); ctx.beginPath();ctx.moveTo(65,22);ctx.lineTo(84,-5);ctx.lineTo(93,30);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#f5d5ff";ctx.beginPath();ctx.ellipse(35,47,14,17,0,0,Math.PI*2);ctx.ellipse(68,47,14,17,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#9b4fff";ctx.beginPath();ctx.arc(36,48,7,0,Math.PI*2);ctx.arc(67,48,7,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#ffe17a";ctx.beginPath();ctx.moveTo(45,67);ctx.lineTo(60,67);ctx.lineTo(52,80);ctx.closePath();ctx.fill();
+      ctx.restore();
+      ctx.fillStyle="rgba(5,10,18,0.8)";ctx.fillRect(b.x-4,b.y-22,112,10);
+      ctx.fillStyle="#d58cff";ctx.fillRect(b.x-2,b.y-20,108*(b.hp/3),6);
+      ctx.fillStyle="#fff";ctx.font="bold 15px monospace";ctx.textAlign="center";ctx.fillText("GUARDIÁN DEL SANTUARIO",b.x+52,b.y-30);
+    }
+    if (state.toastTimer > 0 && state.toast) {
+      ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = Math.min(1,state.toastTimer*2);
+      ctx.fillStyle="rgba(5,15,13,0.88)";ctx.fillRect(210, H-112, W-420, 48);
+      ctx.strokeStyle="#e9c879";ctx.lineWidth=2;ctx.strokeRect(210,H-112,W-420,48);
+      ctx.fillStyle="#ffe7a6";ctx.font="bold 17px monospace";ctx.textAlign="center";ctx.fillText(state.toast,W/2,H-82);
+      ctx.restore();
     }
 
     for (const f of state.fireflies) {
