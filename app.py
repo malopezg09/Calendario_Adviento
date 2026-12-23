@@ -12327,7 +12327,7 @@ elif st.session_state.pantalla == "dia":
   </div>
 
   <div class="overlay" id="screen-victory">
-    <h1>SANTUARIO DEL BÚHO</h1>
+    <h1>¡SANTUARIO LIBERADO!</h1>
     <p id="victory-msg">¡Lo lograste! Derrotaste al guardián del santuario y encontraste al búho. ¡Si reuniste todos los cristales, también conquistaste el logro de explorador perfecto!</p>
     <button class="cta-btn" id="btn-calendar" type="button">VOLVER AL CALENDARIO</button>
   </div>
@@ -12578,6 +12578,17 @@ elif st.session_state.pantalla == "dia":
         { x: 2920, y: 462, minX: 2640, maxX: 3160, speed: 150, kind: "guardian" },
       ],
     },
+    {
+      name: "NIVEL 4 — THE FINAL SANCTUARY", skyTop: "#100d20", skyMid: "#251b3c", skyBot: "#49305e",
+      rayColor: "rgba(255, 218, 150, 0.13)", width: 1500, spawn: { x: 130, y: 460 }, checkpoint: { x: 130, y: 460 },
+      door: { x: 760, y: 430, need: 0 },
+      platforms: [
+        { x: 0, y: 560, w: 1500, h: 160, kind: "heart" },
+        { x: 420, y: 470, w: 170, h: 24, kind: "bridge" },
+        { x: 900, y: 470, w: 170, h: 24, kind: "bridge" },
+      ],
+      moving: [], crystals: [], enemies: [],
+    },
   ];
 
   const state = {
@@ -12597,6 +12608,12 @@ elif st.session_state.pantalla == "dia":
     state.checkpointActive = false; state.doorUnlocked = false; state.collected = new Set(); state.particles = []; state.boss = null; state.bossDefeated = false;
     state.moving = lvl.moving.map(m => ({ ...m, baseX: m.x, baseY: m.y }));
     state.enemies = lvl.enemies.map(e => ({ ...e, dir: 1, phase: Math.random() * 6 }));
+    // El santuario es una pantalla independiente: el jefe aparece al entrar.
+    if (idx === LEVELS.length - 1) {
+      state.boss = { x: 620, y: 445, baseY: 445, w: 112, h: 104, hp: 3, phase: 0, hitFlash: 0 };
+      state.toast = "JEFE FINAL · SALTA SOBRE EL GUARDIÁN 3 VECES";
+      state.toastTimer = 5;
+    }
     state.player.x = lvl.spawn.x; state.player.y = lvl.spawn.y; state.player.vx = 0; state.player.vy = 0; state.player.onGround = false; state.player.riding = null; state.player.invuln = 0;
     state.camX = 0;
     updateHud();
@@ -12607,7 +12624,8 @@ elif st.session_state.pantalla == "dia":
     hudLevel.textContent = lvl.name;
     hudCrystals.textContent = `CRISTALES ${state.collected.size}/${lvl.crystals.length}`;
     hudLives.textContent = `VIDAS ${"●".repeat(state.lives)}${"○".repeat(Math.max(0, 3 - state.lives))}`;
-    hudProgress.style.width = `${Math.max(0, Math.min(100, (state.player.x / (lvl.door.x - 80)) * 100))}%`;
+    const progressTarget = state.levelIdx === LEVELS.length - 1 ? 620 : (lvl.door.x - 80);
+    hudProgress.style.width = `${Math.max(0, Math.min(100, (state.player.x / Math.max(1, progressTarget)) * 100))}%`;
   }
 
   const keys = { left: false, right: false, run: false, jump: false };
@@ -12877,7 +12895,8 @@ elif st.session_state.pantalla == "dia":
       if (owlVisible) {
         const bob = Math.sin(state.time * 2.5) * 5;
         ctx.fillStyle = "rgba(255, 218, 135, 0.20)"; ctx.beginPath(); ctx.ellipse(lvl.door.x + 310, lvl.door.y + 116 + bob, 82, 20, 0, 0, Math.PI*2); ctx.fill();
-        ctx.drawImage(owlSprite, lvl.door.x + 248, lvl.door.y - 54 + bob, 124, 140);
+        // Búho centrado en la zona segura del santuario, lejos del borde del canvas.
+        ctx.drawImage(owlSprite, 1030, 390 + bob, 124, 140);
       }
     }
     if (state.boss) {
