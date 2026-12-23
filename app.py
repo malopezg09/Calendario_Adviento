@@ -12942,7 +12942,388 @@ elif st.session_state.pantalla == "dia":
 </body>
 </html>
 """
-    components.html(html_game, height=740, scrolling=False)
+    st.components.v1.html(html_game, height=740, scrolling=False)
+
+#_________________________________________
+     elif dia == 22:
+
+        st.markdown("## 🎼 THE LITTLE MUSIC ROOM")
+        st.markdown(
+            "<p style='text-align:center;color:#D8C49A;'>A tiny world full of music, "
+            "memories and little discoveries.</p>",
+            unsafe_allow_html=True
+        )
+
+        html_dia22 = r"""
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <style>
+        *{box-sizing:border-box}
+        body{margin:0;background:transparent;color:#f3e8d2;font-family:Georgia,serif}
+        #music-game{width:100%;max-width:1000px;margin:auto;position:relative}
+        .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;
+          padding:10px 14px;background:linear-gradient(135deg,#20382e,#14251e);
+          border:1px solid #b99a5b;border-radius:14px 14px 0 0;flex-wrap:wrap}
+        .brand{font-size:clamp(15px,2.5vw,21px);letter-spacing:2px;color:#f0d9a5}
+        .stats{font-size:12px;color:#d9c7a5}
+        #scene-wrap{position:relative;background:#17271f;border-left:1px solid #b99a5b;
+          border-right:1px solid #b99a5b;overflow:hidden}
+        canvas{display:block;width:100%;height:auto;touch-action:none;image-rendering:pixelated}
+        .hint{background:#20382e;border:1px solid #b99a5b;border-top:0;padding:10px 12px;
+          text-align:center;color:#e8d7b6;font-size:13px}
+        .hint strong{color:#f4d68f}
+        .controls{display:flex;justify-content:space-between;align-items:center;gap:12px;
+          padding:12px;background:#17271f;border:1px solid #b99a5b;border-top:0;border-radius:0 0 14px 14px}
+        .pad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:38px 38px 38px;gap:4px}
+        .pad button,.action-btn,.modal button{border:1px solid #c6a96a;background:#31483a;color:#f6e9d1;
+          border-radius:9px;font-family:Georgia,serif;cursor:pointer;touch-action:none}
+        .pad button{font-size:17px}
+        .pad .up{grid-column:2;grid-row:1}.pad .left{grid-column:1;grid-row:2}
+        .pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+        .action-area{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+        .action-btn{padding:11px 15px;font-size:13px}
+        button:active{transform:scale(.96);filter:brightness(1.2)}
+        #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+          background:rgba(9,17,13,.78);padding:14px;z-index:5}
+        .modal{width:min(560px,100%);max-height:95%;overflow:auto;background:linear-gradient(145deg,#263d31,#14251d);
+          border:1px solid #d0b477;border-radius:16px;padding:18px;box-shadow:0 15px 50px #0009;text-align:center}
+        .modal h2{margin:4px 0 8px;color:#f0d7a1;font-size:23px}
+        .modal p{color:#e4d7bd;line-height:1.55;font-size:14px}
+        .note-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:14px 0}
+        .note{min-width:43px;padding:10px 7px;border-radius:8px;background:#e8ddc6;color:#243329;
+          border:1px solid #9e8656;font-weight:bold;cursor:pointer;font-family:Arial,sans-serif}
+        .note.black{background:#29312d;color:#f4e6c9}
+        .note.active{background:#d8b45e;box-shadow:0 0 14px #e8c66b}
+        .sequence{min-height:35px;letter-spacing:3px;color:#f2d58e;font-size:19px;margin:12px 0}
+        .modal button{padding:10px 16px;margin:5px;font-size:14px}
+        .progress{display:flex;gap:6px;justify-content:center;margin:12px 0}
+        .dot{width:22px;height:7px;border-radius:10px;background:#536255}
+        .dot.done{background:#e4bf6a;box-shadow:0 0 8px #e4bf6a}
+        .small{font-size:11px!important;color:#bdb39f!important}
+        @media(max-width:520px){
+          .controls{align-items:center;padding:8px}
+          .pad{grid-template-columns:36px 36px 36px;grid-template-rows:34px 34px 34px}
+          .action-btn{padding:10px;font-size:12px}
+          .brand{letter-spacing:1px}
+          .modal{padding:13px}
+        }
+        </style>
+        </head>
+        <body>
+        <div id="music-game">
+          <div class="topbar">
+            <div class="brand">♫ THE LITTLE MUSIC ROOM</div>
+            <div class="stats"><span id="level">EXPLORATION</span> · <span id="score">0 / 4</span> CHALLENGES</div>
+          </div>
+          <div id="scene-wrap">
+            <canvas id="world" width="960" height="600" aria-label="Habitación musical isométrica"></canvas>
+            <div id="overlay"><div class="modal" id="modal"></div></div>
+          </div>
+          <div class="hint" id="hint">Explora la habitación. Acércate a un instrumento y presiona <strong>E</strong> o INTERACTUAR.</div>
+          <div class="controls">
+            <div class="pad" aria-label="Controles de movimiento">
+              <button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button>
+              <button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button>
+            </div>
+            <div class="action-area">
+              <button class="action-btn" id="soundBtn">♫ SONIDO ON</button>
+              <button class="action-btn" id="interactBtn">INTERACTUAR · E</button>
+            </div>
+          </div>
+        </div>
+        <script>
+        (() => {
+          const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+          const W=960,H=600, overlay=document.getElementById('overlay'),modal=document.getElementById('modal');
+          const hint=document.getElementById('hint'),scoreEl=document.getElementById('score'),levelEl=document.getElementById('level');
+          let audioOn=true,audioCtx=null,completed=[false,false,false,false],panel=null,finalUnlocked=false;
+          const fox={x:0,y:0,tx:0,ty:0,step:0};
+          const owl={x:0,y:0};
+          const keys={},touch={};
+          const notes=['DO','RE','MI','FA','SOL','LA','SI'];
+          const freq=[261.63,293.66,329.63,349.23,392,440,493.88];
+          const seqs=[[0,2,4],[4,5,0,6],[0,2,4,5,4,2],[0,2,4,6,5,3,2,0]];
+          let messageTimer=0,worldTime=0;
+          const objects=[
+            {id:'piano',x:250,y:250,label:'Piano',emoji:'🎹'},
+            {id:'violin',x:690,y:255,label:'Violín',emoji:'🎻'},
+            {id:'score',x:480,y:180,label:'Atril',emoji:'📜'},
+            {id:'door',x:480,y:70,label:'Puerta dorada',emoji:'🚪'}
+          ];
+          fox.x=480;fox.y=480;fox.tx=fox.x;fox.ty=fox.y;owl.x=550;owl.y=245;
+
+          function iso(x,y,z=0){return {x:480+(x-y)*0.78,y:85+(x+y)*0.39-z};}
+          function polygon(points,fill,stroke='#00000022',lw=1){
+            ctx.beginPath();points.forEach((p,i)=>{const q=iso(p[0],p[1],p[2]||0);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});
+            ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}
+          }
+          function rectIso(x,y,w,h,color,z=0){
+            polygon([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]],color);
+          }
+          function text(t,x,y,size=16,color='#f4e6c9',align='center'){
+            const p=iso(x,y);ctx.font=`${size}px Georgia`;ctx.textAlign=align;ctx.fillStyle='#10181088';ctx.fillText(t,p.x+1,p.y+2);
+            ctx.fillStyle=color;ctx.fillText(t,p.x,p.y);
+          }
+          function drawRoom(){
+            const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#263e32');grad.addColorStop(1,'#111f19');
+            ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+            // Back wall and side walls
+            ctx.fillStyle='#344b3d';ctx.beginPath();ctx.moveTo(105,85);ctx.lineTo(480,18);ctx.lineTo(855,85);ctx.lineTo(480,155);ctx.closePath();ctx.fill();
+            ctx.fillStyle='#24392e';ctx.beginPath();ctx.moveTo(105,85);ctx.lineTo(480,155);ctx.lineTo(480,525);ctx.lineTo(105,445);ctx.closePath();ctx.fill();
+            ctx.fillStyle='#1c3026';ctx.beginPath();ctx.moveTo(855,85);ctx.lineTo(480,155);ctx.lineTo(480,525);ctx.lineTo(855,445);ctx.closePath();ctx.fill();
+            // Wall panels, windows and gold trim
+            ctx.strokeStyle='#9b8250';ctx.lineWidth=3;ctx.strokeRect(130,104,160,85);ctx.strokeRect(670,104,160,85);
+            ctx.fillStyle='#a8b5a0';ctx.fillRect(141,115,138,63);ctx.fillStyle='#6f8d83';ctx.fillRect(147,121,126,51);
+            ctx.strokeStyle='#d0b778';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(210,115);ctx.lineTo(210,178);ctx.moveTo(141,147);ctx.lineTo(279,147);ctx.stroke();
+            ctx.fillStyle='#6b4b35';ctx.fillRect(705,112,92,64);ctx.fillStyle='#d2b879';ctx.fillRect(715,121,72,3);ctx.fillRect(715,133,72,3);ctx.fillRect(715,145,72,3);
+            // Floor diamond and wood strips
+            polygon([[0,0],[960,0],[960,600],[0,600]],'#74583d',null);
+            for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+              const xx=90+x*105,yy=190+y*48;
+              polygon([[xx,yy],[xx+100,yy],[xx+100,yy+46],[xx,yy+46]],(x+y)%2?'#896947':'#7d6042','#60482f',1);
+            }
+            // Rug
+            polygon([[280,270],[690,270],[780,390],[370,390]],'#345444','#c4a66b',4);
+            polygon([[310,286],[670,286],[735,374],[375,374]],'#263f34','#9c8251',2);
+            // Plants
+            function plant(x,y){const p=iso(x,y);ctx.fillStyle='#69452e';ctx.fillRect(p.x-10,p.y-1,20,18);ctx.fillStyle='#4d8055';
+              for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(p.x+(i-2)*7,p.y-15-Math.abs(i-2)*4,7,17,i*.3,0,Math.PI*2);ctx.fill();}}
+            plant(90,180);plant(850,180);plant(125,420);plant(835,425);
+            // Piano body: shadow, legs, body, keyboard
+            const p=iso(250,250);
+            ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(p.x,p.y+38,92,25,0,0,Math.PI*2);ctx.fill();
+            ctx.fillStyle='#3c211c';ctx.fillRect(p.x-70,p.y-25,14,75);ctx.fillRect(p.x+55,p.y-20,14,70);
+            ctx.fillStyle='#70402b';ctx.beginPath();ctx.moveTo(p.x-88,p.y-25);ctx.lineTo(p.x+58,p.y-52);ctx.lineTo(p.x+90,p.y-18);ctx.lineTo(p.x-55,p.y+10);ctx.closePath();ctx.fill();
+            ctx.fillStyle='#9a6040';ctx.beginPath();ctx.moveTo(p.x-88,p.y-25);ctx.lineTo(p.x+58,p.y-52);ctx.lineTo(p.x+60,p.y-63);ctx.lineTo(p.x-84,p.y-37);ctx.closePath();ctx.fill();
+            ctx.fillStyle='#e8d9bd';ctx.fillRect(p.x-55,p.y-16,116,17);
+            for(let i=0;i<14;i++){ctx.strokeStyle='#927b5b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x-55+i*8.3,p.y-16);ctx.lineTo(p.x-55+i*8.3,p.y+1);ctx.stroke();}
+            for(let i=0;i<9;i++){if(i!==2&&i!==6){ctx.fillStyle='#282824';ctx.fillRect(p.x-51+i*12.5,p.y-16,7,10);}}
+            // Piano music book
+            ctx.fillStyle='#e5d5b6';ctx.fillRect(p.x-22,p.y-55,42,26);ctx.strokeStyle='#8c7048';ctx.strokeRect(p.x-22,p.y-55,42,26);
+            // Violin on stand
+            const v=iso(690,255);
+            ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(v.x,v.y+42,38,12,0,0,Math.PI*2);ctx.fill();
+            ctx.fillStyle='#6e4a30';ctx.fillRect(v.x-3,v.y-6,6,60);ctx.fillStyle='#b17a42';
+            ctx.beginPath();ctx.ellipse(v.x,v.y+4,16,25,0,0,Math.PI*2);ctx.fill();
+            ctx.beginPath();ctx.ellipse(v.x,v.y-20,9,12,0,0,Math.PI*2);ctx.fill();
+            ctx.fillStyle='#4b2b20';ctx.fillRect(v.x-3,v.y-50,6,35);ctx.fillRect(v.x-5,v.y-53,10,5);
+            ctx.strokeStyle='#e4c78b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(v.x-22,v.y-38);ctx.lineTo(v.x+25,v.y+30);ctx.stroke();
+            // Music stand
+            const s=iso(480,180);ctx.fillStyle='#40372a';ctx.fillRect(s.x-3,s.y+10,6,80);ctx.fillRect(s.x-25,s.y+86,50,5);
+            ctx.fillStyle='#dfd0ad';ctx.beginPath();ctx.moveTo(s.x-35,s.y-35);ctx.lineTo(s.x+35,s.y-35);ctx.lineTo(s.x+29,s.y+10);ctx.lineTo(s.x-29,s.y+10);ctx.closePath();ctx.fill();
+            ctx.strokeStyle='#9b8154';ctx.strokeRect(s.x-35,s.y-35,70,45);
+            for(let i=0;i<4;i++){ctx.strokeStyle='#8d7652';ctx.beginPath();ctx.moveTo(s.x-25,s.y-25+i*9);ctx.lineTo(s.x+24,s.y-25+i*9);ctx.stroke();}
+            // Door
+            const d=iso(480,70);ctx.fillStyle='#3b261c';ctx.fillRect(d.x-39,d.y-55,78,100);
+            ctx.fillStyle=finalUnlocked?'#b18a45':'#705235';ctx.fillRect(d.x-33,d.y-49,66,92);
+            ctx.strokeStyle='#e2c77e';ctx.lineWidth=3;ctx.strokeRect(d.x-33,d.y-49,66,92);
+            ctx.fillStyle='#f2d58d';ctx.beginPath();ctx.arc(d.x+20,d.y+2,4,0,Math.PI*2);ctx.fill();
+            // Wall lamps
+            [300,660].forEach(x=>{const q=iso(x,80);ctx.fillStyle='#e4bf72';ctx.beginPath();ctx.arc(q.x,q.y+20,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e4bf72';ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(q.x,q.y+20,40,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;});
+          }
+          function drawCharacter(x,y,type,frame=0){
+            const p=iso(x,y);ctx.save();ctx.translate(p.x,p.y);
+            ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(0,14,17,7,0,0,Math.PI*2);ctx.fill();
+            if(type==='fox'){
+              const bob=Math.sin(frame)*2;
+              // tail
+              ctx.fillStyle='#d17a36';ctx.beginPath();ctx.ellipse(-13,2+bob,10,17,-.7,0,Math.PI*2);ctx.fill();
+              ctx.fillStyle='#f5e6cf';ctx.beginPath();ctx.arc(-19,-7+bob,6,0,Math.PI*2);ctx.fill();
+              // body and head
+              ctx.fillStyle='#c86e32';ctx.beginPath();ctx.ellipse(0,2+bob,13,17,0,0,Math.PI*2);ctx.fill();
+              ctx.fillStyle='#e68a43';ctx.beginPath();ctx.arc(0,-17+bob,14,0,Math.PI*2);ctx.fill();
+              ctx.beginPath();ctx.moveTo(-11,-26+bob);ctx.lineTo(-13,-43+bob);ctx.lineTo(-2,-31+bob);ctx.fill();
+              ctx.beginPath();ctx.moveTo(5,-30+bob);ctx.lineTo(15,-42+bob);ctx.lineTo(14,-23+bob);ctx.fill();
+              ctx.fillStyle='#f3e5cc';ctx.beginPath();ctx.ellipse(4,-11+bob,8,6,0,0,Math.PI*2);ctx.fill();
+              ctx.fillStyle='#25231f';ctx.beginPath();ctx.arc(-5,-19+bob,2,0,Math.PI*2);ctx.arc(5,-19+bob,2,0,Math.PI*2);ctx.fill();
+              ctx.fillStyle='#3b2921';ctx.beginPath();ctx.arc(1,-11+bob,2,0,Math.PI*2);ctx.fill();
+            }else{
+              const bob=Math.sin(frame*.8)*1.5;
+              ctx.fillStyle='#b9a77d';ctx.beginPath();ctx.ellipse(0,0+bob,15,18,0,0,Math.PI*2);ctx.fill();
+              ctx.fillStyle='#e8dfc8';ctx.beginPath();ctx.arc(0,-17+bob,16,0,Math.PI*2);ctx.fill();
+              ctx.fillStyle='#d6c6a5';ctx.beginPath();ctx.moveTo(-12,-28+bob);ctx.lineTo(-9,-43+bob);ctx.lineTo(-1,-29+bob);ctx.fill();
+              ctx.beginPath();ctx.moveTo(4,-29+bob);ctx.lineTo(14,-42+bob);ctx.lineTo(13,-24+bob);ctx.fill();
+              ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-6,-18+bob,6,0,Math.PI*2);ctx.arc(6,-18+bob,6,0,Math.PI*2);ctx.fill();
+              ctx.fillStyle='#332d27';ctx.beginPath();ctx.arc(-6,-18+bob,2.5,0,Math.PI*2);ctx.arc(6,-18+bob,2.5,0,Math.PI*2);ctx.fill();
+              ctx.fillStyle='#c58c50';ctx.beginPath();ctx.moveTo(-3,-8+bob);ctx.lineTo(3,-8+bob);ctx.lineTo(0,-3+bob);ctx.fill();
+              ctx.fillStyle='#eee2ca';ctx.beginPath();ctx.ellipse(0,5+bob,8,9,0,0,Math.PI*2);ctx.fill();
+            }
+            ctx.restore();
+          }
+          function draw(){
+            worldTime+=.045;
+            ctx.clearRect(0,0,W,H);
+            ctx.fillStyle='#111f19';ctx.fillRect(0,0,W,H);
+            // Smooth follow camera: keeps the fox near the center without abrupt jumps.
+            const focus=iso(fox.x,fox.y);
+            const camX=480-focus.x, camY=330-focus.y;
+            ctx.save();ctx.translate(camX,camY);
+            drawRoom();
+            // soft ambient particles
+            for(let i=0;i<12;i++){const x=(i*83+Math.sin(worldTime+i)*13)%W,y=(i*47+worldTime*9)%H;
+              ctx.fillStyle='rgba(238,205,125,.45)';ctx.fillRect(x,y,2,2);}
+            drawCharacter(owl.x,owl.y,'owl',worldTime);
+            drawCharacter(fox.x,fox.y,'fox',fox.step);
+            const near=nearestObject();
+            if(near){const q=iso(near.x,near.y);ctx.strokeStyle='#f0d38c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y+5,35+Math.sin(worldTime*3)*2,0,Math.PI*2);ctx.stroke();}
+            ctx.restore();
+            requestAnimationFrame(draw);
+          }
+          function nearestObject(){
+            let best=null,dist=1e9;
+            objects.forEach(o=>{const d=Math.hypot(o.x-fox.x,o.y-fox.y);if(d<dist){dist=d;best=o;}});
+            return dist<105?best:null;
+          }
+          function updateHint(){
+            const o=nearestObject();
+            if(o){hint.innerHTML=`Estás cerca de <strong>${o.label}</strong>. Presiona <strong>E</strong> o INTERACTUAR.`;}
+            else hint.textContent='Explora la habitación con WASD o las flechas. Busca el piano, el violín y el atril.';
+          }
+          function move(){
+            if(panel)return;
+            let dx=0,dy=0;
+            if(keys.ArrowUp||keys.w||touch.up)dy=-2.5;
+            if(keys.ArrowDown||keys.s||touch.down)dy=2.5;
+            if(keys.ArrowLeft||keys.a||touch.left)dx=-2.5;
+            if(keys.ArrowRight||keys.d||touch.right)dx=2.5;
+            if(dx||dy){
+              const nx=Math.max(130,Math.min(830,fox.x+dx)),ny=Math.max(95,Math.min(490,fox.y+dy));
+              // simple furniture collision zones
+              const blocked=(nx>165&&nx<345&&ny>205&&ny<305)||(nx>625&&nx<755&&ny>210&&ny<305)||(nx>430&&nx<530&&ny>145&&ny<220);
+              if(!blocked){fox.x=nx;fox.y=ny;fox.step+=.22;}
+            }
+            updateHint();
+          }
+          function sound(note,instrument='piano'){
+            if(!audioOn)return;
+            try{
+              audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+              if(audioCtx.state==='suspended')audioCtx.resume();
+              const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+              osc.type=instrument==='violin'?'sawtooth':'triangle';
+              osc.frequency.value=freq[note%7];
+              filter.type='lowpass';filter.frequency.value=instrument==='violin'?2400:1500;
+              gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+              gain.gain.exponentialRampToValueAtTime(instrument==='violin'?.11:.16,audioCtx.currentTime+.025);
+              gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+(instrument==='violin'?.55:.42));
+              osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);
+              osc.start();osc.stop(audioCtx.currentTime+.6);
+            }catch(e){}
+          }
+          function showModal(title,body,buttons=''){
+            panel=true;overlay.style.display='flex';modal.innerHTML=`<h2>${title}</h2>${body}${buttons}`;
+          }
+          function closeModal(){overlay.style.display='none';panel=false;updateHint();}
+          function progress(){
+            const n=completed.filter(Boolean).length;scoreEl.textContent=`${n} / 4`;
+            levelEl.textContent=n===4?'CONCERT READY':`LEVEL ${n+1}`;
+            finalUnlocked=n===4;
+          }
+          function startChallenge(index){
+            const names=['FIRST NOTES','THE VIOLIN ECHO','THE LOST SCORE','THE FINAL DUET'];
+            const desc=[
+              'Escucha la secuencia y repítela en el piano. Las teclas se iluminarán mientras suenan.',
+              'Escucha las notas del violín y repite el orden usando los nombres musicales.',
+              'Completa la partitura: escucha la melodía y elige las notas que faltan.',
+              'Primero toca la parte del piano y después la del violín para completar el dúo.'
+            ];
+            const seq=seqs[index],inst=index===1?'violin':'piano';
+            let currentInstrument=inst,switched=false,chosen=[];
+            const intro=`<p>${desc[index]}</p><div class="progress">${[0,1,2,3].map(i=>`<span class="dot ${completed[i]?'done':''}"></span>`).join('')}</div>`;
+            showModal(names[index],intro+`<p class="small">Puedes volver a escuchar la secuencia antes de responder.</p>
+              <button id="listen">▶ ESCUCHAR</button>${index===3?'<button id="switchInstrument">CAMBIAR A VIOLÍN</button>':''}<div id="playarea"></div><div class="sequence" id="chosen">—</div>
+              <div class="note-row">${notes.map((n,i)=>`<button class="note" data-note="${i}">${n}</button>`).join('')}</div>
+              <button id="check">COMPROBAR</button><button id="cancel">VOLVER</button>`);
+            const playarea=modal.querySelector('#playarea'),chosenEl=modal.querySelector('#chosen');
+            function listen(){
+              chosen=[];chosenEl.textContent='—';
+              seq.forEach((n,i)=>setTimeout(()=>{sound(n,currentInstrument);const b=modal.querySelector(`[data-note="${n}"]`);if(b){b.classList.add('active');setTimeout(()=>b.classList.remove('active'),260);}},i*620));
+            }
+            modal.querySelector('#listen').onclick=listen;
+            const switchBtn=modal.querySelector('#switchInstrument');
+            if(switchBtn)switchBtn.onclick=()=>{
+              if(chosen.length<4){chosen=[];chosenEl.textContent='Completa primero las cuatro notas del piano.';return;}
+              currentInstrument='violin';switched=true;chosenEl.textContent='Ahora toca la parte del violín.';
+              switchBtn.textContent='VIOLÍN SELECCIONADO';switchBtn.disabled=true;
+            };
+            modal.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>{
+              const n=Number(b.dataset.note);chosen.push(n);sound(n,currentInstrument);
+              chosenEl.textContent=chosen.map(x=>notes[x]).join(' · ');
+            });
+            modal.querySelector('#check').onclick=()=>{
+              if(chosen.length===seq.length&&chosen.every((n,i)=>n===seq[i])&&(index!==3||switched)){
+                completed[index]=true;progress();
+                showModal('¡RETO COMPLETADO!','<p>Una nueva parte de la partitura se ha iluminado. El búho está muy orgulloso.</p><div style="font-size:36px">✨ 🎼 ✨</div>',
+                  '<button id="continue">CONTINUAR</button>');
+                modal.querySelector('#continue').onclick=()=>{closeModal();if(completed.every(Boolean))concertIntro();};
+              }else{
+                chosen=[];chosenEl.textContent='Inténtalo otra vez. Puedes escuchar la melodía de nuevo.';
+              }
+            };
+            modal.querySelector('#cancel').onclick=closeModal;
+          }
+          function concertIntro(){
+            showModal('THE SECRET SCORE','<p>¡Has reunido las cuatro partes! La puerta dorada está abierta. Ha llegado el momento de tocar juntos.</p><div style="font-size:38px">🦊 🎹 🦉 🎻</div>',
+              '<button id="goConcert">ENTRAR AL CONCIERTO</button>');
+            modal.querySelector('#goConcert').onclick=concert;
+          }
+          function concert(){
+            showModal('THE LITTLE CONCERT','<p>La habitación se transforma en una pequeña sala de conciertos. Esta melodía es el resultado de todos tus retos.</p><div style="font-size:38px">♫ ✨ ♫</div><p class="small">Composición original · Piano + violín</p><button id="playSong">▶ REPRODUCIR COMPOSICIÓN</button><button id="box">ABRIR CAJA MUSICAL</button>');
+            modal.querySelector('#playSong').onclick=()=>{
+              const melody=[0,2,4,6,5,3,2,0];
+              melody.forEach((n,i)=>{setTimeout(()=>sound(n,'piano'),i*420);setTimeout(()=>sound((n+2)%7,'violin'),i*420+180);});
+            };
+            modal.querySelector('#box').onclick=musicBox;
+          }
+          function musicBox(){
+            showModal('A LITTLE MUSIC BOX','<div style="font-size:54px">🎁</div><p>Hay melodías que se quedan con nosotros porque nos recuerdan momentos especiales.</p><p style="color:#f0d59b;font-size:17px">Esta pequeña composición es un regalo para ti.</p><p class="small">Puedes reemplazar este texto por tu dedicatoria personal.</p><button id="replay">VOLVER A ESCUCHAR</button><button id="finish">TERMINAR</button>');
+            modal.querySelector('#replay').onclick=concert;
+            modal.querySelector('#finish').onclick=closeModal;
+          }
+          function interact(){
+            if(panel)return;
+            const o=nearestObject();
+            if(!o){hint.textContent='Acércate un poco más a un instrumento u objeto.';return;}
+            if(o.id==='piano')startChallenge(0);
+            if(o.id==='violin')startChallenge(1);
+            if(o.id==='score')startChallenge(2);
+            if(o.id==='door'){
+              if(completed.every(Boolean))concertIntro();
+              else if(completed[0]&&completed[1]&&completed[2])startChallenge(3);
+              else {
+                showModal('THE GOLDEN DOOR','<p>La puerta todavía está cerrada. Completa primero los tres retos de los instrumentos y la partitura.</p><p>Partitura reunida: '+completed.filter(Boolean).length+' / 4</p><button id="ok">VOLVER</button>');
+                const b=modal.querySelector('#ok');if(b)b.onclick=closeModal;
+              }
+            }
+          }
+          window.addEventListener('keydown',e=>{
+            const k=e.key;
+            if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
+            keys[k]=true;if(k==='e'||k==='E')interact();if(k==='Escape'&&panel)closeModal();
+          });
+          window.addEventListener('keyup',e=>keys[e.key]=false);
+          document.querySelectorAll('[data-dir]').forEach(b=>{
+            const d=b.dataset.dir;
+            b.addEventListener('pointerdown',e=>{e.preventDefault();touch[d]=true;});
+            ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>touch[d]=false));
+          });
+          document.getElementById('interactBtn').onclick=interact;
+          document.getElementById('soundBtn').onclick=()=>{
+            audioOn=!audioOn;document.getElementById('soundBtn').textContent=audioOn?'♫ SONIDO ON':'♫ SONIDO OFF';
+          };
+          progress();
+          function loop(){move();requestAnimationFrame(loop);}
+          loop();draw();
+        })();
+        </script>
+        </body>
+        </html>
+        """
+
+        st.components.v1.html(html_dia22, height=760, scrolling=False)
 
     # =========================
     # BOTÓN COMÚN PARA REGRESAR AL CALENDARIO
