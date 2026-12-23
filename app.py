@@ -13349,6 +13349,26 @@ elif st.session_state.pantalla == "dia":
 
         st.components.v1.html(html_dia22, height=760, scrolling=False)
 
+
+Te amo muchísimo.`;
+          function letterReveal(){stage='letter';show(`<div class="symbol">💌</div><h2>A LETTER FOR TOMORROW</h2><p>Un último recuerdo te estaba esperando...</p><div class="letter" id="letter-paper"></div><button class="btn" id="tomorrow" style="display:none">ONE LAST THING ✦</button>`);
+            const paper=panel.querySelector('#letter-paper');let i=0;const timer=setInterval(()=>{paper.textContent=letterText.slice(0,i+=5);if(i>=letterText.length){clearInterval(timer);panel.querySelector('#tomorrow').style.display='inline-block';}},24);
+            panel.querySelector('#tomorrow').onclick=lastScreen;}
+          function lastScreen(){stage='last';show(`<div class="last-screen"><div class="symbol">🌟</div><h2>AND NOW...</h2><p>Guarda esta última estrella. El resto de la historia continúa mañana.</p><h2 style="font-size:clamp(23px,5vw,37px);margin-top:28px">MAÑANA TE ESPERA<br>LA MEJOR SORPRESA. ✨</h2></div>`);}
+          canvas.addEventListener('click',e=>{if(stage!=='intro'&&stage!=='explore')return;stage='explore';
+            const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+            let index=-1,dist=1e9;points.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<dist){dist=d;index=i;}});
+            if(dist<38&&!found.includes(index)){found.push(index);for(let j=0;j<35;j++)particles.push({x:points[index].x,y:points[index].y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:35});
+              update();memoryCard(index);}
+          });
+          update();draw();intro();
+        })();
+        </script>
+        </body>
+        </html>
+        """
+        st.components.v1.html(html_dia23, height=790, scrolling=False)
+        
     # =========================
     # BOTÓN COMÚN PARA REGRESAR AL CALENDARIO
     # =========================
