@@ -13351,7 +13351,7 @@ elif st.session_state.pantalla == "dia":
 
 
 Te amo muchísimo.`;
-          function letterReveal(){stage='letter';show(`<div class="symbol">💌</div><h2>A LETTER FOR TOMORROW</h2><p>Un último recuerdo te estaba esperando...</p><div class="letter" id="letter-paper"></div><button class="btn" id="tomorrow" style="display:none">ONE LAST THING ✦</button>`);
+          function letterReveal(){stage='letter';show(`<div class="symbol">❤️</div><h2>A LETTER FOR TOMORROW</h2><p>Un último recuerdo te estaba esperando...</p><div class="letter" id="letter-paper"></div><button class="btn" id="tomorrow" style="display:none">ONE LAST THING ✦</button>`);
             const paper=panel.querySelector('#letter-paper');let i=0;const timer=setInterval(()=>{paper.textContent=letterText.slice(0,i+=5);if(i>=letterText.length){clearInterval(timer);panel.querySelector('#tomorrow').style.display='inline-block';}},24);
             panel.querySelector('#tomorrow').onclick=lastScreen;}
           function lastScreen(){stage='last';show(`<div class="last-screen"><div class="symbol">🌟</div><h2>AND NOW...</h2><p>Guarda esta última estrella. El resto de la historia continúa mañana.</p><h2 style="font-size:clamp(23px,5vw,37px);margin-top:28px">MAÑANA TE ESPERA<br>LA MEJOR SORPRESA. ✨</h2></div>`);}
