@@ -12118,7 +12118,7 @@ elif st.session_state.pantalla == "dia":
 
 #______________________________
     elif dia == 21:
-        import streamlit.components.v1 as components
+    import streamlit.components.v1 as components
 
     html_game = r"""<!DOCTYPE html>
 <html lang="es">
@@ -12432,34 +12432,58 @@ elif st.session_state.pantalla == "dia":
     const c = document.createElement("canvas");
     c.width = w * scale; c.height = h * scale;
     const g = c.getContext("2d");
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const ch = grid[y][x];
-        if (ch === "." || !palette[ch]) continue;
-        g.fillStyle = palette[ch];
-        g.fillRect(x * scale, y * scale, scale, scale);
-      }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const ch = grid[y][x];
+      if (ch === "." || !palette[ch]) continue;
+      g.fillStyle = palette[ch]; g.fillRect(x * scale, y * scale, scale, scale);
     }
     return c;
   }
 
-  const foxPalette = { o: "#e87a24", d: "#9e3f10", h: "#ffaa4c", c: "#fff1d6", w: "#ffffff", e: "#191518", n: "#2b1b14" };
+  // Zorrito rediseñado: silueta más grande, cola voluminosa, hocico y patas visibles.
+  // Cada pose se dibuja en una resolución interna alta para conservar los detalles.
+  function makeFoxFrame(pose = "idle", phase = 0) {
+    const c = document.createElement("canvas"); c.width = 112; c.height = 88;
+    const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+    const pixel = (x,y,w,h,color) => { g.fillStyle=color; g.fillRect(x,y,w,h); };
+    const poly = (pts,color) => { g.fillStyle=color; g.beginPath(); g.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]); g.closePath(); g.fill(); };
+    const bob = pose === "jump" ? -3 : (pose === "fall" ? 2 : 0);
+    g.save(); g.translate(0,bob);
+    // Cola grande y esponjosa, detrás del cuerpo.
+    poly([[58,48],[70,35],[84,32],[99,39],[105,51],[99,65],[84,70],[69,62],[59,59]],"#b94f19");
+    poly([[76,38],[88,36],[99,43],[103,52],[96,62],[86,64],[92,54],[86,47]],"#f7ead1");
+    poly([[57,48],[72,39],[84,43],[90,54],[83,64],[67,62],[57,57]],"#e87825");
+    // Orejas y cabeza.
+    poly([[22,31],[25,8],[41,23],[47,31]],"#a94316");
+    poly([[27,25],[29,15],[38,25]],"#f5b18a");
+    poly([[48,29],[62,7],[68,34],[60,42]],"#a94316");
+    poly([[54,28],[62,16],[64,31]],"#f5b18a");
+    g.fillStyle="#e87825"; g.beginPath(); g.ellipse(44,38,27,23,0,0,Math.PI*2); g.fill();
+    // Mejillas y pecho crema.
+    g.fillStyle="#fff0d7"; g.beginPath(); g.ellipse(48,49,20,13,0,0,Math.PI*2); g.fill();
+    g.fillStyle="#fff5e5"; g.beginPath(); g.ellipse(43,67,13,15,0,0,Math.PI*2); g.fill();
+    // Ojos, cejas y hocico.
+    pixel(29,34,5,8,"#241811"); pixel(52,34,5,8,"#241811");
+    pixel(30,35,2,2,"#ffffff"); pixel(53,35,2,2,"#ffffff");
+    poly([[35,44],[45,43],[53,47],[49,54],[39,54],[32,49]],"#fff8eb");
+    pixel(43,44,6,4,"#342019"); pixel(46,46,3,2,"#17110e");
+    // Patas animadas.
+    let legA=0,legB=0;
+    if(pose==="run" || pose==="walk"){legA=Math.sin(phase)*7;legB=-legA;}
+    if(pose==="jump"){legA=-5;legB=5;}
+    if(pose==="fall"){legA=4;legB=4;}
+    g.save(); g.translate(0,legA); poly([[29,66],[41,66],[40,81],[30,82]],"#b94f19"); pixel(28,78,14,5,"#3b241a"); g.restore();
+    g.save(); g.translate(0,legB); poly([[49,66],[61,65],[64,80],[53,82]],"#c85b1d"); pixel(51,78,15,5,"#3b241a"); g.restore();
+    // Brillo y mechones.
+    pixel(20,43,3,5,"#f6a34e"); pixel(66,48,3,5,"#f6a34e");
+    g.restore(); return c;
+  }
   const foxFrames = {
-    idle: makePixelSprite([
-      "..o..........o..", ".oho........oho.", ".oodoooooooooo..", ".oooooooooooooo.",
-      ".oooeoooooeoooo.", ".ooooooooooocco.", "..ooccccccccno..", "...ooooooooo....",
-      "..oddooooooddo..", ".oo..ooooo..oo..", ".....oo.oo...ww.", "....dd...dd..woo", "............oooo",
-    ], foxPalette, 4),
-    walk: makePixelSprite([
-      "..o..........o..", ".oho........oho.", ".oodoooooooooo..", ".oooooooooooooo.",
-      ".oooeoooooeoooo.", ".ooooooooooocco.", "..ooccccccccno..", "...ooooooooo....",
-      "..oddooooooddo..", ".oo..ooooo..oo..", "....oo...oo..ww.", "...dd.....dd.woo", "............oooo",
-    ], foxPalette, 4),
-    jump: makePixelSprite([
-      "..o..........o..", ".oho........oho.", ".oodoooooooooo..", ".oooooooooooooo.",
-      ".oooeoooooeoooo.", ".ooooooooooocco.", "..ooccccccccno..", "...ooooooooo....",
-      "..oddooooooddo..", ".oo..ooooo..oo..", "....oo...oo..ww.", ".............woo", "............oooo",
-    ], foxPalette, 4),
+    idle: makeFoxFrame("idle",0),
+    walk: [makeFoxFrame("walk",0),makeFoxFrame("walk",1.6)],
+    run: [makeFoxFrame("run",0),makeFoxFrame("run",2.2)],
+    jump: makeFoxFrame("jump",0),
+    fall: makeFoxFrame("fall",0)
   };
 
   const owlSprite = makePixelSprite([
@@ -12534,7 +12558,7 @@ elif st.session_state.pantalla == "dia":
     collected: new Set(), particles: [],
     fireflies: Array.from({ length: 48 }, () => ({ x: Math.random() * 3600, y: 80 + Math.random() * 480, r: 1.5 + Math.random() * 2.5, phase: Math.random() * Math.PI * 2, spd: 0.4 + Math.random() * 0.6 })),
     leaves: Array.from({ length: 34 }, () => ({ x: Math.random() * 3600, y: Math.random() * 720, vx: -18 - Math.random() * 22, vy: 20 + Math.random() * 24, phase: Math.random() * 6 })),
-    player: { x: 110, y: 460, w: 40, h: 46, vx: 0, vy: 0, facing: 1, onGround: false, coyote: 0, jumpBuffer: 0, invuln: 0, stepTimer: 0 },
+    player: { x: 110, y: 460, w: 48, h: 58, vx: 0, vy: 0, facing: 1, onGround: false, riding: null, coyote: 0, jumpBuffer: 0, invuln: 0, stepTimer: 0 },
     enemies: [], moving: [],
   };
 
@@ -12545,11 +12569,11 @@ elif st.session_state.pantalla == "dia":
     state.checkpointActive = false; state.doorUnlocked = false; state.collected = new Set(); state.particles = [];
     state.moving = lvl.moving.map(m => ({ ...m, baseX: m.x, baseY: m.y }));
     state.enemies = lvl.enemies.map(e => ({ ...e, dir: 1, phase: Math.random() * 6 }));
-    state.player.x = lvl.spawn.x; state.player.y = lvl.spawn.y; state.player.vx = 0; state.player.vy = 0; state.player.invuln = 0;
+    state.player.x = lvl.spawn.x; state.player.y = lvl.spawn.y; state.player.vx = 0; state.player.vy = 0; state.player.onGround = false; state.player.riding = null; state.player.invuln = 0;
     state.camX = 0;
     updateHud();
   }
-  function setMode(m) { state.mode = m; Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === m)); }
+  function setMode(m) { const screenKey = m === "paused" ? "pause" : m; state.mode = m; Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === screenKey)); }
   function updateHud() {
     const lvl = LEVELS[state.levelIdx];
     hudLevel.textContent = lvl.name;
@@ -12574,6 +12598,8 @@ elif st.session_state.pantalla == "dia":
     if (e.key === "Shift") keys.run = false;
     if (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") { keys.jump = false; if (state.player.vy < -180) state.player.vy *= 0.55; }
   });
+  window.addEventListener("blur", () => { keys.left = keys.right = keys.run = keys.jump = false; });
+
   document.querySelectorAll(".t-btn").forEach(btn => {
     const k = btn.dataset.key;
     const down = (ev) => { ev.preventDefault(); AudioEngine.ensure(); btn.classList.add("pressed"); if (k === "jump" && !keys.jump) state.player.jumpBuffer = 0.14; keys[k] = true; };
@@ -12590,7 +12616,7 @@ elif st.session_state.pantalla == "dia":
     const lvl = LEVELS[state.levelIdx];
     state.lives = 3; state.player.x = state.checkpointActive ? lvl.checkpoint.x : lvl.spawn.x;
     state.player.y = state.checkpointActive ? lvl.checkpoint.y : lvl.spawn.y;
-    state.player.vx = 0; state.player.vy = 0; updateHud(); setMode("playing");
+    state.player.vx = 0; state.player.vy = 0; state.player.onGround = false; state.player.riding = null; updateHud(); setMode("playing");
   };
   document.getElementById("btn-calendar").onclick = () => {
     if (window.parent && window.parent !== window) window.parent.postMessage({ type: "LOST_FOREST_RETURN_CALENDAR" }, "*");
@@ -12639,22 +12665,47 @@ elif st.session_state.pantalla == "dia":
       p.vx = Math.abs(p.vx) <= friction * dt ? 0 : p.vx - Math.sign(p.vx) * friction * dt;
     }
 
-    p.coyote = p.onGround ? 0.11 : Math.max(0, p.coyote - dt);
+    // Si estaba sobre una plataforma móvil, viaja con ella antes de calcular el salto.
+    if (p.riding) { p.x += p.riding.dx || 0; p.y += p.riding.dy || 0; }
+    const prevX = p.x, prevY = p.y, wasGrounded = p.onGround;
+    p.coyote = p.onGround ? 0.12 : Math.max(0, p.coyote - dt);
     p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
-    if (p.jumpBuffer > 0 && p.coyote > 0) { p.vy = -590; p.onGround = false; p.coyote = 0; p.jumpBuffer = 0; AudioEngine.jump(); spawnBurst(p.x + p.w / 2, p.y + p.h, "#a9f5d0", 8); }
-    p.vy = Math.min(820, p.vy + 1460 * dt);
-
-    p.x = Math.max(0, Math.min(lvl.width - p.w, p.x + p.vx * dt));
+    if (p.jumpBuffer > 0 && p.coyote > 0) {
+      p.vy = -625; p.onGround = false; p.riding = null; p.coyote = 0; p.jumpBuffer = 0;
+      AudioEngine.jump(); spawnBurst(p.x + p.w / 2, p.y + p.h, "#a9f5d0", 8);
+    }
+    p.vy = Math.min(760, p.vy + 1320 * dt);
     const solids = [...lvl.platforms, ...state.moving];
-    for (const s of solids) if (rectsOverlap(p, s)) { p.x = p.vx > 0 ? s.x - p.w : s.x + s.w; p.vx = 0; }
 
-    const wasGrounded = p.onGround; p.onGround = false; p.y += p.vy * dt;
-    for (const s of solids) if (rectsOverlap(p, s)) {
-      if (p.vy > 0) { p.y = s.y - p.h; if (!wasGrounded && p.vy > 220) AudioEngine.land(); p.vy = 0; p.onGround = true; if (s.dx) p.x += s.dx; }
-      else if (p.vy < 0) { p.y = s.y + s.h; p.vy = 0; }
+    // Colisión horizontal separada: evita que una esquina lateral lo teletransporte.
+    const nextX = Math.max(0, Math.min(lvl.width - p.w, p.x + p.vx * dt));
+    p.x = nextX;
+    for (const s of solids) {
+      if (p.y + p.h <= s.y + 3 || p.y >= s.y + s.h - 2) continue;
+      if (rectsOverlap(p, s)) {
+        if (p.vx > 0 && prevX + p.w <= s.x + 3) p.x = s.x - p.w;
+        else if (p.vx < 0 && prevX >= s.x + s.w - 3) p.x = s.x + s.w;
+        else continue;
+        p.vx = 0;
+      }
     }
 
-    if (p.y > H + 120) { damagePlayer(); p.x = state.checkpointActive ? lvl.checkpoint.x : lvl.spawn.x; p.y = lvl.spawn.y - 40; p.vy = 0; }
+    // Colisión vertical por cruce de superficies: no atraviesa plataformas finas.
+    const nextY = p.y + p.vy * dt;
+    p.y = nextY; p.onGround = false; p.riding = null;
+    for (const s of solids) {
+      const horizontal = p.x + p.w > s.x + 3 && p.x < s.x + s.w - 3;
+      if (!horizontal) continue;
+      const prevBottom = prevY + p.h, nextBottom = nextY + p.h;
+      if (p.vy >= 0 && prevBottom <= s.y + 5 && nextBottom >= s.y) {
+        p.y = s.y - p.h; p.vy = 0; p.onGround = true; p.riding = s;
+        if (!wasGrounded && nextBottom - prevBottom > 5) AudioEngine.land();
+      } else if (p.vy < 0 && prevY >= s.y + s.h - 3 && nextY <= s.y + s.h) {
+        p.y = s.y + s.h; p.vy = 0;
+      }
+    }
+
+    if (p.y > H + 120) { damagePlayer(); p.x = state.checkpointActive ? lvl.checkpoint.x : lvl.spawn.x; p.y = state.checkpointActive ? lvl.checkpoint.y - p.h : lvl.spawn.y; p.vx = 0; p.vy = 0; p.riding = null; p.onGround = false; }
     if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
     if (p.onGround && Math.abs(p.vx) > 45) { p.stepTimer -= dt * (keys.run ? 1.55 : 1); if (p.stepTimer <= 0) { AudioEngine.step(); p.stepTimer = 0.28; } }
     if (Math.hypot(p.x - lvl.checkpoint.x, p.y - lvl.checkpoint.y) < 68 && !state.checkpointActive) { state.checkpointActive = true; spawnBurst(lvl.checkpoint.x, lvl.checkpoint.y, "#7ef2c2", 16); }
@@ -12752,10 +12803,14 @@ elif st.session_state.pantalla == "dia":
 
     const p = state.player;
     ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(p.x + p.w / 2, p.y + p.h + 2, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
-    const frame = !p.onGround ? foxFrames.jump : (Math.abs(p.vx) > 25 && Math.floor(state.time * 10) % 2 ? foxFrames.walk : foxFrames.idle);
+    let frame;
+    if (!p.onGround) frame = p.vy < 0 ? foxFrames.jump : foxFrames.fall;
+    else if (Math.abs(p.vx) > 250) frame = foxFrames.run[Math.floor(state.time * 12) % 2];
+    else if (Math.abs(p.vx) > 35) frame = foxFrames.walk[Math.floor(state.time * 8) % 2];
+    else frame = foxFrames.idle;
     if (!(p.invuln > 0 && Math.floor(state.time * 18) % 2 === 0)) {
       ctx.save(); ctx.translate(p.x + p.w / 2, p.y + p.h / 2); ctx.scale(p.facing, 1);
-      ctx.drawImage(frame, -frame.width / 2, -frame.height / 2); ctx.restore();
+      ctx.drawImage(frame, -frame.width * 0.43, -frame.height * 0.49, 78, 72); ctx.restore();
     }
 
     if (state.levelIdx === LEVELS.length - 1 || state.mode === "victory") {
