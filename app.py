@@ -13350,12 +13350,12 @@ elif st.session_state.pantalla == "dia":
         st.components.v1.html(html_dia22, height=760, scrolling=False)
 
 
-    # =========================
+#--------
     
 # =========================
 # DÍA 23 - THE THINGS I WANT YOU TO REMEMBER
 # =========================
-    elif dia == 23:
+elif dia == 23:
     import streamlit as st
     import streamlit.components.v1 as components
 
@@ -13639,6 +13639,7 @@ elif st.session_state.pantalla == "dia":
     html_dia23 = html_dia23.replace("PHOTO_DATA", foto_base64)
 
     components.html(html_dia23, height=790, scrolling=True)
+
 
 
 
