@@ -13597,7 +13597,7 @@ elif st.session_state.pantalla == "dia":
                     hay algo que quiero que sepas.
                   </p>
                   <div class="divider"></div>
-                  <p class="gold">Escribí algo para ti.</p>
+                  <p class="gold">Cada momento contigo es valioso y especial. Lo mejor que me pudo pasar, fuiste tú.</p>
                   <button class="btn" onclick="openLetter()">LEER TU CARTA</button>
                 </div>`;
             }
@@ -13607,10 +13607,10 @@ elif st.session_state.pantalla == "dia":
                 <div class="scene">
                   <div class="eyebrow">UNA CARTA SOLO PARA TI</div>
                   <div style="font-size:55px;margin:20px">💌</div>
-                  <h1>ANTES DE QUE TE VAYAS...</h1>
+                  <h1>ANTES DE QUE LA VEAS...</h1>
                   <p class="sub">
-                    Hay algo más que<br>
-                    no quería dejar sin decir.
+                    Esto es solo el inicio de la gran aventura que nos espera en el futuro, una aventura que </b>
+                    agradezco que sea contigo. Ya que, cada aventura contigo es el mejor regaldo que puedo tener.
                   </p>
                   <button class="btn" onclick="revealLetter()">ABRIR LA CARTA</button>
                 </div>`;
@@ -13622,7 +13622,14 @@ elif st.session_state.pantalla == "dia":
                   <div class="eyebrow">UNAS PALABRAS DE MI PARTE</div>
                   <h1>PARA TI ♡</h1>
                   <div class="letter" id="letter">
-                    AQUÍ SE CONSERVA TU CARTA ORIGINAL.
+                    
+Este recorrido contigo ha sido tan especial. Soy muy afortunada por tenerte en mi vida. Sé que no todo ha sido pura felicidad, pero incluso en los momentos más difíciles, te elijo a ti y te amo con toda mi alma.
+
+Tú eres esa persona que me complementa perfectamente, eres mi felicidad y la motivación que necesito en mi vida.
+
+Prometo nunca dejar de elegirte y amarte con todo mi corazón. Recuerda siempre que eres increíble y maravilloso, la mejor persona que pude conocer y la persona de la que me enamoré y de la que me enamoro profundamente todos los días.
+
+Te amo muchísimo.
                   </div>
                   <div class="divider"></div>
                   <button class="btn" onclick="ending()">FINALIZAR ✦</button>
