@@ -13351,207 +13351,295 @@ elif st.session_state.pantalla == "dia":
 
 
     # =========================
-    # DÍA 23 - THE CONSTELLATION OF US
-    # =========================
-    elif dia == 23:
+    
+# =========================
+# DÍA 23 - THE THINGS I WANT YOU TO REMEMBER
+# =========================
+elif dia == 23:
+    import streamlit as st
+    import streamlit.components.v1 as components
 
-        st.markdown("""
-        <h2 style="text-align:center;color:#E8D5AE;font-family:Georgia,serif;letter-spacing:3px;">
-            ✦ THE CONSTELLATION OF US ✦
-        </h2>
-        <p style="text-align:center;color:#D8C49A;line-height:1.7;">
-            Some moments deserve to shine forever...
-        </p>
-        """, unsafe_allow_html=True)
+    st.markdown("""
+    <style>
+    .day23-title {
+        text-align:center;
+        color:#d8b47a;
+        letter-spacing:5px;
+        font-size:25px;
+    }
+    </style>
+    <div class="day23-title">✦ THE THINGS I WANT YOU TO REMEMBER ✦</div>
+    """, unsafe_allow_html=True)
 
-        html_dia23 = r"""
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
-        *{box-sizing:border-box}
-        body{margin:0;background:transparent;color:#f7edda;font-family:Georgia,serif}
-        #constellation{max-width:1000px;margin:auto;overflow:hidden;border:1px solid #b99a67;
-          border-radius:18px;background:linear-gradient(180deg,#090f25,#121b38 58%,#18243a);
-          box-shadow:0 18px 55px #0008}
-        .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
-          padding:13px 17px;background:linear-gradient(120deg,#17243e,#263653);border-bottom:1px solid #8f794f}
-        .brand{color:#f3d99e;letter-spacing:2px;font-size:clamp(14px,2.5vw,20px)}
-        .counter{font-size:12px;color:#d4c5a8}
-        #sky{position:relative}
-        canvas{display:block;width:100%;height:auto;cursor:crosshair}
-        .hint{padding:12px;text-align:center;background:#17243a;color:#e3d5b8;font-size:13px;
-          border-top:1px solid #6e654f;line-height:1.5}
-        .hint b{color:#f4d58e}
-        #veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
-          padding:14px;background:#050918c9;z-index:4}
-        .panel{width:min(600px,100%);max-height:94%;overflow:auto;text-align:center;padding:22px 20px;
-          border:1px solid #d7bd80;border-radius:18px;
-          background:radial-gradient(circle at 50% 0%,#405274,#202d49 52%,#111b31);
-          box-shadow:0 15px 55px #000b}
-        .panel h2{margin:4px 0 12px;color:#f4d99f;letter-spacing:2px;font-size:clamp(19px,4vw,27px)}
-        .panel p{color:#e8dfce;line-height:1.65;font-size:14px}
-        .symbol{font-size:52px;margin:8px 0;filter:drop-shadow(0 0 14px #f4d58e)}
-        .btn{border:1px solid #e1c47f;border-radius:10px;padding:11px 17px;margin:5px;
-          color:#172039;background:linear-gradient(135deg,#f5dfa8,#c49b55);
-          font-family:Georgia,serif;font-weight:bold;cursor:pointer}
-        .btn.alt{color:#f3e7ce;background:#273653}
-        .btn:disabled{opacity:.35;cursor:not-allowed}
-        .star-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:17px 0}
-        .star-slot{padding:11px 3px;border:1px solid #82734f;border-radius:10px;background:#18243c;
-          color:#d9cba9;font-size:11px}
-        .star-slot span{display:block;font-size:25px;margin-bottom:5px}
-        .star-slot.done{background:#4a4260;border-color:#f1d48e;box-shadow:0 0 15px #f4d58e55}
-        .order-list{display:grid;gap:8px;margin:16px auto;max-width:430px}
-        .order-item{padding:12px;border:1px solid #9e8a60;border-radius:10px;background:#273653;
-          color:#f3e6c9;cursor:pointer;text-align:left}
-        .order-item:disabled{opacity:.35;cursor:default}
-        .order-item span{float:right;color:#f4d58e}
-        .letter{background:linear-gradient(135deg,#f4e6c6,#d8bd8e);color:#382b20;
-          border-radius:5px;padding:23px 21px;text-align:left;box-shadow:0 8px 28px #0007;
-          font-family:Georgia,serif;line-height:1.8;white-space:pre-line}
-        .letter strong{color:#6e432f}
-        .last-screen{padding:32px 12px}
-        .last-screen h2{font-size:clamp(22px,5vw,36px);line-height:1.5;color:#f7dda0;
-          text-shadow:0 0 22px #e8c56b99}
-        @media(max-width:560px){.star-grid{grid-template-columns:repeat(3,1fr)}.panel{padding:16px 12px}}
-        </style>
-        </head>
-        <body>
-        <div id="constellation">
-          <div class="bar">
-            <div class="brand">✦ THE CONSTELLATION OF US</div>
-            <div class="counter" id="counter">STARS FOUND · 0 / 5</div>
-          </div>
-          <div id="sky">
-            <canvas id="stars" width="1000" height="590"></canvas>
-            <div id="veil"><div class="panel" id="panel"></div></div>
-          </div>
-          <div class="hint" id="hint">Explora el observatorio y encuentra las <b>cinco estrellas escondidas</b>. Haz clic sobre los destellos.</div>
+    # La fotografía debe estar en la carpeta del proyecto.
+    # Si utilizas otra ruta, modifica esta variable.
+    import os
+    import base64
+
+    foto_path = "foto_23.jpg"
+
+    foto_base64 = ""
+    if os.path.exists(foto_path):
+        with open(foto_path, "rb") as f:
+            foto_base64 = base64.b64encode(f.read()).decode()
+
+    html_dia23 = r'''
+    <div id="experience">
+      <style>
+        * { box-sizing:border-box; }
+        #experience {
+          background:linear-gradient(145deg,#100b12,#24121b,#100b12);
+          color:#f5e9dc;
+          min-height:740px;
+          padding:30px 15px;
+          text-align:center;
+          font-family:Georgia,serif;
+          border-radius:18px;
+          overflow:hidden;
+        }
+        .eyebrow {
+          color:#c69a6c;
+          letter-spacing:4px;
+          font:10px Arial;
+        }
+        h1 {
+          color:#e9c99d;
+          font-weight:normal;
+          letter-spacing:3px;
+          font-size:27px;
+          line-height:1.5;
+        }
+        .sub {
+          color:#c9b8b1;
+          font-style:italic;
+          line-height:1.8;
+          font-size:15px;
+        }
+        .gold { color:#d8b47a; }
+        .btn {
+          background:#8b3949;
+          color:#fff3e8;
+          border:1px solid #c28c78;
+          padding:13px 25px;
+          border-radius:3px;
+          letter-spacing:2px;
+          cursor:pointer;
+          margin:12px;
+          font:11px Arial;
+          transition:.3s;
+        }
+        .btn:hover {
+          background:#b65c69;
+          transform:translateY(-3px);
+        }
+        .scene {
+          animation:appear 1s ease;
+          padding:25px 5px;
+        }
+        @keyframes appear {
+          from {opacity:0;transform:translateY(15px);}
+          to {opacity:1;transform:translateY(0);}
+        }
+        .box-memory {
+          font-size:90px;
+          margin:35px auto 15px;
+          cursor:pointer;
+          transition:.5s;
+          filter:drop-shadow(0 0 20px #a65c6a);
+        }
+        .box-memory:hover {transform:scale(1.1) rotate(-5deg);}
+        .photo-frame {
+          background:#e6d5bc;
+          padding:12px 12px 35px;
+          max-width:310px;
+          margin:25px auto;
+          transform:rotate(-2deg);
+          box-shadow:0 15px 45px #0009;
+          animation:appear 1.5s;
+        }
+        .photo-frame img {
+          width:100%;
+          display:block;
+          max-height:350px;
+          object-fit:cover;
+        }
+        .photo-caption {
+          color:#614c42;
+          font-size:13px;
+          margin-top:12px;
+          font-style:italic;
+        }
+        .letter {
+          max-width:550px;
+          margin:25px auto;
+          background:#eee0c9;
+          color:#49352e;
+          padding:28px 23px;
+          text-align:left;
+          line-height:1.9;
+          box-shadow:0 10px 40px #0008;
+          animation:appear 1.5s;
+          white-space:pre-wrap;
+          font-size:15px;
+        }
+        .divider {
+          width:65px;
+          height:1px;
+          background:#b58b65;
+          margin:25px auto;
+        }
+        .note {
+          border:1px solid #76505a;
+          padding:18px;
+          margin:15px auto;
+          max-width:370px;
+          color:#e8cdbb;
+          background:#ffffff08;
+          font-style:italic;
+        }
+        .hidden {display:none;}
+        .stars {
+          color:#d8b47a;
+          letter-spacing:10px;
+          font-size:20px;
+        }
+      </style>
+
+      <div id="content">
+        <div class="scene">
+          <div class="eyebrow">DECEMBER 23 · A LITTLE SOMETHING FOR YOU</div>
+          <div style="font-size:48px;margin:35px">✦</div>
+          <h1>THE THINGS<br>I WANT YOU TO REMEMBER</h1>
+          <div class="divider"></div>
+          <p class="sub">
+            There are moments we don't want to leave behind.<br>
+            Words we don't always get to say.<br>
+            And memories worth keeping a little longer.
+          </p>
+          <br>
+          <button class="btn" onclick="start()">LET'S BEGIN</button>
         </div>
-        <script>
-        (() => {
-          const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
-          const veil=document.getElementById('veil'),panel=document.getElementById('panel');
-          const hint=document.getElementById('hint'),counter=document.getElementById('counter');
-          const W=1000,H=590;
-          const memories=[
-            {name:'THE BEGINNING',icon:'🌙',story:'Every beautiful story has a beginning. This is the star that represents the moment our paths crossed.'},
-            {name:'LITTLE MOMENTS',icon:'✨',story:'The small moments matter, too: the conversations, the laughs and all those simple things that became special.'},
-            {name:'ADVENTURES',icon:'🧭',story:'Every place, every new experience and every adventure becomes brighter when it is shared.'},
-            {name:'THE DETAILS',icon:'💌',story:'The thoughtful gestures, the little details and the things that make our story uniquely ours.'},
-            {name:'THE FUTURE',icon:'🌠',story:'A star for everything still waiting for us: new memories, new dreams and all the tomorrows yet to come.'}
-          ];
-          const points=[
-            {x:165,y:145},{x:385,y:95},{x:610,y:175},{x:800,y:105},{x:520,y:365}
-          ];
-          let found=[],placed=[],stage='intro',time=0,particles=[];
-          const bgStars=Array.from({length:150},()=>({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.7,p:Math.random()*6.28}));
-          function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-          function draw(){
-            time+=.016;ctx.clearRect(0,0,W,H);
-            const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#090f25');g.addColorStop(.6,'#17233e');g.addColorStop(1,'#26334a');
-            ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-            // Nebulosas suaves.
-            for(let i=0;i<5;i++){const x=130+i*190;const glow=ctx.createRadialGradient(x,210,5,x,210,180);
-              glow.addColorStop(0,'rgba(117,119,177,.13)');glow.addColorStop(1,'rgba(117,119,177,0)');
-              ctx.fillStyle=glow;ctx.fillRect(x-180,30,360,360);}
-            bgStars.forEach(s=>{ctx.globalAlpha=.35+.55*(.5+.5*Math.sin(time*1.8+s.p));ctx.fillStyle='#fff1c9';
-              ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
-            // Observatorio y telescopio.
-            ctx.fillStyle='#111b30';ctx.beginPath();ctx.ellipse(500,570,430,75,0,Math.PI,Math.PI*2);ctx.fill();
-            ctx.strokeStyle='#9d8c69';ctx.lineWidth=3;ctx.beginPath();ctx.arc(500,565,390,Math.PI,Math.PI*2);ctx.stroke();
-            ctx.fillStyle='#c6a86d';ctx.font='17px Georgia';ctx.textAlign='center';ctx.fillText('OBSERVATORY OF MEMORIES',500,548);
-            // Constelación tenue de fondo.
-            ctx.strokeStyle='rgba(227,202,145,.18)';ctx.lineWidth=2;ctx.beginPath();
-            [[165,145],[385,95],[610,175],[800,105],[520,365]].forEach((p,i)=>{if(i===0)ctx.moveTo(...p);else ctx.lineTo(...p)});ctx.stroke();
-            // Luna.
-            ctx.save();ctx.shadowColor='#f6dca1';ctx.shadowBlur=35;ctx.fillStyle='#f5e5bd';ctx.beginPath();ctx.arc(850,250,55,0,Math.PI*2);ctx.fill();
-            ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(875,225,52,0,Math.PI*2);ctx.fill();ctx.restore();
-            // Estrellas coleccionables.
-            points.forEach((p,i)=>{const got=found.includes(i),pulse=1+Math.sin(time*3+i)*.13;
-              ctx.save();ctx.translate(p.x,p.y);ctx.scale(pulse,pulse);ctx.shadowColor=got?'#ffe9a4':'#d8c5ff';ctx.shadowBlur=got?28:18;
-              ctx.fillStyle=got?'#ffe6a0':'#c9c5f4';ctx.beginPath();
-              for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2===0?got?19:15:got?8:6;
-                const x=Math.cos(a)*r,y=Math.sin(a)*r;k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
-              ctx.closePath();ctx.fill();ctx.restore();
-              if(!got){ctx.fillStyle='#e8ddc6';ctx.font='12px Georgia';ctx.textAlign='center';ctx.fillText('✧',p.x,p.y+31);}
-            });
-            // Personaje observador.
-            ctx.fillStyle='#d88948';ctx.beginPath();ctx.ellipse(500,465,24,29,0,0,Math.PI*2);ctx.fill();
-            ctx.fillStyle='#f4dfc5';ctx.beginPath();ctx.arc(500,435,22,0,Math.PI*2);ctx.fill();
-            ctx.fillStyle='#d88948';ctx.beginPath();ctx.moveTo(480,425);ctx.lineTo(482,397);ctx.lineTo(496,416);ctx.lineTo(500,397);ctx.lineTo(519,425);ctx.fill();
-            ctx.fillStyle='#30263a';ctx.beginPath();ctx.arc(493,435,2.5,0,Math.PI*2);ctx.arc(507,435,2.5,0,Math.PI*2);ctx.fill();
-            // Destellos animados.
-            particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;
-              ctx.globalAlpha=p.life/35;ctx.fillStyle='#ffe7a0';ctx.fillRect(p.x,p.y,3,3);});ctx.globalAlpha=1;
-            requestAnimationFrame(draw);
-          }
-          function show(html){panel.innerHTML=html;veil.style.display='flex';}
-          function close(){veil.style.display='none';}
-          function update(){counter.textContent='STARS FOUND · '+found.length+' / 5';
-            hint.innerHTML=found.length<5?'Encuentra las <b>cinco estrellas escondidas</b> y descubre los recuerdos que guardan.':'¡Las cinco estrellas están contigo! La constelación ya puede formarse.';}
-          function intro(){show(`<div class="symbol">🌌</div><h2>THE CONSTELLATION OF US</h2>
-            <p>Some moments deserve to shine forever...</p>
-            <p>Esta noche, el observatorio guarda cinco estrellas. Cada una representa una parte de una historia muy especial.</p>
-            <button class="btn" id="begin">BEGIN THE ADVENTURE ✦</button>`);panel.querySelector('#begin').onclick=close;}
-          function memoryCard(i){const m=memories[i];show(`<div class="symbol">${m.icon}</div><h2>${m.name}</h2><p>${m.story}</p>
-            <p style="color:#f4d58e">STAR ${i+1} OF 5</p><button class="btn" id="keep">KEEP THIS STAR</button>`);
-            panel.querySelector('#keep').onclick=()=>{close();update();if(found.length===5)constellationIntro();};}
-          function constellationIntro(){stage='constellation';show(`<div class="symbol">✨</div><h2>THE CELESTIAL MAP</h2>
-            <p>Has encontrado las cinco estrellas. Ahora colócalas en el mapa para unir todos estos momentos en una sola constelación.</p>
-            <div class="star-grid">${memories.map((m,i)=>`<div class="star-slot done"><span>${m.icon}</span>${m.name}</div>`).join('')}</div>
-            <button class="btn" id="map">BUILD OUR CONSTELLATION</button>`);
-            panel.querySelector('#map').onclick=mapGame;}
-          function mapGame(){show(`<h2>CONNECT THE STARS</h2><p>Selecciona las estrellas en orden para trazar nuestra constelación.</p>
-            <div class="star-grid">${memories.map((m,i)=>`<button class="star-slot done" data-star="${i}"><span>${m.icon}</span>${i+1}</button>`).join('')}</div>
-            <p id="map-progress">0 / 5 stars connected</p><button class="btn" id="finish-map" disabled>COMPLETE CONSTELLATION</button>`);
-            let order=[];panel.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{let n=+b.dataset.star;if(order.includes(n))return;
-              if(n!==order.length){panel.querySelector('#map-progress').textContent='Sigue el orden de los recuerdos: '+(order.length+1)+' / 5';return;}
-              order.push(n);b.style.background='#806b9d';b.style.boxShadow='0 0 16px #f4d58e';panel.querySelector('#map-progress').textContent=order.length+' / 5 stars connected';
-              if(order.length===5)panel.querySelector('#finish-map').disabled=false;});
-            panel.querySelector('#finish-map').onclick=()=>{stage='key';show(`<div class="symbol">🗝️</div><h2>THE GOLDEN KEY</h2><p>¡Lo lograste! Las cinco estrellas se han unido y han revelado una llave dorada.</p><p>Algunas cosas merecen ser guardadas para siempre...</p><button class="btn" id="unlock">UNLOCK THE TIME CAPSULE</button>`);panel.querySelector('#unlock').onclick=capsuleIntro;};}
-          function capsuleIntro(){stage='capsule';show(`<div class="symbol">🎁</div><h2>THE TIME CAPSULE</h2><p>Dentro hay cinco pequeños símbolos. Para abrir el recuerdo final, tendrás que ordenarlos desde el comienzo de la historia hasta lo que todavía está por venir.</p><button class="btn" id="open-capsule">OPEN THE CAPSULE</button>`);panel.querySelector('#open-capsule').onclick=orderGame;}
-          function orderGame(){const items=[{id:2,icon:'🧭',name:'Adventures'},{id:4,icon:'🌠',name:'The Future'},{id:0,icon:'🌙',name:'The Beginning'},{id:3,icon:'💌',name:'The Details'},{id:1,icon:'✨',name:'Little Moments'}];
-            let chosen=[];show(`<h2>PUT OUR MEMORIES IN ORDER</h2><p>Selecciona cada recuerdo en el orden correcto, desde el primero hasta el que aún está por venir.</p>
-              <div class="order-list" id="choices">${items.map(x=>`<button class="order-item" data-id="${x.id}">${x.icon} &nbsp; ${x.name}<span>＋</span></button>`).join('')}</div>
-              <p id="order-status">MEMORIES PLACED · 0 / 5</p><button class="btn" id="check-order" disabled>CHECK THE ORDER</button>`);
-            panel.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{let id=+b.dataset.id;if(chosen.includes(id))return;
-              chosen.push(id);b.disabled=true;b.querySelector('span').textContent='✓';panel.querySelector('#order-status').textContent='MEMORIES PLACED · '+chosen.length+' / 5';
-              panel.querySelector('#check-order').disabled=chosen.length!==5;});
-            panel.querySelector('#check-order').onclick=()=>{if(chosen.join(',')==='0,1,2,3,4'){
-                show(`<div class="symbol">🔓</div><h2>CAPSULE UNLOCKED</h2><p>Has ordenado cada recuerdo. La cápsula se abre y dentro hay algo que ninguna estrella podría guardar por sí sola...</p><button class="btn" id="letter">READ THE LETTER</button>`);
-                panel.querySelector('#letter').onclick=letterReveal;
-              }else{chosen=[];orderGame();}};
-          }
-          const letterText=`LO LOGRASTE, MI AMOR. ❤️
+      </div>
 
-Este recorrido contigo ha sido tan especial. Soy muy afortunada por tenerte en mi vida. Sé que no todo ha sido pura felicidad, pero incluso en los momentos más difíciles, te elijo a ti y te amo con toda mi alma.
+      <script>
+        let step = 0;
 
-Tú eres esa persona que me complementa perfectamente, eres mi felicidad y la motivación que necesito en mi vida.
+        // La fotografía se inserta desde Python.
+        const photo = "data:image/jpeg;base64,PHOTO_DATA";
 
-Prometo nunca dejar de elegirte y amarte con todo mi corazón. Recuerda siempre que eres increíble y maravilloso, la mejor persona que pude conocer y la persona de la que me enamoré y de la que me enamoro profundamente todos los días.
+        function start() {
+          document.getElementById('content').innerHTML = `
+            <div class="scene">
+              <div class="eyebrow">A SMALL COLLECTION OF MEMORIES</div>
+              <h1>A BOX FULL OF LITTLE THINGS</h1>
+              <p class="sub">
+                No todo lo importante se puede guardar en una caja...<br>
+                pero podemos intentarlo.
+              </p>
+              <div class="box-memory" onclick="openBox()">🎁</div>
+              <p class="gold">There's something inside for you.</p>
+              <button class="btn" onclick="openBox()">OPEN THE BOX</button>
+            </div>`;
+        }
 
-Te amo muchísimo.`;
-          function letterReveal(){stage='letter';show(`<div class="symbol">💌</div><h2>A LETTER FOR TOMORROW</h2><p>Un último recuerdo te estaba esperando...</p><div class="letter" id="letter-paper"></div><button class="btn" id="tomorrow" style="display:none">ONE LAST THING ✦</button>`);
-            const paper=panel.querySelector('#letter-paper');let i=0;const timer=setInterval(()=>{paper.textContent=letterText.slice(0,i+=5);if(i>=letterText.length){clearInterval(timer);panel.querySelector('#tomorrow').style.display='inline-block';}},24);
-            panel.querySelector('#tomorrow').onclick=lastScreen;}
-          function lastScreen(){stage='last';show(`<div class="last-screen"><div class="symbol">🌟</div><h2>AND NOW...</h2><p>Guarda esta última estrella. El resto de la historia continúa mañana.</p><h2 style="font-size:clamp(23px,5vw,37px);margin-top:28px">MAÑANA TE ESPERA<br>LA MEJOR SORPRESA. ✨</h2></div>`);}
-          canvas.addEventListener('click',e=>{if(stage!=='intro'&&stage!=='explore')return;stage='explore';
-            const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
-            let index=-1,dist=1e9;points.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<dist){dist=d;index=i;}});
-            if(dist<38&&!found.includes(index)){found.push(index);for(let j=0;j<35;j++)particles.push({x:points[index].x,y:points[index].y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:35});
-              update();memoryCard(index);}
-          });
-          update();draw();intro();
-        })();
-        </script>
-        </body>
-        </html>
-        """
-        st.components.v1.html(html_dia23, height=790, scrolling=False)
+        function openBox() {
+          document.getElementById('content').innerHTML = `
+            <div class="scene">
+              <div class="eyebrow">MEMORY Nº 01</div>
+              <h1>ONE MOMENT, FROZEN IN TIME</h1>
+              <p class="sub">Some pictures say more than words ever could.</p>
+              <div class="photo-frame">
+                ${photo ? `<img src="${photo}">` : `<div style="padding:80px 10px;color:#614c42">YOUR PHOTO</div>`}
+                <div class="photo-caption">A moment worth remembering ✦</div>
+              </div>
+              <button class="btn" onclick="memoryTwo()">KEEP THIS MEMORY</button>
+            </div>`;
+        }
+
+        function memoryTwo() {
+          document.getElementById('content').innerHTML = `
+            <div class="scene">
+              <div class="eyebrow">MEMORY Nº 02</div>
+              <div style="font-size:55px;margin:25px">✉️</div>
+              <h1>WORDS THAT MATTER</h1>
+              <p class="sub">
+                Sometimes the smallest things become<br>
+                the ones we remember the most.
+              </p>
+              <div class="note">
+                "I hope you never forget how much<br>
+                the little moments can mean."
+              </div>
+              <button class="btn" onclick="memoryThree()">NEXT MEMORY</button>
+            </div>`;
+        }
+
+        function memoryThree() {
+          document.getElementById('content').innerHTML = `
+            <div class="scene">
+              <div class="eyebrow">MEMORY Nº 03</div>
+              <div style="font-size:55px;margin:25px">✧</div>
+              <h1>AND IF YOU FORGET...</h1>
+              <p class="sub">
+                If one day the details become blurry,<br>
+                if time passes and everything changes,<br>
+                there's still something I want you to know.
+              </p>
+              <div class="divider"></div>
+              <p class="gold">I wrote something for you.</p>
+              <button class="btn" onclick="openLetter()">READ YOUR LETTER</button>
+            </div>`;
+        }
+
+        function openLetter() {
+          document.getElementById('content').innerHTML = `
+            <div class="scene">
+              <div class="eyebrow">A LETTER, JUST FOR YOU</div>
+              <div style="font-size:55px;margin:20px">💌</div>
+              <h1>BEFORE YOU GO...</h1>
+              <p class="sub">
+                There's one last thing<br>
+                I didn't want to leave unsaid.
+              </p>
+              <button class="btn" onclick="revealLetter()">OPEN THE LETTER</button>
+            </div>`;
+        }
+
+        function revealLetter() {
+          document.getElementById('content').innerHTML = `
+            <div class="scene">
+              <div class="eyebrow">A FEW WORDS FROM ME</div>
+              <h1>FOR YOU ♡</h1>
+              <div class="letter" id="letter">
+                AQUÍ SE CONSERVA TU CARTA ORIGINAL.
+              </div>
+              <div class="divider"></div>
+              <button class="btn" onclick="ending()">FINISH ✦</button>
+            </div>`;
+        }
+
+        function ending() {
+          document.getElementById('content').innerHTML = `
+            <div class="scene">
+              <div class="stars">✦ ✧ ✦</div>
+              <h1>AND THAT'S SOMETHING<br>WORTH KEEPING.</h1>
+              <div class="divider"></div>
+              <p class="sub">
+                Thank you for being part of this story.<br>
+                Some memories deserve to stay.
+              </p>
+              <div style="font-size:40px;margin:30px">♡</div>
+              <div class="eyebrow">DECEMBER 23 · THE END</div>
+            </div>`;
+        }
+      </script>
+    </div>
+    '''
+
+    html_dia23 = html_dia23.replace("PHOTO_DATA", foto_base64)
+
+    components.html(html_dia23, height=790, scrolling=True)
+
 
     # =========================
     # BOTÓN COMÚN PARA REGRESAR AL CALENDARIO
