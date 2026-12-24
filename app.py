@@ -237,7 +237,7 @@ if st.session_state.pantalla == "inicio":
         <p class="message">
             Amouour, llegamos al final del calendario.<br>
             Espero que hayas disfrutado cada día. Estoy feliz de haber hecho esto para ti,<br>
-            cada detalle y actividad fuero hechos especialmente para ti, te amo.
+            cada detalle y actividad fueron hechos especialmente para ti, te amo.
         </p>
 
         <p class="divider">✧ ────────── ✧</p>
