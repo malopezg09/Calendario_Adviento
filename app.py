@@ -235,9 +235,9 @@ if st.session_state.pantalla == "inicio":
         <br>
 
         <p class="message">
-            Amouour, este es un intento de calendario de adviento.<br>
-            Está lleno de sorpresas que espero te gusten y<br>
-            disfrutes.
+            Amouour, llegamos al final del calendario.<br>
+            Espero que hayas disfrutado cada día. Estoy feliz de haber hecho esto para ti,<br>
+            cada detalle y actividad fuero hechos especialmente para ti, te amo.
         </p>
 
         <p class="divider">✧ ────────── ✧</p>
@@ -250,7 +250,7 @@ if st.session_state.pantalla == "inicio":
     with columna2:
 
         nombre = st.text_input(
-            "Escribe tu nombre (para saber que eres tú)",
+            "Escribe tu nombre - El día 24 te espera",
             placeholder="Escribe tu nombre aquí",
             key="entrada_nombre"
         )
@@ -262,7 +262,7 @@ if st.session_state.pantalla == "inicio":
     with columna2:
 
         entrar = st.button(
-            "Ir a calendario",
+            "Ir una última vez al calendario",
             use_container_width=True
         )
 
@@ -290,15 +290,16 @@ elif st.session_state.pantalla == "calendario":
 
         <p class="ornament">✦ ────────── ✦</p>
 
-        <h1 class="main-title">Diciembre</h1>
+        <h1 class="main-title"> 24 Diciembre</h1>
 
         <p class="subtitle">
-            Espero te guste
+            Cada día tuvo una sorpresa que te dejó algo especial.
         </p>
 
         <p class="message">
-            Cada día guarda una sorpresa.<br>
-            Abre la correspondiente a la fecha de hoy.
+            Hoy no será la excepción. Será igual de especial que el día 1.<br>
+            Abre el día 24, espero lo disfrutes, es sencillo pero representa nuestra historia.
+            Al final del día 24, yo te daré unas palabras, mi amor.
         </p>
 
         <p class="divider">✧ ────────── ✧</p>
